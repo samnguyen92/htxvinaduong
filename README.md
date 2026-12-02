@@ -28,6 +28,7 @@ Tạo khoá ngẫu nhiên: `openssl rand -base64 32`
 | `npm run db:seed` | Tạo admin đầu tiên và bot mặc định (chạy lại không sao) |
 | `npm run db:studio` | Xem dữ liệu bằng Drizzle Studio |
 | `npm run typecheck` / `npm run lint` | Kiểm tra code |
+| `npx tsx scripts/sim-webhooks.ts` | Gửi webhook giả (có chữ ký) của Telegram/Facebook/Zalo vào máy local để thử luồng nhận tin; thêm `--cleanup` để xoá kênh giả |
 
 ## Triển khai: Supabase + Hostinger Business Web Hosting
 
@@ -38,7 +39,19 @@ Tạo khoá ngẫu nhiên: `openssl rand -base64 32`
 3. **Hostinger:** *Websites → Add website → Node.js Web App*, kết nối repo GitHub `htxvinaduong`, nhánh `main`.
    - Framework: Next.js · Node 22 · Build: `npm run build` · Start: `npm start`
    - Environment variables: `DATABASE_URL`, `SESSION_PASSWORD`, `ENCRYPTION_KEY`, `APP_URL` (ví dụ `https://bot.vinaduong.vn`)
-4. Gắn tên miền và bật SSL. Webhook của Zalo/Facebook bắt buộc phải có HTTPS.
+4. Gắn tên miền và bật SSL. Webhook của Zalo/Facebook/Telegram bắt buộc phải có HTTPS, và `APP_URL` phải đúng tên miền này.
+5. Vào **Cài đặt → Kênh kết nối** và làm theo hướng dẫn trong từng thẻ. Zalo yêu cầu xác thực tên miền bằng thẻ meta: đặt mã vào biến `ZALO_SITE_VERIFICATION` (thẻ được chèn vào trang chủ `/`).
+
+### Kênh kết nối
+
+| Kênh | Webhook | Ghi chú |
+|---|---|---|
+| Telegram | `/api/webhooks/telegram/<key>` | Tự đăng ký webhook khi lưu token, xác thực bằng `secret_token` |
+| Facebook | `/api/webhooks/facebook/<key>` | Verify token + chữ ký `X-Hub-Signature-256` (App Secret). Cần duyệt quyền `pages_messaging` để khách ngoài nhắn được |
+| Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Access token tự làm mới khi cần |
+| Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
+
+Các trang công khai (không cần đăng nhập): `/`, `/privacy`, `/w/*`, `/widget.js`, `/api/*`.
 
 ## Cấu trúc thư mục
 
@@ -55,8 +68,11 @@ src/
   db/schema.ts          Toàn bộ bảng dữ liệu
   lib/                  auth, session, mã hoá secret
   lib/ai/               OpenRouter, trích xuất văn bản, tạo chỉ mục, engine trả lời (RAG)
+  lib/channels/         Telegram, Facebook, Zalo, widget web; inbound.ts xử lý tin đến
+  app/api/webhooks/     Webhook nhận tin từ các nền tảng
+  app/w/, app/widget.js Khung chat nhúng website
   proxy.ts              Chuyển hướng về /login khi chưa có phiên
-scripts/                migrate, seed
+scripts/                migrate, seed, công cụ dev (probe-retrieval, sim-webhooks)
 drizzle/                File migration SQL
 ```
 
@@ -64,7 +80,7 @@ drizzle/                File migration SQL
 
 - [x] **Giai đoạn 0:** khung dự án, CSDL, đăng nhập, phân quyền Admin/Nhân viên, giao diện theo màu thương hiệu
 - [x] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
-- [ ] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
+- [x] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
 - [ ] **Giai đoạn 3:** Hộp thư, chuyển cho nhân viên, khách tiềm năng
 - [ ] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI
 - [ ] **Giai đoạn 5:** Triển khai production

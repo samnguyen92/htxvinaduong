@@ -19,6 +19,7 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua API (webhook, widget), file tĩnh và ảnh.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|brand|widget).*)"],
+  // Bỏ qua: trang chủ "/" (công khai, dùng cho xác thực domain), API (webhook, widget),
+  // khung chat nhúng /w/*, script widget.js, chính sách bảo mật, file tĩnh và ảnh.
+  matcher: ["/((?!api/|w/|widget\\.js|privacy|_next/static|_next/image|favicon\\.ico|brand/).+)"],
 };
