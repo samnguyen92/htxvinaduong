@@ -1,0 +1,47 @@
+import {
+  BookOpen,
+  Bot,
+  Cable,
+  LayoutDashboard,
+  ListChecks,
+  MessagesSquare,
+  Sparkles,
+  UserRoundPlus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+export type NavItem = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  adminOnly?: boolean;
+};
+
+export type NavGroup = { label?: string; items: NavItem[] };
+
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    items: [
+      { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
+      { href: "/inbox", label: "Hộp thư", icon: MessagesSquare },
+      { href: "/leads", label: "Khách tiềm năng", icon: UserRoundPlus },
+    ],
+  },
+  {
+    label: "Dạy bot",
+    items: [
+      { href: "/train/playground", label: "Chat thử", icon: Bot },
+      { href: "/train/qa", label: "Cặp hỏi – đáp", icon: ListChecks },
+      { href: "/train/knowledge", label: "Tài liệu", icon: BookOpen },
+    ],
+  },
+  {
+    label: "Cài đặt",
+    items: [
+      { href: "/settings/ai", label: "AI & Model", icon: Sparkles, adminOnly: true },
+      { href: "/settings/channels", label: "Kênh kết nối", icon: Cable, adminOnly: true },
+      { href: "/settings/users", label: "Người dùng", icon: Users, adminOnly: true },
+    ],
+  },
+];

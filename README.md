@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vinaduong CSKH
 
-## Getting Started
+Chatbot chăm sóc khách hàng đa kênh (Zalo OA, Facebook Messenger, Telegram, widget website) cho **HTX Vận tải Vinaduong**, kèm dashboard quản trị, trang dạy bot và cài đặt kết nối.
 
-First, run the development server:
+**Công nghệ:** Next.js 16 (App Router) · TypeScript · Tailwind 4 + shadcn/ui · Drizzle ORM · PostgreSQL + pgvector (Supabase) · OpenRouter
+
+## Chạy trên máy
+
+Cần có Node.js 22+ và Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local     # rồi điền SESSION_PASSWORD, ENCRYPTION_KEY, ADMIN_PASSWORD
+docker compose up -d           # Postgres + pgvector tại cổng 54329
+npm install
+npm run db:migrate             # tạo bảng
+npm run db:seed                # tạo tài khoản admin + Bot CSKH mặc định
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tạo khoá ngẫu nhiên: `openssl rand -base64 32`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Lệnh hữu ích
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Lệnh | Tác dụng |
+|---|---|
+| `npm run db:generate` | Sinh migration mới sau khi sửa `src/db/schema.ts` |
+| `npm run db:migrate` | Chạy migration (bật extension `vector` nếu chưa có) |
+| `npm run db:seed` | Tạo admin đầu tiên và bot mặc định (chạy lại không sao) |
+| `npm run db:studio` | Xem dữ liệu bằng Drizzle Studio |
+| `npm run typecheck` / `npm run lint` | Kiểm tra code |
 
-## Learn More
+## Triển khai: Supabase + Hostinger Business Web Hosting
 
-To learn more about Next.js, take a look at the following resources:
+1. **Supabase:** tạo project (chọn region Singapore cho gần Việt Nam). Vào *Project Settings → Database → Connection string*:
+   - `DATABASE_URL` = **Transaction pooler** (cổng 6543)
+   - `DIRECT_URL` = **Session pooler** (cổng 5432), dùng cho migration
+2. Trên máy, trỏ `.env.local` (hoặc biến môi trường) tới Supabase rồi chạy `npm run db:migrate` và `npm run db:seed`.
+3. **Hostinger:** *Websites → Add website → Node.js Web App*, kết nối repo GitHub `htxvinaduong`, nhánh `main`.
+   - Framework: Next.js · Node 22 · Build: `npm run build` · Start: `npm start`
+   - Environment variables: `DATABASE_URL`, `SESSION_PASSWORD`, `ENCRYPTION_KEY`, `APP_URL` (ví dụ `https://bot.vinaduong.vn`)
+4. Gắn tên miền và bật SSL. Webhook của Zalo/Facebook bắt buộc phải có HTTPS.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cấu trúc thư mục
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/
+  app/
+    login/              Đăng nhập
+    (app)/              Các trang cần đăng nhập (layout có sidebar)
+      dashboard/        Tổng quan
+      inbox/ leads/     Hộp thư, khách tiềm năng           (Giai đoạn 3)
+      train/            Chat thử, cặp hỏi–đáp, tài liệu    (Giai đoạn 1)
+      settings/         AI & Model, kênh kết nối, người dùng
+  components/           UI dùng chung (shadcn/ui trong components/ui)
+  db/schema.ts          Toàn bộ bảng dữ liệu
+  lib/                  auth, session, mã hoá secret
+  proxy.ts              Chuyển hướng về /login khi chưa có phiên
+scripts/                migrate, seed
+drizzle/                File migration SQL
+```
 
-## Deploy on Vercel
+## Lộ trình
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] **Giai đoạn 0:** khung dự án, CSDL, đăng nhập, phân quyền Admin/Nhân viên, giao diện theo màu thương hiệu
+- [ ] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
+- [ ] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
+- [ ] **Giai đoạn 3:** Hộp thư, chuyển cho nhân viên, khách tiềm năng
+- [ ] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI
+- [ ] **Giai đoạn 5:** Triển khai production

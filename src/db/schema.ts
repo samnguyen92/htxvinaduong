@@ -1,0 +1,389 @@
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  vector,
+} from "drizzle-orm/pg-core";
+
+/** Số chiều embedding. 1536 khớp với openai/text-embedding-3-small. */
+export const EMBEDDING_DIMENSIONS = 1536;
+
+const id = () => uuid("id").primaryKey().defaultRandom();
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+// ---------- Enums ----------
+
+export const userRole = pgEnum("user_role", ["admin", "staff"]);
+export const channelType = pgEnum("channel_type", [
+  "zalo",
+  "facebook",
+  "telegram",
+  "web",
+]);
+export const channelStatus = pgEnum("channel_status", [
+  "disconnected",
+  "connected",
+  "error",
+]);
+/** bot: bot tự trả lời · human: nhân viên đang xử lý · closed: đã đóng */
+export const conversationStatus = pgEnum("conversation_status", [
+  "bot",
+  "human",
+  "closed",
+]);
+/** Nhóm khách hàng của HTX. */
+export const customerIntent = pgEnum("customer_intent", [
+  "driver_rent", // tài xế muốn thuê xe
+  "owner_join", // chủ xe muốn gia nhập HTX
+  "company_rent", // công ty muốn thuê xe
+  "other",
+  "unknown",
+]);
+export const messageRole = pgEnum("message_role", [
+  "user",
+  "bot",
+  "staff",
+  "system",
+]);
+export const leadStatus = pgEnum("lead_status", [
+  "new",
+  "contacted",
+  "won",
+  "lost",
+]);
+export const documentSource = pgEnum("document_source", [
+  "file",
+  "url",
+  "text",
+]);
+export const documentStatus = pgEnum("document_status", [
+  "pending",
+  "processing",
+  "ready",
+  "error",
+]);
+export const qaSource = pgEnum("qa_source", [
+  "manual", // nhập tay
+  "correction", // sửa từ câu trả lời của bot
+  "image_import", // tách từ ảnh chụp đoạn chat
+]);
+export const jobStatus = pgEnum("job_status", [
+  "pending",
+  "running",
+  "done",
+  "failed",
+]);
+
+// ---------- Người dùng & cấu hình ----------
+
+export const users = pgTable("users", {
+  id: id(),
+  email: text("email").notNull().unique(),
+  name: text("name").notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: userRole("role").notNull().default("staff"),
+  active: boolean("active").notNull().default(true),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Cấu hình chung dạng key/value. Giá trị bí mật được mã hoá trước khi lưu. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: updatedAt(),
+});
+
+/** Mỗi bot là một "task" trên dashboard. */
+export const bots = pgTable("bots", {
+  id: id(),
+  name: text("name").notNull(),
+  description: text("description"),
+  systemPrompt: text("system_prompt").notNull(),
+  model: text("model").notNull(),
+  visionModel: text("vision_model"),
+  temperature: real("temperature").notNull().default(0.3),
+  welcomeMessage: text("welcome_message"),
+  handoffMessage: text("handoff_message"),
+  active: boolean("active").notNull().default(true),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const channels = pgTable(
+  "channels",
+  {
+    id: id(),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    type: channelType("type").notNull(),
+    name: text("name").notNull(),
+    /** Token/secret của kênh, đã mã hoá. */
+    config: jsonb("config").notNull().default({}),
+    /** Chuỗi ngẫu nhiên dùng trong URL webhook để nhận diện kênh. */
+    webhookKey: text("webhook_key").notNull().unique(),
+    status: channelStatus("status").notNull().default("disconnected"),
+    statusMessage: text("status_message"),
+    enabled: boolean("enabled").notNull().default(true),
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("channels_bot_idx").on(t.botId)],
+);
+
+// ---------- Khách hàng & hội thoại ----------
+
+export const contacts = pgTable(
+  "contacts",
+  {
+    id: id(),
+    channelId: uuid("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "cascade" }),
+    /** ID người dùng phía Zalo/Facebook/Telegram/widget. */
+    externalId: text("external_id").notNull(),
+    name: text("name"),
+    phone: text("phone"),
+    avatarUrl: text("avatar_url"),
+    metadata: jsonb("metadata").notNull().default({}),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("contacts_channel_external_uq").on(t.channelId, t.externalId)],
+);
+
+export const conversations = pgTable(
+  "conversations",
+  {
+    id: id(),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    /** null = hội thoại chat thử trong trang quản trị. */
+    channelId: uuid("channel_id").references(() => channels.id, {
+      onDelete: "set null",
+    }),
+    contactId: uuid("contact_id").references(() => contacts.id, {
+      onDelete: "set null",
+    }),
+    isTest: boolean("is_test").notNull().default(false),
+    status: conversationStatus("status").notNull().default("bot"),
+    intent: customerIntent("intent").notNull().default("unknown"),
+    assignedTo: uuid("assigned_to").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    unreadCount: integer("unread_count").notNull().default(0),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("conversations_bot_last_idx").on(t.botId, t.lastMessageAt),
+    index("conversations_channel_idx").on(t.channelId),
+    index("conversations_contact_idx").on(t.contactId),
+  ],
+);
+
+export const messages = pgTable(
+  "messages",
+  {
+    id: id(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    role: messageRole("role").notNull(),
+    content: text("content").notNull(),
+    attachments: jsonb("attachments").notNull().default([]),
+    /** ID tin nhắn phía nền tảng, dùng chống xử lý trùng. */
+    externalId: text("external_id"),
+    /** Tài liệu / cặp hỏi-đáp bot đã dùng để trả lời. */
+    sources: jsonb("sources").notNull().default([]),
+    model: text("model"),
+    tokensIn: integer("tokens_in"),
+    tokensOut: integer("tokens_out"),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 6 }),
+    latencyMs: integer("latency_ms"),
+    createdById: uuid("created_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("messages_conversation_idx").on(t.conversationId, t.createdAt),
+    uniqueIndex("messages_conversation_external_uq").on(
+      t.conversationId,
+      t.externalId,
+    ),
+  ],
+);
+
+export const leads = pgTable(
+  "leads",
+  {
+    id: id(),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id").references(() => conversations.id, {
+      onDelete: "set null",
+    }),
+    contactId: uuid("contact_id").references(() => contacts.id, {
+      onDelete: "set null",
+    }),
+    type: customerIntent("type").notNull(),
+    name: text("name"),
+    phone: text("phone"),
+    /** Thông tin bot thu thập được: loại xe, thời gian, số lượng... */
+    data: jsonb("data").notNull().default({}),
+    status: leadStatus("status").notNull().default("new"),
+    note: text("note"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("leads_bot_created_idx").on(t.botId, t.createdAt)],
+);
+
+// ---------- Kiến thức của bot ----------
+
+export const knowledgeDocuments = pgTable(
+  "knowledge_documents",
+  {
+    id: id(),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    source: documentSource("source").notNull(),
+    sourceUrl: text("source_url"),
+    storagePath: text("storage_path"),
+    mimeType: text("mime_type"),
+    status: documentStatus("status").notNull().default("pending"),
+    error: text("error"),
+    chunkCount: integer("chunk_count").notNull().default(0),
+    createdById: uuid("created_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("knowledge_documents_bot_idx").on(t.botId)],
+);
+
+export const knowledgeChunks = pgTable(
+  "knowledge_chunks",
+  {
+    id: id(),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => knowledgeDocuments.id, { onDelete: "cascade" }),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    content: text("content").notNull(),
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("knowledge_chunks_bot_idx").on(t.botId),
+    index("knowledge_chunks_embedding_idx").using(
+      "hnsw",
+      t.embedding.op("vector_cosine_ops"),
+    ),
+  ],
+);
+
+/** Cặp hỏi-đáp mẫu: được ưu tiên hơn tài liệu khi bot trả lời. */
+export const qaPairs = pgTable(
+  "qa_pairs",
+  {
+    id: id(),
+    botId: uuid("bot_id")
+      .notNull()
+      .references(() => bots.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    embedding: vector("embedding", { dimensions: EMBEDDING_DIMENSIONS }),
+    source: qaSource("source").notNull().default("manual"),
+    sourceMessageId: uuid("source_message_id").references(() => messages.id, {
+      onDelete: "set null",
+    }),
+    active: boolean("active").notNull().default(true),
+    createdById: uuid("created_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("qa_pairs_bot_idx").on(t.botId),
+    index("qa_pairs_embedding_idx").using(
+      "hnsw",
+      t.embedding.op("vector_cosine_ops"),
+    ),
+  ],
+);
+
+/** Lịch sử chỉnh sửa cặp hỏi-đáp, để xem lại và khôi phục. */
+export const qaPairRevisions = pgTable(
+  "qa_pair_revisions",
+  {
+    id: id(),
+    qaPairId: uuid("qa_pair_id")
+      .notNull()
+      .references(() => qaPairs.id, { onDelete: "cascade" }),
+    question: text("question").notNull(),
+    answer: text("answer").notNull(),
+    note: text("note"),
+    editedById: uuid("edited_by_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("qa_pair_revisions_pair_idx").on(t.qaPairId)],
+);
+
+// ---------- Hàng đợi việc nền (thay cho Redis) ----------
+
+export const jobs = pgTable(
+  "jobs",
+  {
+    id: id(),
+    type: text("type").notNull(),
+    payload: jsonb("payload").notNull().default({}),
+    status: jobStatus("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(5),
+    runAt: timestamp("run_at", { withTimezone: true }).notNull().defaultNow(),
+    lockedAt: timestamp("locked_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("jobs_status_run_at_idx").on(t.status, t.runAt)],
+);
+
+export type User = typeof users.$inferSelect;
+export type Bot = typeof bots.$inferSelect;
+export type Channel = typeof channels.$inferSelect;
+export type UserRole = (typeof userRole.enumValues)[number];
