@@ -4,6 +4,9 @@ import { findChannelByKey, readConfig, setStatus } from "@/lib/channels/store";
 import type { ZaloConfig } from "@/lib/channels/types";
 import * as zalo from "@/lib/channels/zalo";
 
+// Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
+export const maxDuration = 60;
+
 export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/zalo/[key]">) {
   const { key } = await ctx.params;
   const channel = await findChannelByKey("zalo", key);

@@ -4,6 +4,9 @@ import { findChannelByKey, readConfig } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
 import type { TelegramConfig } from "@/lib/channels/types";
 
+// Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
+export const maxDuration = 60;
+
 export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/telegram/[key]">) {
   const { key } = await ctx.params;
   const channel = await findChannelByKey("telegram", key);

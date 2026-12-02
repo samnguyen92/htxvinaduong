@@ -7,6 +7,9 @@ import type { FacebookConfig, TelegramConfig, WebConfig, ZaloConfig } from "@/li
 import { PageHeader } from "@/components/page-header";
 import { ChannelsBoard, type Views } from "./channels-board";
 
+// Server Action trên trang này có thể gọi AI / nền tảng nhắn tin (Vercel mặc định giới hạn thời gian chạy).
+export const maxDuration = 60;
+
 export const metadata = { title: "Kênh kết nối" };
 
 export default async function Page(props: PageProps<"/settings/channels">) {

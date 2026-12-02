@@ -2,10 +2,14 @@ import type { NextConfig } from "next";
 
 // Ứng dụng quản trị nội bộ: hầu hết trang phụ thuộc phiên đăng nhập nên
 // không bật Cache Components để giữ mô hình render động đơn giản.
+// Hostinger tự bật output "standalone" khi build; dùng `npm run build:standalone` để thử giống hệt trên máy.
+// Trên Vercel không cần đặt output.
 const nextConfig: NextConfig = {
+  output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   serverExternalPackages: ["postgres", "bcryptjs", "unpdf", "mammoth"],
   experimental: {
     // Cho phép tải tài liệu / ảnh chụp đoạn chat qua Server Action.
+    // Lưu ý: Vercel giới hạn thân request 4,5 MB bất kể giá trị này.
     serverActions: { bodySizeLimit: "15mb" },
   },
   turbopack: {

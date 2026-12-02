@@ -29,6 +29,13 @@
       "when": 1796229777800,
       "tag": "0003_message_missing_info",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796230653855,
+      "tag": "0004_enable_rls",
+      "breakpoints": true
     }
   ]
 }

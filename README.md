@@ -1,88 +1,222 @@
 # Vinaduong CSKH
 
-Chatbot chăm sóc khách hàng đa kênh (Zalo OA, Facebook Messenger, Telegram, widget website) cho **HTX Vận tải Vinaduong**, kèm dashboard quản trị, trang dạy bot và cài đặt kết nối.
+Chatbot chăm sóc khách hàng đa kênh cho **HTX Vận tải Vinaduong** (212B/32 Nguyễn Trãi, Q.1, TP.HCM · hotline 090.119.5816). Bot trả lời khách trên **Zalo OA, Facebook Messenger, Telegram và khung chat website**, dựa trên tài liệu và câu trả lời mẫu do HTX cung cấp. Nhân viên theo dõi và tiếp quản trong một hộp thư chung.
 
-**Công nghệ:** Next.js 16 (App Router) · TypeScript · Tailwind 4 + shadcn/ui · Drizzle ORM · PostgreSQL + pgvector (Supabase) · OpenRouter
+📘 **Tài liệu**
+- [Hướng dẫn triển khai](docs/huong-dan-trien-khai.md): Supabase, Hostinger hoặc Vercel, kết nối các kênh, cập nhật, sao lưu, xử lý sự cố.
+- [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md): dành cho quản trị viên và nhân viên.
 
-## Chạy trên máy
+---
 
-Cần có Node.js 22+ và Docker.
+## Tính năng
 
-```bash
-cp .env.example .env.local     # rồi điền SESSION_PASSWORD, ENCRYPTION_KEY, ADMIN_PASSWORD
-docker compose up -d           # Postgres + pgvector tại cổng 54329
-npm install
-npm run db:migrate             # tạo bảng
-npm run db:seed                # tạo tài khoản admin + Bot CSKH mặc định
-npm run dev                    # http://localhost:3000
+| Nhóm | Chức năng |
+|---|---|
+| **Trả lời tự động** | RAG trên tài liệu (PDF, DOCX, TXT, MD, CSV, link web, văn bản) và cặp hỏi – đáp (được ưu tiên). Hiểu câu hỏi tiếng Việt diễn đạt khác nhau. Tự nhận biết khi thiếu thông tin. |
+| **Phân loại khách** | Sau mỗi tin, AI xếp khách vào nhóm *Tài xế thuê xe / Chủ xe gia nhập / Công ty thuê xe / Khác* và trích tên, SĐT, nhu cầu thành **Khách tiềm năng**. |
+| **Chuyển nhân viên** | Tự chuyển khi khách đòi gặp người, phàn nàn, sẵn sàng chốt, hoặc bot lỗi. Nhân viên trả lời ngay trong hộp thư; bot tạm dừng trên hội thoại đó. |
+| **Hộp thư** | Mọi kênh một chỗ, lọc theo trạng thái/kênh/nhóm, tìm kiếm, tiếp quản, trả cho bot, sửa thông tin khách, *Sửa & dạy bot*. |
+| **Dạy bot** | Chat thử có hiển thị nguồn, sửa câu trả lời thành cặp hỏi – đáp, học từ ảnh chụp đoạn chat cũ (tự ẩn thông tin cá nhân), lịch sử chỉnh sửa. |
+| **Tổng quan** | Hội thoại theo ngày và kênh, nhóm khách, khách tiềm năng, tỉ lệ chuyển nhân viên, chi phí AI (USD/VND), danh sách câu hỏi bot chưa có dữ liệu. |
+| **Quản trị** | Chọn model (OpenRouter), system prompt, tin nhắn chào/chuyển; kết nối kênh; tài khoản admin/nhân viên. |
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+  subgraph Kênh
+    Z[Zalo OA]
+    F[Facebook Messenger]
+    T[Telegram]
+    W[Widget website]
+  end
+  subgraph App["Next.js (Hostinger hoặc Vercel)"]
+    WH["/api/webhooks/*<br/>/api/widget/*"]
+    IN["inbound.ts<br/>lưu tin · quyết định bot/nhân viên"]
+    EN["engine.ts<br/>tìm kiếm + soạn trả lời"]
+    AN["analyze.ts (chạy nền)<br/>nhóm khách · khách tiềm năng"]
+    UI["Trang quản trị<br/>Tổng quan · Hộp thư · Dạy bot · Cài đặt"]
+    CR["/api/cron/maintenance<br/>làm mới token Zalo"]
+  end
+  DB[("Supabase Postgres<br/>+ pgvector")]
+  OR[OpenRouter<br/>LLM + embedding]
+
+  Z & F & T & W --> WH --> IN --> EN
+  EN <--> OR
+  EN -->|trả lời| WH
+  IN --> AN --> OR
+  IN & EN & AN & UI <--> DB
+  UI -->|nhân viên trả lời| WH
 ```
 
-Tạo khoá ngẫu nhiên: `openssl rand -base64 32`
+**Luồng một tin nhắn:**
+1. Nền tảng gọi webhook; chữ ký hoặc secret được kiểm tra; tin được lưu, trùng lặp bị bỏ qua.
+2. Nếu hội thoại đang do nhân viên xử lý, bot im lặng và tin hiện trong Hộp thư.
+3. Nếu không, `engine.ts` nhúng câu hỏi thành vector, tìm các đoạn tài liệu và cặp hỏi – đáp gần nhất trong pgvector, rồi gọi LLM qua OpenRouter.
+4. Câu trả lời gửi lại qua API của kênh. Nếu có dấu hiệu chuyển nhân viên, hội thoại chuyển sang *Cần xử lý*.
+5. Sau khi phản hồi xong, `after()` chạy phân tích nền, cập nhật nhóm khách và khách tiềm năng, rồi ghi chi phí vào `ai_usage`.
 
-## Lệnh hữu ích
+## Công nghệ
 
-| Lệnh | Tác dụng |
-|---|---|
-| `npm run db:generate` | Sinh migration mới sau khi sửa `src/db/schema.ts` |
-| `npm run db:migrate` | Chạy migration (bật extension `vector` nếu chưa có) |
-| `npm run db:seed` | Tạo admin đầu tiên và bot mặc định (chạy lại không sao) |
-| `npm run db:studio` | Xem dữ liệu bằng Drizzle Studio |
-| `npm run typecheck` / `npm run lint` | Kiểm tra code |
-| `npx tsx scripts/sim-webhooks.ts` | Gửi webhook giả (có chữ ký) của Telegram/Facebook/Zalo vào máy local để thử luồng nhận tin; thêm `--cleanup` để xoá kênh giả |
-
-## Triển khai: Supabase + Hostinger Business Web Hosting
-
-1. **Supabase:** tạo project (chọn region Singapore cho gần Việt Nam). Vào *Project Settings → Database → Connection string*:
-   - `DATABASE_URL` = **Transaction pooler** (cổng 6543)
-   - `DIRECT_URL` = **Session pooler** (cổng 5432), dùng cho migration
-2. Trên máy, trỏ `.env.local` (hoặc biến môi trường) tới Supabase rồi chạy `npm run db:migrate` và `npm run db:seed`.
-3. **Hostinger:** *Websites → Add website → Node.js Web App*, kết nối repo GitHub `htxvinaduong`, nhánh `main`.
-   - Framework: Next.js · Node 22 · Build: `npm run build` · Start: `npm start`
-   - Environment variables: `DATABASE_URL`, `SESSION_PASSWORD`, `ENCRYPTION_KEY`, `APP_URL` (ví dụ `https://bot.vinaduong.vn`)
-4. Gắn tên miền và bật SSL. Webhook của Zalo/Facebook/Telegram bắt buộc phải có HTTPS, và `APP_URL` phải đúng tên miền này.
-5. Vào **Cài đặt → Kênh kết nối** và làm theo hướng dẫn trong từng thẻ. Zalo yêu cầu xác thực tên miền bằng thẻ meta: đặt mã vào biến `ZALO_SITE_VERIFICATION` (thẻ được chèn vào trang chủ `/`).
-
-### Kênh kết nối
-
-| Kênh | Webhook | Ghi chú |
-|---|---|---|
-| Telegram | `/api/webhooks/telegram/<key>` | Tự đăng ký webhook khi lưu token, xác thực bằng `secret_token` |
-| Facebook | `/api/webhooks/facebook/<key>` | Verify token + chữ ký `X-Hub-Signature-256` (App Secret). Cần duyệt quyền `pages_messaging` để khách ngoài nhắn được |
-| Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Access token tự làm mới khi cần |
-| Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
-
-Các trang công khai (không cần đăng nhập): `/`, `/privacy`, `/w/*`, `/widget.js`, `/api/*`.
+- **Next.js 16** (App Router, Server Actions, `proxy.ts`), React 19, TypeScript
+- **Tailwind CSS 4** + shadcn/ui (Base UI)
+- **Drizzle ORM** + `postgres.js`, **PostgreSQL 16 + pgvector** (Supabase khi chạy thật, Docker khi dev)
+- **OpenRouter**: một API key dùng cho mọi model (mặc định Claude Haiku để trả lời, model embedding đa ngôn ngữ để tìm kiếm)
+- `iron-session` cho phiên đăng nhập; AES-256-GCM để mã hoá token kênh và API key trong DB
+- `unpdf`, `mammoth` để đọc PDF/DOCX
 
 ## Cấu trúc thư mục
 
 ```
 src/
   app/
-    login/              Đăng nhập
-    (app)/              Các trang cần đăng nhập (layout có sidebar)
-      dashboard/        Tổng quan
-      inbox/ leads/     Hộp thư (nhân viên trả lời, tiếp quản), khách tiềm năng
-      train/            Chat thử, cặp hỏi–đáp, tài liệu
-      settings/         AI & Model, kênh kết nối, người dùng
-  components/           UI dùng chung (shadcn/ui trong components/ui)
-  db/schema.ts          Toàn bộ bảng dữ liệu (ai_usage: chi phí mỗi lần gọi AI)
-  lib/                  auth, session, mã hoá secret
-  lib/ai/               OpenRouter, trích xuất văn bản, tạo chỉ mục, engine trả lời (RAG)
-  lib/stats.ts          Số liệu trang Tổng quan (theo giờ Việt Nam)
-  lib/ai/analyze.ts     Phân loại nhóm khách, trích khách tiềm năng, quy tắc chuyển nhân viên
-  lib/channels/         Telegram, Facebook, Zalo, widget web; inbound.ts xử lý tin đến
-  app/api/webhooks/     Webhook nhận tin từ các nền tảng
-  app/w/, app/widget.js Khung chat nhúng website
-  proxy.ts              Chuyển hướng về /login khi chưa có phiên
-scripts/                migrate, seed, công cụ dev (probe-retrieval, sim-webhooks)
-drizzle/                File migration SQL
+    login/                 Đăng nhập
+    (app)/                 Các trang cần đăng nhập (layout có sidebar)
+      dashboard/           Tổng quan + biểu đồ
+      inbox/               Hộp thư: nhân viên trả lời, tiếp quản, dạy bot
+      leads/               Khách tiềm năng, xuất CSV
+      train/               playground (Chat thử) · qa (Cặp hỏi – đáp) · knowledge (Tài liệu)
+      settings/            ai · channels · users
+    api/
+      webhooks/            telegram | facebook | zalo /[key]: nhận tin
+      widget/[key]/        API cho khung chat website
+      channels/zalo/       OAuth callback của Zalo
+      inbox/ leads/        API cho hộp thư (polling) và xuất CSV
+      cron/maintenance/    Tác vụ định kỳ (cần CRON_SECRET)
+      health/              Kiểm tra cấu hình sau khi triển khai
+    w/[key]/ widget.js/    Khung chat nhúng website
+    privacy/               Chính sách bảo mật (Facebook/Zalo yêu cầu)
+  components/              UI dùng chung (shadcn trong components/ui)
+  db/schema.ts             Toàn bộ bảng dữ liệu
+  lib/
+    ai/                    openrouter, knowledge (chia đoạn, embedding), engine (RAG), analyze, usage
+    channels/              telegram, facebook, zalo, web; inbound.ts xử lý tin đến; store.ts
+    auth.ts session.ts crypto.ts   Đăng nhập, phiên, mã hoá
+    inbox.ts leads.ts stats.ts     Truy vấn cho Hộp thư, Khách tiềm năng, Tổng quan
+  proxy.ts                 Chuyển về /login khi chưa đăng nhập
+scripts/                   migrate, seed, env (đọc ENV_FILE), probe-retrieval, sim-webhooks
+drizzle/                   File migration SQL (0004 bật RLS cho Supabase)
+docs/                      Hướng dẫn triển khai và sử dụng
+vercel.json                Region Singapore + Cron hằng ngày
 ```
+
+## Chạy trên máy
+
+Cần **Node.js 22+** và **Docker**.
+
+```bash
+cp .env.example .env.local
+```
+
+Điền `SESSION_PASSWORD`, `ENCRYPTION_KEY` (tạo bằng `openssl rand -base64 32`) và `ADMIN_PASSWORD`.
+
+```bash
+docker compose up -d
+```
+
+```bash
+npm install
+```
+
+```bash
+npm run db:setup
+```
+
+```bash
+npm run dev
+```
+
+Mở http://localhost:3000, đăng nhập bằng `ADMIN_EMAIL` / `ADMIN_PASSWORD`, rồi vào **Cài đặt → AI & Model** nhập OpenRouter API key.
+
+> ⚠️ Không đặt thư mục dự án trong **Desktop/Documents khi bật đồng bộ iCloud**. iCloud làm `node_modules` và `.next` bị đọc chậm hoặc treo (lỗi `ETIMEDOUT`, `ECANCELED`) và sinh file trùng `* 2.ts`. Hãy để dự án ở ví dụ `~/Projects`.
+
+## Biến môi trường
+
+| Biến | Bắt buộc | Ý nghĩa |
+|---|:-:|---|
+| `DATABASE_URL` | ✓ | Chuỗi kết nối Postgres. Supabase: **Transaction pooler** (cổng 6543) |
+| `DIRECT_URL` | | Kết nối cho migration. Supabase: **Session pooler** (cổng 5432). Trống thì dùng `DATABASE_URL` |
+| `SESSION_PASSWORD` | ✓ | Khoá mã hoá cookie phiên, ít nhất 32 ký tự |
+| `ENCRYPTION_KEY` | ✓ | 32 byte base64, mã hoá token kênh và API key. **Không bao giờ đổi** sau khi đã lưu dữ liệu |
+| `APP_URL` | ✓* | URL công khai (https) để tạo URL webhook. *Trên Vercel tự lấy từ tên miền production nếu để trống |
+| `CRON_SECRET` | ✓ | Khoá cho `/api/cron/maintenance` (≥16 ký tự, `openssl rand -hex 24`) |
+| `ADMIN_EMAIL` `ADMIN_NAME` `ADMIN_PASSWORD` | seed | Tài khoản quản trị đầu tiên do `db:seed` tạo |
+| `ZALO_SITE_VERIFICATION` | | Mã thẻ meta xác thực tên miền của Zalo |
+| `USD_VND_RATE` | | Tỉ giá ước tính chi phí AI (mặc định 26000) |
+| `ENV_FILE` | | Chỉ cho script: đọc **duy nhất** file này, ví dụ `ENV_FILE=.env.supabase npm run db:migrate` |
+| `BUILD_STANDALONE` | | `1` để build dạng `standalone` (dùng qua `npm run build:standalone`) |
+
+OpenRouter API key và token các kênh **không** nằm trong biến môi trường: chúng được nhập trong giao diện và lưu mã hoá trong DB.
+
+## Lệnh npm
+
+| Lệnh | Tác dụng |
+|---|---|
+| `npm run dev` | Chạy dev tại http://localhost:3000 |
+| `npm run build` / `npm start` | Build và chạy production (Hostinger, Vercel dùng lệnh này) |
+| `npm run build:standalone` / `npm run start:standalone` | Build gói `standalone` tự chứa, chạy bằng `node server.js` (cho VPS) |
+| `npm run db:generate` | Sinh migration sau khi sửa `src/db/schema.ts` |
+| `npm run db:migrate` | Chạy migration (tự bật extension `vector`) |
+| `npm run db:seed` | Tạo admin đầu tiên và bot mặc định (chạy lại không sao) |
+| `npm run db:setup` | `db:migrate` rồi `db:seed` |
+| `npm run db:studio` | Xem dữ liệu bằng Drizzle Studio |
+| `npm run typecheck` / `npm run lint` | Kiểm tra code |
+| `npm run ai:probe` | Thử tìm kiếm: xem câu hỏi khớp những đoạn nào, điểm bao nhiêu |
+| `npx tsx scripts/sim-webhooks.ts` | Gửi webhook giả (có chữ ký) của Telegram/Facebook/Zalo vào máy local; `--cleanup` để xoá kênh giả |
+
+## Triển khai
+
+Cả hai cách đều **tự build lại khi push lên nhánh `main` của GitHub**, dùng chung một CSDL Supabase.
+
+| | Hostinger Business (Node.js Web App) | Vercel |
+|---|---|---|
+| Phù hợp | Đã có gói Hostinger, chi phí cố định | Nhanh, ít cấu hình, preview cho mỗi nhánh |
+| Thời gian chạy | Server chạy liên tục | Serverless, tối đa 60 giây mỗi yêu cầu (đã cấu hình) |
+| Upload tài liệu | Tối đa 10 MB | Tối đa **4,5 MB** mỗi file (giới hạn của Vercel) |
+| Cron làm mới token Zalo | Tự tạo trong hPanel → Cron Jobs | Có sẵn trong `vercel.json` |
+| Lưu ý | | Gói Hobby chỉ cho mục đích phi thương mại; dùng cho HTX nên chọn **Pro** |
+
+Tóm tắt:
+1. Tạo project **Supabase** (region Singapore), lấy hai chuỗi kết nối.
+2. Trên máy: tạo `.env.supabase`, rồi chạy `ENV_FILE=.env.supabase npm run db:setup`.
+3. Kết nối repo vào **Hostinger** hoặc **Vercel**, nhập biến môi trường, deploy.
+4. Mở `https://<tên-miền>/api/health`: tất cả phải `ok`.
+5. Đăng nhập → nhập OpenRouter key → thêm tài liệu → kết nối kênh.
+
+Chi tiết từng bước: **[docs/huong-dan-trien-khai.md](docs/huong-dan-trien-khai.md)**.
+
+### Kênh kết nối
+
+| Kênh | Webhook | Ghi chú |
+|---|---|---|
+| Telegram | `/api/webhooks/telegram/<key>` | Tự đăng ký webhook khi lưu token, xác thực bằng `secret_token` |
+| Facebook | `/api/webhooks/facebook/<key>` | Verify token + chữ ký `X-Hub-Signature-256`. Cần App Review quyền `pages_messaging` để khách ngoài nhắn được |
+| Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Token tự làm mới (khi nhận tin và qua cron hằng ngày) |
+| Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
+
+Các trang công khai (không cần đăng nhập): `/`, `/privacy`, `/w/*`, `/widget.js`. Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
+
+## Bảo mật
+
+- Mật khẩu băm bằng bcrypt. Phiên lưu trong cookie mã hoá (`iron-session`, httpOnly).
+- Token kênh, App Secret và OpenRouter key được mã hoá AES-256-GCM bằng `ENCRYPTION_KEY`.
+- Webhook xác thực chữ ký hoặc secret theo từng nền tảng. Widget giới hạn domain nhúng và tần suất gửi.
+- Supabase: migration `0004` bật **Row Level Security** cho mọi bảng, nên Data API công khai không đọc được gì. Ứng dụng kết nối trực tiếp bằng chủ sở hữu bảng nên không bị ảnh hưởng.
+- `/api/health` chỉ trả về ok/lỗi, không lộ giá trị bí mật.
 
 ## Lộ trình
 
-- [x] **Giai đoạn 0:** khung dự án, CSDL, đăng nhập, phân quyền Admin/Nhân viên, giao diện theo màu thương hiệu
-- [x] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
-- [x] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
-- [x] **Giai đoạn 3:** Hộp thư, chuyển cho nhân viên, khách tiềm năng
-- [x] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI
-- [ ] **Giai đoạn 5:** Triển khai production
+- [x] **Giai đoạn 0**: khung dự án, đăng nhập, phân quyền, cấu trúc DB
+- [x] **Giai đoạn 1**: OpenRouter, kho tài liệu, cặp hỏi – đáp, Chat thử
+- [x] **Giai đoạn 2**: Telegram, Facebook Messenger, Zalo OA, widget website
+- [x] **Giai đoạn 3**: Hộp thư, chuyển nhân viên, khách tiềm năng
+- [x] **Giai đoạn 4**: Tổng quan theo kênh, nhóm khách và chi phí AI
+- [x] **Giai đoạn 5**: triển khai Hostinger/Vercel + Supabase, health check, cron, RLS, tài liệu
+
+## Hạn chế đã biết
+
+- **Chữ ký webhook Zalo:** định dạng `X-ZEvent-Signature` lấy theo tài liệu công khai, chưa được kiểm chứng với OA thật. Nếu tin Zalo không vào, xem mục xử lý sự cố trong hướng dẫn triển khai.
+- **Facebook:** trước khi App Review được duyệt, chỉ tài khoản có vai trò trong app nhắn được cho Page.
+- **Hộp thư** cập nhật bằng polling (vài giây), không phải realtime.
+- **Supabase gói Free** tạm dừng project sau 7 ngày không có truy cập; dùng thật nên chọn gói Pro.
+- PDF dạng ảnh scan không được nhận dạng chữ (OCR): hãy dán văn bản.

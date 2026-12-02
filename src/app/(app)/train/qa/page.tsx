@@ -8,6 +8,9 @@ import { NotConfiguredBanner } from "@/components/not-configured-banner";
 import { QaHeaderActions } from "./qa-header-actions";
 import { QaList } from "./qa-list";
 
+// Server Action trên trang này có thể gọi AI / nền tảng nhắn tin (Vercel mặc định giới hạn thời gian chạy).
+export const maxDuration = 60;
+
 export const metadata = { title: "Cặp hỏi – đáp" };
 
 export default async function QaPage() {

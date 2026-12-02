@@ -5,6 +5,9 @@ import { findChannelByKey, readConfig, setStatus } from "@/lib/channels/store";
 import type { FacebookConfig } from "@/lib/channels/types";
 
 /** Meta gọi GET để xác minh URL webhook khi cấu hình. */
+// Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
+export const maxDuration = 60;
+
 export async function GET(request: Request, ctx: RouteContext<"/api/webhooks/facebook/[key]">) {
   const { key } = await ctx.params;
   const channel = await findChannelByKey("facebook", key);

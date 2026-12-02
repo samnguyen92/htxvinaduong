@@ -6,6 +6,9 @@ import { PageHeader } from "@/components/page-header";
 import { ApiKeyCard } from "./api-key-card";
 import { BotSettingsForm } from "./bot-settings-form";
 
+// Server Action trên trang này có thể gọi AI / nền tảng nhắn tin (Vercel mặc định giới hạn thời gian chạy).
+export const maxDuration = 60;
+
 export const metadata = { title: "AI & Model" };
 
 export default async function AiSettingsPage() {

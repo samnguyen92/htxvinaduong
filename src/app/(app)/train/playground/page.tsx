@@ -8,6 +8,9 @@ import { NotConfiguredBanner } from "@/components/not-configured-banner";
 import { loadTestConversation } from "./actions";
 import { Playground } from "./playground";
 
+// Server Action trên trang này có thể gọi AI / nền tảng nhắn tin (Vercel mặc định giới hạn thời gian chạy).
+export const maxDuration = 60;
+
 export const metadata = { title: "Chat thử" };
 
 export default async function PlaygroundPage() {

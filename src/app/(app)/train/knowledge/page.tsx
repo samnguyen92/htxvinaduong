@@ -8,6 +8,9 @@ import { NotConfiguredBanner } from "@/components/not-configured-banner";
 import { AddKnowledge } from "./add-knowledge";
 import { DocumentsList } from "./documents-list";
 
+// Server Action trên trang này có thể gọi AI / nền tảng nhắn tin (Vercel mặc định giới hạn thời gian chạy).
+export const maxDuration = 60;
+
 export const metadata = { title: "Tài liệu" };
 
 export default async function KnowledgePage() {

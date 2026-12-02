@@ -1,0 +1,157 @@
+# Hướng dẫn sử dụng
+
+Dành cho quản trị viên và nhân viên chăm sóc khách hàng của HTX Vận tải Vinaduong.
+
+## Vai trò
+
+| | Quản trị viên | Nhân viên |
+|---|:-:|:-:|
+| Tổng quan, Hộp thư, Khách tiềm năng | ✓ | ✓ |
+| Trả lời khách, tiếp quản, trả cho bot, đóng hội thoại | ✓ | ✓ |
+| Dạy bot: Chat thử, Cặp hỏi – đáp, Tài liệu | ✓ | ✓ |
+| Xoá khách tiềm năng | ✓ | |
+| Cài đặt: AI & Model, Kênh kết nối, Người dùng | ✓ | |
+
+Mỗi người một tài khoản. Quên mật khẩu: nhờ quản trị viên vào **Cài đặt → Người dùng → ⋯ → Đặt lại mật khẩu**.
+
+---
+
+## Bot làm việc thế nào
+
+1. Khách nhắn vào Zalo OA, Fanpage, bot Telegram hoặc khung chat trên website.
+2. Bot tìm trong **Cặp hỏi – đáp** và **Tài liệu** những nội dung liên quan nhất, rồi soạn câu trả lời. Cặp hỏi – đáp luôn được ưu tiên hơn tài liệu.
+3. Sau mỗi tin, hệ thống tự đọc lại cuộc trò chuyện để:
+   - xếp khách vào nhóm **Tài xế thuê xe**, **Chủ xe gia nhập**, **Công ty thuê xe** hoặc **Khác**;
+   - ghi lại tên, số điện thoại, nhu cầu (loại xe, thời gian, số lượng, khu vực…) vào **Khách tiềm năng**.
+4. Bot **tự chuyển cho nhân viên** và ngừng trả lời khi:
+   - khách đòi gặp người thật ("cho mình gặp nhân viên"…);
+   - khách phàn nàn, báo sự cố;
+   - khách sẵn sàng chốt (muốn ký hợp đồng, đặt cọc, hẹn xem xe) và đã để lại số điện thoại;
+   - bot gặp lỗi (ví dụ hết tiền OpenRouter).
+
+   Hội thoại đó hiện ở mục **Cần xử lý** trong Hộp thư, và menu bên trái có số đỏ báo.
+
+---
+
+## Tổng quan
+
+Chọn khoảng **7 / 30 / 90 ngày** ở góc phải. Mọi số liệu tính theo giờ Việt Nam và so với kỳ liền trước.
+
+- **Chỉ số chính:** hội thoại mới, tin nhắn của khách, khách tiềm năng, tỉ lệ chuyển nhân viên, thời gian bot trả lời trung bình, chi phí AI (USD và ước tính VND).
+- **Hội thoại mới theo ngày:** cột chia màu theo kênh, rê chuột để xem chi tiết.
+- **Nhóm khách, Theo kênh, Khách tiềm năng:** bấm vào ô trạng thái để mở danh sách đã lọc.
+- **Chi phí AI theo ngày:** tách theo hạng mục (trả lời khách, phân loại khách, chat thử, đọc ảnh).
+- **Câu hỏi bot chưa có dữ liệu:** những câu khách hỏi mà bot báo không có thông tin. Bấm **Dạy bot**, nhập câu trả lời chuẩn: lần sau bot trả lời được ngay. **Nên xem mục này mỗi ngày.**
+
+---
+
+## Hộp thư
+
+Tất cả cuộc trò chuyện từ mọi kênh ở cùng một nơi, tự cập nhật vài giây một lần.
+
+**Lọc:** *Cần xử lý* (bot đã chuyển cho người), *Bot đang trả lời*, *Đã đóng*, *Tất cả*; theo kênh; theo nhóm khách. Ô tìm kiếm tìm theo tên, số điện thoại và nội dung tin nhắn. Hội thoại cần xử lý luôn nằm trên cùng.
+
+**Trong một hội thoại:**
+
+| Thao tác | Tác dụng |
+|---|---|
+| Gõ tin và nhấn **Enter** | Gửi cho khách qua đúng kênh đó (Shift+Enter để xuống dòng). Bot tự **tạm dừng** trên hội thoại này. |
+| **Tiếp quản** | Nhận xử lý mà chưa cần nhắn; bot dừng trả lời. |
+| **Trả cho bot** | Bot tiếp tục tự trả lời các tin sau. |
+| **Đóng** | Kết thúc. Nếu khách nhắn lại, một hội thoại mới được mở. **Mở lại** để bot tiếp tục hội thoại cũ. |
+| Ô chọn nhóm khách | Sửa nhóm nếu bot xếp sai (cập nhật luôn phiếu khách tiềm năng). |
+| ✎ cạnh tên khách | Sửa tên và số điện thoại. |
+| **Sửa & dạy bot** (rê chuột vào tin của bot) | Nhập câu trả lời đúng, lưu thành cặp hỏi – đáp. Tin đã gửi cho khách **không** thay đổi; bot dùng câu mới cho các lần sau. |
+
+Dải màu hồng phía trên hội thoại là phiếu **Khách tiềm năng** của khách này (nếu có).
+
+> Mẹo: sau khi xử lý xong việc của khách, bấm **Trả cho bot** hoặc **Đóng** để hội thoại rời khỏi mục *Cần xử lý*.
+
+---
+
+## Khách tiềm năng
+
+Bot tự tạo phiếu khi khách thuộc một trong ba nhóm hoặc để lại số điện thoại. Mỗi hội thoại một phiếu; thông tin nhu cầu được cập nhật theo cuộc trò chuyện.
+
+- Bốn ô trên cùng là số phiếu theo trạng thái **Mới → Đã liên hệ → Thành công / Huỷ**, bấm để lọc.
+- Đổi trạng thái ngay trong bảng, hoặc bấm ✎ để sửa tên, SĐT, nhóm và **ghi chú** (ví dụ "đã gọi, hẹn xem xe thứ 7").
+- 💬 mở lại hội thoại gốc.
+- **Xuất Excel (CSV)** tải danh sách theo bộ lọc hiện tại; mở bằng Excel giữ đúng tiếng Việt.
+
+---
+
+## Dạy bot
+
+Bot chỉ trả lời tốt khi có dữ liệu. Thứ tự nên làm: **Tài liệu → Cặp hỏi – đáp → Chat thử → sửa → thử lại**.
+
+### Tài liệu
+
+**Thêm tài liệu** theo ba cách: **File** (PDF, DOCX, TXT, MD, CSV), **Link web** (địa chỉ trang công khai) hoặc **Văn bản** (dán trực tiếp). Hệ thống tự chia nhỏ và tạo chỉ mục; đợi trạng thái chuyển từ *Đang xử lý…* sang sẵn sàng.
+
+- **Xem nội dung** để kiểm tra chữ trích ra có đúng không (PDF dạng ảnh scan sẽ không đọc được chữ: hãy dán văn bản).
+- **Xử lý lại** khi tài liệu bị lỗi hoặc sau khi đổi model embedding.
+- Khi giá hay chính sách thay đổi: **xoá tài liệu cũ** rồi thêm bản mới, để bot không đọc phải thông tin cũ.
+
+Nên có: bảng giá thuê theo loại xe/ngày/tháng, điều kiện thuê (giấy tờ, cọc), quy trình và chi phí gia nhập HTX, chính sách cho doanh nghiệp, địa chỉ, giờ làm việc, hotline.
+
+### Cặp hỏi – đáp
+
+Câu trả lời mẫu đã được duyệt, **ưu tiên cao nhất**. Bot trả lời theo đúng nội dung (diễn đạt lại cho tự nhiên nhưng giữ nguyên giá, thủ tục, số điện thoại), kể cả khi khách hỏi theo cách khác.
+
+- **Thêm cặp hỏi – đáp** để nhập tay.
+- **Học từ ảnh chụp đoạn chat:** tải tối đa 6 ảnh chụp các cuộc chat tư vấn cũ (Zalo, Messenger). Hệ thống tự tách thành các cặp hỏi – đáp, **xoá thông tin cá nhân của khách**, cho bạn xem lại và chọn cặp nào lưu.
+- Mỗi cặp có **Lịch sử chỉnh sửa**: xem ai sửa gì, khi nào, và khôi phục bản cũ.
+- Tắt một cặp (thay vì xoá) nếu tạm thời không muốn bot dùng.
+- Nhãn *Chưa có chỉ mục* nghĩa là chưa tạo được dữ liệu tìm kiếm (thường do chưa có OpenRouter key); hệ thống tự tạo lại khi key được lưu.
+
+### Chat thử
+
+Đóng vai khách để kiểm tra bot. Không ảnh hưởng số liệu thật.
+
+- Dưới mỗi câu trả lời có danh sách **nguồn** bot đã dùng, thời gian và chi phí.
+- **Sửa câu trả lời:** nhập câu đúng → lưu thành cặp hỏi – đáp → bot tự trả lời lại để bạn kiểm tra ngay.
+- **Thử lại:** bot soạn lại câu trả lời.
+- **Cuộc trò chuyện mới:** bắt đầu lại từ đầu.
+
+### Mẹo dạy bot
+
+- Một cặp hỏi – đáp cho **một ý**. Câu hỏi viết như khách hay hỏi: "thuê xe 7 chỗ bao nhiêu 1 ngày".
+- Câu trả lời ngắn gọn như tin nhắn, có hướng dẫn bước tiếp theo ("anh/chị để lại số điện thoại…").
+- Không cần tạo nhiều cặp cho các cách hỏi khác nhau của cùng một ý: bot tự hiểu câu cùng nghĩa.
+- Kiểm tra mục **Câu hỏi bot chưa có dữ liệu** trên Tổng quan mỗi ngày.
+
+---
+
+## Cài đặt (chỉ quản trị viên)
+
+### AI & Model
+
+- **OpenRouter API key:** nhập một lần; nút **Kiểm tra** cho biết số tiền đã dùng và còn lại.
+- **Model trả lời khách:** mặc định `anthropic/claude-haiku-5.5` (nhanh, rẻ, tiếng Việt tốt). Danh sách có giá cho mỗi triệu token để so sánh.
+- **Model đọc ảnh:** dùng cho *Học từ ảnh chụp đoạn chat*; phải là model hỗ trợ ảnh.
+- **Độ sáng tạo:** thấp (0,2–0,4) để trả lời ổn định, bám tài liệu.
+- **Hướng dẫn cho bot (system prompt):** vai trò, giọng điệu, ba nhóm khách, những gì không được hứa. Sửa cẩn thận và chat thử lại sau khi sửa.
+- **Tin nhắn chào:** gửi khi khách bắt đầu (bấm *Bắt đầu* trên Telegram, *Quan tâm* OA trên Zalo).
+- **Tin nhắn chuyển nhân viên:** gửi khi khách đòi gặp người hoặc khi bot gặp lỗi.
+
+### Kênh kết nối
+
+Mỗi kênh một thẻ có hướng dẫn từng bước, nút **Kiểm tra kết nối** và công tắc **Bot trả lời** (tắt để tạm ngưng bot trên kênh đó, tin nhắn vẫn được lưu vào Hộp thư). Chi tiết lấy key từng nền tảng: [Hướng dẫn triển khai → Kết nối các kênh](huong-dan-trien-khai.md#8-kết-nối-các-kênh).
+
+### Người dùng
+
+Tạo tài khoản, đổi vai trò, đặt lại mật khẩu, **khoá** tài khoản khi nhân viên nghỉ (không xoá để giữ lịch sử ai đã trả lời/sửa gì).
+
+---
+
+## Câu hỏi thường gặp
+
+**Bot trả lời sai giá?** Kiểm tra tài liệu có bảng giá cũ không (xoá đi), rồi dùng *Sửa & dạy bot* trên chính câu trả lời sai.
+
+**Khách nhắn mà bot không trả lời?** Xem hội thoại có đang ở trạng thái *Cần xử lý* (bot đã chuyển cho người) không; kiểm tra công tắc *Bot trả lời* của kênh; xem thẻ kênh có báo lỗi đỏ không.
+
+**Nhân viên trả lời rồi, có cần làm gì thêm?** Khi xong việc, bấm **Trả cho bot** để bot tiếp tục hỗ trợ khách, hoặc **Đóng**.
+
+**Chi phí AI bao nhiêu?** Với khoảng 100 tin nhắn/ngày và model mặc định, thường dưới 1–2 USD/tháng. Xem chính xác ở thẻ *Chi phí AI* trên Tổng quan.
+
+**Dữ liệu khách có an toàn?** Token các kênh và API key được mã hoá trong CSDL; chỉ tài khoản nội bộ đăng nhập mới xem được hội thoại. Nội dung tin nhắn được gửi tới nhà cung cấp AI qua OpenRouter để soạn câu trả lời (đã nêu trong trang Chính sách bảo mật).
