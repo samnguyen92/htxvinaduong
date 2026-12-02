@@ -49,11 +49,12 @@ src/
     (app)/              Các trang cần đăng nhập (layout có sidebar)
       dashboard/        Tổng quan
       inbox/ leads/     Hộp thư, khách tiềm năng           (Giai đoạn 3)
-      train/            Chat thử, cặp hỏi–đáp, tài liệu    (Giai đoạn 1)
+      train/            Chat thử, cặp hỏi–đáp, tài liệu
       settings/         AI & Model, kênh kết nối, người dùng
   components/           UI dùng chung (shadcn/ui trong components/ui)
   db/schema.ts          Toàn bộ bảng dữ liệu
   lib/                  auth, session, mã hoá secret
+  lib/ai/               OpenRouter, trích xuất văn bản, tạo chỉ mục, engine trả lời (RAG)
   proxy.ts              Chuyển hướng về /login khi chưa có phiên
 scripts/                migrate, seed
 drizzle/                File migration SQL
@@ -62,7 +63,7 @@ drizzle/                File migration SQL
 ## Lộ trình
 
 - [x] **Giai đoạn 0:** khung dự án, CSDL, đăng nhập, phân quyền Admin/Nhân viên, giao diện theo màu thương hiệu
-- [ ] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
+- [x] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
 - [ ] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
 - [ ] **Giai đoạn 3:** Hộp thư, chuyển cho nhân viên, khách tiềm năng
 - [ ] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI

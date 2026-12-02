@@ -57,8 +57,8 @@ async function main() {
       name: "Bot CSKH",
       description: "Trả lời khách hàng về thuê xe, gia nhập HTX và hợp đồng doanh nghiệp",
       systemPrompt: DEFAULT_SYSTEM_PROMPT,
-      model: "openai/gpt-4o-mini",
-      visionModel: "openai/gpt-4o-mini",
+      model: "anthropic/claude-haiku-5.5",
+      visionModel: "anthropic/claude-haiku-5.5",
       temperature: 0.3,
       welcomeMessage:
         "Chào anh/chị! Em là trợ lý của HTX Vận tải Vinaduong. Anh/chị cần thuê xe, muốn gia nhập HTX hay cần tư vấn hợp đồng cho doanh nghiệp ạ?",

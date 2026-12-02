@@ -1,25 +1,52 @@
-import { Sparkles } from "lucide-react";
 import { requireAdmin } from "@/lib/auth";
+import { getDefaultBot } from "@/lib/bots";
+import { getOpenRouterPublic } from "@/lib/ai/config";
+import { listChatModels, type ModelInfo } from "@/lib/ai/openrouter";
 import { PageHeader } from "@/components/page-header";
-import { ComingSoon } from "@/components/coming-soon";
+import { ApiKeyCard } from "./api-key-card";
+import { BotSettingsForm } from "./bot-settings-form";
 
 export const metadata = { title: "AI & Model" };
 
-export default async function Page() {
+export default async function AiSettingsPage() {
   await requireAdmin();
+  const [bot, openrouter] = await Promise.all([getDefaultBot(), getOpenRouterPublic()]);
+
+  let models: ModelInfo[] = [];
+  let modelsError: string | undefined;
+  try {
+    models = await listChatModels();
+  } catch {
+    modelsError = "Không tải được danh sách model từ OpenRouter. Kiểm tra kết nối mạng rồi tải lại trang.";
+  }
+
   return (
     <>
       <PageHeader title="AI & Model" description="Kết nối OpenRouter và cấu hình cách bot trả lời" />
-      <ComingSoon
-        icon={Sparkles}
-        phase="Giai đoạn 1"
-        features={[
-          "Nhập OpenRouter API key (được mã hoá khi lưu) kèm hướng dẫn lấy key",
-          "Chọn model trả lời và model đọc ảnh từ danh sách OpenRouter",
-          "Chỉnh system prompt, độ sáng tạo, tin nhắn chào, tin nhắn chuyển nhân viên",
-          "Xem chi phí ước tính theo model",
-        ]}
-      />
+      <div className="grid gap-6">
+        <ApiKeyCard {...openrouter} />
+        <BotSettingsForm
+          bot={{
+            id: bot.id,
+            name: bot.name,
+            model: bot.model,
+            visionModel: bot.visionModel,
+            temperature: bot.temperature,
+            systemPrompt: bot.systemPrompt,
+            welcomeMessage: bot.welcomeMessage,
+            handoffMessage: bot.handoffMessage,
+          }}
+          models={models.map(({ id, name, promptPrice, completionPrice, vision, contextLength }) => ({
+            id,
+            name,
+            promptPrice,
+            completionPrice,
+            vision,
+            contextLength,
+          }))}
+          modelsError={modelsError}
+        />
+      </div>
     </>
   );
 }

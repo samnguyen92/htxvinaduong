@@ -1,25 +1,48 @@
-import { BookOpen } from "lucide-react";
+import { desc, eq } from "drizzle-orm";
+import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
+import { getDefaultBot } from "@/lib/bots";
+import { getOpenRouterConfig } from "@/lib/ai/config";
 import { PageHeader } from "@/components/page-header";
-import { ComingSoon } from "@/components/coming-soon";
+import { NotConfiguredBanner } from "@/components/not-configured-banner";
+import { AddKnowledge } from "./add-knowledge";
+import { DocumentsList } from "./documents-list";
 
 export const metadata = { title: "Tài liệu" };
 
-export default async function Page() {
-  await requireUser();
+export default async function KnowledgePage() {
+  const user = await requireUser();
+  const bot = await getDefaultBot();
+  const [docs, cfg] = await Promise.all([
+    db.query.knowledgeDocuments.findMany({
+      where: eq(schema.knowledgeDocuments.botId, bot.id),
+      orderBy: desc(schema.knowledgeDocuments.createdAt),
+      columns: {
+        id: true,
+        title: true,
+        source: true,
+        sourceUrl: true,
+        status: true,
+        error: true,
+        chunkCount: true,
+        charCount: true,
+        createdAt: true,
+      },
+    }),
+    getOpenRouterConfig(),
+  ]);
+
   return (
     <>
-      <PageHeader title="Tài liệu" description="Kiến thức để bot tra cứu khi trả lời" />
-      <ComingSoon
-        icon={BookOpen}
-        phase="Giai đoạn 1"
-        features={[
-          "Tải lên PDF, DOCX, TXT hoặc nhập link website",
-          "Tự động cắt nhỏ và tạo chỉ mục tìm kiếm",
-          "Xem trạng thái xử lý từng tài liệu",
-          "Xoá hoặc cập nhật lại tài liệu",
-        ]}
+      <PageHeader
+        title="Tài liệu"
+        description="Bảng giá, điều kiện gia nhập, thủ tục, quy định… để bot tra cứu khi trả lời khách"
       />
+      {!cfg && <NotConfiguredBanner isAdmin={user.role === "admin"} />}
+      <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+        <AddKnowledge />
+        <DocumentsList docs={docs.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))} />
+      </div>
     </>
   );
 }

@@ -277,6 +277,9 @@ export const knowledgeDocuments = pgTable(
     sourceUrl: text("source_url"),
     storagePath: text("storage_path"),
     mimeType: text("mime_type"),
+    /** Văn bản đã trích xuất từ tài liệu (dùng để xem lại và xử lý lại). */
+    content: text("content"),
+    charCount: integer("char_count").notNull().default(0),
     status: documentStatus("status").notNull().default("pending"),
     error: text("error"),
     chunkCount: integer("chunk_count").notNull().default(0),
