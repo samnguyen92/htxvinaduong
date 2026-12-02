@@ -5,9 +5,13 @@ import type { Bot } from "@/db/schema";
 import { requireOpenRouterConfig } from "./config";
 import { chatCompletion, embedOne, type ChatMessage } from "./openrouter";
 
-/** Ngưỡng độ tương đồng (cosine similarity, 0–1). */
-const QA_MIN_SCORE = 0.5;
-const CHUNK_MIN_SCORE = 0.3;
+/**
+ * Ngưỡng độ tương đồng (cosine similarity, 0–1), đo thực tế với text-embedding-3-small + tiếng Việt:
+ * câu cùng ý nhưng diễn đạt khác ≈ 0.40, câu không liên quan ≈ 0.25–0.32.
+ * Ngưỡng để thấp; model trả lời sẽ tự đánh giá cặp mẫu có thật sự cùng ý hay không.
+ */
+const QA_MIN_SCORE = 0.35;
+const CHUNK_MIN_SCORE = 0.25;
 const HISTORY_LIMIT = 12;
 
 export type Source =
@@ -81,7 +85,7 @@ function buildSystemPrompt(
     parts.push(
       [
         "# CÂU TRẢ LỜI MẪU (đã được nhân viên duyệt — ƯU TIÊN CAO NHẤT)",
-        "Nếu câu hỏi của khách có cùng ý với một câu mẫu dưới đây, hãy trả lời theo đúng nội dung câu trả lời mẫu (được phép diễn đạt lại cho tự nhiên, nhưng KHÔNG thay đổi thông tin như giá, thủ tục, số điện thoại).",
+        "Các câu mẫu dưới đây được tìm theo độ gần nghĩa nên có thể có câu không liên quan, hãy bỏ qua chúng. Nếu câu hỏi của khách có cùng ý với một câu mẫu (kể cả khi diễn đạt khác, ví dụ \"cuối tuần\" ~ \"chủ nhật\"), hãy trả lời theo đúng nội dung câu trả lời mẫu (được phép diễn đạt lại cho tự nhiên, nhưng KHÔNG thay đổi thông tin như giá, thủ tục, giờ giấc, số điện thoại).",
         ...qa.map((q, i) => `[Mẫu ${i + 1}]\nKhách hỏi: ${q.question}\nTrả lời: ${q.answer}`),
       ].join("\n\n"),
     );
