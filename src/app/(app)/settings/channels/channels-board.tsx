@@ -464,7 +464,7 @@ function TelegramCard({ channel }: { channel?: Extract<ChannelView, { type: "tel
       channel={channel}
       extraActions={
         channel?.botUsername && (
-          <Button variant="outline" size="sm" render={<a href={`https://t.me/${channel.botUsername}`} target="_blank" rel="noreferrer" />}>
+          <Button variant="outline" size="sm" nativeButton={false} render={<a href={`https://t.me/${channel.botUsername}`} target="_blank" rel="noreferrer" />}>
             <ExternalLink /> Mở bot
           </Button>
         )
@@ -521,7 +521,7 @@ function WebCard({ channel, appUrl }: { channel?: Extract<ChannelView, { type: "
       channel={channel}
       extraActions={
         channel && (
-          <Button variant="outline" size="sm" render={<a href={`/w/${channel.key}?preview=1`} target="_blank" rel="noreferrer" />}>
+          <Button variant="outline" size="sm" nativeButton={false} render={<a href={`/w/${channel.key}?preview=1`} target="_blank" rel="noreferrer" />}>
             <ExternalLink /> Xem thử
           </Button>
         )

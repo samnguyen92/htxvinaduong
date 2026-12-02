@@ -2,7 +2,9 @@ import "server-only";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Channel } from "@/db/schema";
+import { after } from "next/server";
 import { generateReply } from "@/lib/ai/engine";
+import { analyzeConversation, customerAsksForHuman } from "@/lib/ai/analyze";
 import * as facebook from "./facebook";
 import { readConfig, setStatus, splitMessage } from "./store";
 import * as telegram from "./telegram";
@@ -92,6 +94,25 @@ async function openConversation(channel: Channel, contactId: string) {
   return row!;
 }
 
+/** Chuyển hội thoại cho nhân viên: bot ngừng trả lời và hội thoại hiện ở mục "Cần xử lý". */
+export async function handOff(conversationId: string, reason: string) {
+  await db
+    .update(schema.conversations)
+    .set({ status: "human", updatedAt: new Date() })
+    .where(eq(schema.conversations.id, conversationId));
+  await db.insert(schema.messages).values({ conversationId, role: "system", content: `Chuyển cho nhân viên: ${reason}` });
+}
+
+function scheduleAnalysis(conversationId: string) {
+  after(async () => {
+    try {
+      await analyzeConversation(conversationId);
+    } catch (e) {
+      console.error("[analyze] Lỗi phân tích hội thoại:", e);
+    }
+  });
+}
+
 export type ProcessResult = { conversationId: string; reply?: string; skipped?: "duplicate" | "human" | "disabled" };
 
 /**
@@ -119,6 +140,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
     .set({ lastMessageAt: sql`now()`, unreadCount: sql`${schema.conversations.unreadCount} + 1` })
     .where(eq(schema.conversations.id, conv.id));
 
+  if (!msg.isStart) scheduleAnalysis(conv.id);
   if (!channel.enabled) return { conversationId: conv.id, skipped: "disabled" };
   // Nhân viên đang xử lý hội thoại này: bot im lặng.
   if (conv.status === "human") return { conversationId: conv.id, skipped: "human" };
@@ -128,13 +150,19 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
 
   let reply: string;
   let meta: Partial<typeof schema.messages.$inferInsert> = {};
+  let handoffReason: string | null = null;
+  const fallbackHandoff = "Dạ, em đã chuyển cho nhân viên tư vấn, anh/chị vui lòng đợi trong giây lát ạ.";
   if (msg.isStart && bot.welcomeMessage) {
     reply = bot.welcomeMessage;
+  } else if (customerAsksForHuman(msg.text)) {
+    reply = bot.handoffMessage || fallbackHandoff;
+    handoffReason = "khách yêu cầu gặp nhân viên";
   } else {
     await showTyping(channel, msg.externalUserId);
     try {
       const r = await generateReply(bot, conv.id);
       reply = r.content;
+      if (r.handoff) handoffReason = "bot đánh giá cần nhân viên hỗ trợ (khách sẵn sàng chốt, phàn nàn hoặc bot thiếu thông tin)";
       meta = {
         sources: r.sources,
         model: r.model,
@@ -160,6 +188,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
 
   await db.insert(schema.messages).values({ conversationId: conv.id, role: "bot", content: reply, ...meta });
   await db.update(schema.conversations).set({ lastMessageAt: sql`now()` }).where(eq(schema.conversations.id, conv.id));
+  if (handoffReason) await handOff(conv.id, handoffReason);
 
   try {
     await sendToChannel(channel, msg.externalUserId, reply);

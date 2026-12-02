@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,7 @@ export function SidebarNav({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
+  const counts = useInboxCounts(pathname);
 
   return (
     <nav className="flex flex-col gap-5 px-3">
@@ -52,6 +54,17 @@ export function SidebarNav({
                     )}
                   />
                   {item.label}
+                  {item.href === "/inbox" && counts && (counts.waiting > 0 || counts.unread > 0) && (
+                    <span
+                      title={`${counts.waiting} hội thoại cần nhân viên · ${counts.unread} hội thoại có tin chưa đọc`}
+                      className={cn(
+                        "ml-auto grid min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold",
+                        counts.waiting > 0 ? "bg-sidebar-primary text-white" : "bg-sidebar-accent text-sidebar-foreground",
+                      )}
+                    >
+                      {counts.waiting > 0 ? counts.waiting : counts.unread}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -60,4 +73,28 @@ export function SidebarNav({
       })}
     </nav>
   );
+}
+
+/** Số hội thoại cần xử lý, cập nhật định kỳ để nhân viên thấy ngay khi bot chuyển khách. */
+function useInboxCounts(pathname: string) {
+  const [counts, setCounts] = useState<{ waiting: number; unread: number } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch("/api/inbox/counts", { cache: "no-store" });
+        if (res.ok && alive) setCounts(await res.json());
+      } catch {
+        /* bỏ qua lỗi mạng tạm thời */
+      }
+    };
+    void load();
+    const t = setInterval(load, 10_000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [pathname]);
+  return counts;
 }

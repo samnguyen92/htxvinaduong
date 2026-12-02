@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import type { Bot } from "@/db/schema";
 import { requireOpenRouterConfig } from "./config";
 import { chatCompletion, embedOne, type ChatMessage } from "./openrouter";
+import { extractHandoff, HANDOFF_INSTRUCTION } from "./analyze";
 
 /**
  * Ngưỡng độ tương đồng (cosine similarity, 0–1), đo thực tế với text-embedding-3-small + tiếng Việt:
@@ -26,6 +27,8 @@ export type BotReply = {
   tokensOut: number;
   costUsd: number | null;
   latencyMs: number;
+  /** Model đề nghị chuyển hội thoại cho nhân viên. */
+  handoff: boolean;
 };
 
 async function retrieve(botId: string, queryVector: number[]) {
@@ -107,6 +110,8 @@ function buildSystemPrompt(
     );
   }
 
+  parts.push(HANDOFF_INSTRUCTION);
+
   parts.push(
     "# ĐỊNH DẠNG\nĐây là tin nhắn chat (Zalo/Messenger): trả lời ngắn gọn, thân thiện, tối đa khoảng 5–6 câu. Không dùng markdown (không dùng **, #, bảng). Có thể xuống dòng và dùng gạch đầu dòng đơn giản (-).",
   );
@@ -161,8 +166,10 @@ export async function generateReply(bot: Bot, conversationId: string, opts?: { b
     maxTokens: 800,
   });
 
+  const { content, handoff } = extractHandoff(result.content);
   return {
-    content: result.content,
+    content,
+    handoff,
     model: result.model,
     tokensIn: result.tokensIn,
     tokensOut: result.tokensOut,
