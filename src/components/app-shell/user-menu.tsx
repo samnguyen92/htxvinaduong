@@ -4,6 +4,7 @@ import { ChevronsUpDown, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -40,10 +41,13 @@ export function UserMenu({
         <ChevronsUpDown className="size-4 text-sidebar-foreground/50" />
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="start" className="w-60">
-        <DropdownMenuLabel>
-          <span className="block truncate font-medium text-foreground">{name}</span>
-          <span className="block truncate text-xs font-normal">{email}</span>
-        </DropdownMenuLabel>
+        {/* Base UI: GroupLabel bắt buộc nằm trong Group, nếu không cả trang sẽ lỗi khi mở menu. */}
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            <span className="block truncate font-medium text-foreground">{name}</span>
+            <span className="block truncate text-xs font-normal">{email}</span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => logout()}>
           <LogOut />
