@@ -82,6 +82,12 @@ export const qaSource = pgEnum("qa_source", [
   "correction", // sửa từ câu trả lời của bot
   "image_import", // tách từ ảnh chụp đoạn chat
 ]);
+/** Loại lệnh gọi AI, dùng thống kê chi phí. */
+export const aiUsageKind = pgEnum("ai_usage_kind", [
+  "reply", // bot trả lời khách (hoặc chat thử)
+  "analyze", // phân loại khách, trích khách tiềm năng
+  "vision", // đọc ảnh chụp đoạn chat
+]);
 export const jobStatus = pgEnum("job_status", [
   "pending",
   "running",
@@ -223,6 +229,8 @@ export const messages = pgTable(
     tokensOut: integer("tokens_out"),
     costUsd: numeric("cost_usd", { precision: 12, scale: 6 }),
     latencyMs: integer("latency_ms"),
+    /** Bot báo không có thông tin để trả lời (gợi ý dạy thêm trên trang Tổng quan). */
+    missingInfo: boolean("missing_info").notNull().default(false),
     createdById: uuid("created_by_id").references(() => users.id, {
       onDelete: "set null",
     }),
@@ -364,6 +372,28 @@ export const qaPairRevisions = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("qa_pair_revisions_pair_idx").on(t.qaPairId)],
+);
+
+// ---------- Chi phí AI ----------
+
+/** Mỗi lần gọi model chat qua OpenRouter (chi phí do OpenRouter báo lại). */
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: id(),
+    botId: uuid("bot_id").references(() => bots.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id").references(() => conversations.id, {
+      onDelete: "set null",
+    }),
+    kind: aiUsageKind("kind").notNull(),
+    isTest: boolean("is_test").notNull().default(false),
+    model: text("model").notNull(),
+    tokensIn: integer("tokens_in").notNull().default(0),
+    tokensOut: integer("tokens_out").notNull().default(0),
+    costUsd: numeric("cost_usd", { precision: 12, scale: 6 }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_usage_created_idx").on(t.createdAt)],
 );
 
 // ---------- Hàng đợi việc nền (thay cho Redis) ----------

@@ -5,6 +5,7 @@ import type { Bot } from "@/db/schema";
 import { requireOpenRouterConfig } from "./config";
 import { chatCompletion, embedOne, type ChatMessage } from "./openrouter";
 import { extractHandoff, HANDOFF_INSTRUCTION } from "./analyze";
+import { recordUsage } from "./usage";
 
 /**
  * Ngưỡng độ tương đồng (cosine similarity, 0–1), đo thực tế với text-embedding-3-small + tiếng Việt:
@@ -29,6 +30,8 @@ export type BotReply = {
   latencyMs: number;
   /** Model đề nghị chuyển hội thoại cho nhân viên. */
   handoff: boolean;
+  /** Model báo không có thông tin để trả lời. */
+  missingInfo: boolean;
 };
 
 async function retrieve(botId: string, queryVector: number[]) {
@@ -165,11 +168,17 @@ export async function generateReply(bot: Bot, conversationId: string, opts?: { b
     temperature: bot.temperature,
     maxTokens: 800,
   });
+  const conv = await db.query.conversations.findFirst({
+    where: eq(schema.conversations.id, conversationId),
+    columns: { isTest: true },
+  });
+  await recordUsage("reply", result, { botId: bot.id, conversationId, isTest: conv?.isTest ?? false });
 
-  const { content, handoff } = extractHandoff(result.content);
+  const { content, handoff, missingInfo } = extractHandoff(result.content);
   return {
     content,
     handoff,
+    missingInfo,
     model: result.model,
     tokensIn: result.tokensIn,
     tokensOut: result.tokensOut,

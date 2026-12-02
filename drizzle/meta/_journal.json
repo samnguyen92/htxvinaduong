@@ -15,6 +15,20 @@
       "when": 1796217106046,
       "tag": "0001_knowledge_content",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796229526827,
+      "tag": "0002_ai_usage",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796229777800,
+      "tag": "0003_message_missing_info",
+      "breakpoints": true
     }
   ]
 }

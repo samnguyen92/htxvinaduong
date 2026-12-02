@@ -9,6 +9,7 @@ import { getDefaultBot } from "@/lib/bots";
 import { requireOpenRouterConfig } from "@/lib/ai/config";
 import { embed, chatCompletion, OpenRouterError } from "@/lib/ai/openrouter";
 import { embedQaPair, qaEmbeddingText } from "@/lib/ai/knowledge";
+import { recordUsage } from "@/lib/ai/usage";
 
 export type ActionResult = { ok: true; message?: string; id?: string } | { ok: false; error: string };
 
@@ -176,6 +177,7 @@ export async function extractPairsFromImages(
       temperature: 0.1,
       maxTokens: 4000,
     });
+    await recordUsage("vision", res, { botId: bot.id, isTest: true });
     const pairs = parsePairs(res.content);
     if (!pairs.length) {
       return { ok: false, error: "Không tìm thấy cặp hỏi – đáp nào trong ảnh. Hãy thử ảnh rõ nét hơn." };

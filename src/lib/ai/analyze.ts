@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { getOpenRouterConfig } from "./config";
 import { chatCompletion } from "./openrouter";
+import { recordUsage } from "./usage";
 
 // ---------- Chuyển cho nhân viên ----------
 
@@ -19,12 +20,21 @@ export function customerAsksForHuman(text: string) {
 }
 
 /** Tách dấu hiệu chuyển nhân viên khỏi câu trả lời của model. */
-export function extractHandoff(content: string): { content: string; handoff: boolean } {
-  if (!content.includes(HANDOFF_MARKER)) return { content, handoff: false };
-  return { content: content.split(HANDOFF_MARKER).join("").trim(), handoff: true };
+/** Dấu hiệu model chèn khi không có thông tin để trả lời câu hỏi của khách (gợi ý dạy thêm). */
+export const MISSING_INFO_MARKER = "[THIEU_THONG_TIN]";
+
+/** Tách các dấu hiệu nội bộ khỏi câu trả lời của model. */
+export function extractHandoff(content: string): { content: string; handoff: boolean; missingInfo: boolean } {
+  const handoff = content.includes(HANDOFF_MARKER);
+  const missingInfo = content.includes(MISSING_INFO_MARKER);
+  const clean = content.split(HANDOFF_MARKER).join("").split(MISSING_INFO_MARKER).join("").trim();
+  return { content: clean, handoff, missingInfo };
 }
 
-export const HANDOFF_INSTRUCTION = `# CHUYỂN CHO NHÂN VIÊN
+export const HANDOFF_INSTRUCTION = `# THIẾU THÔNG TIN
+Nếu tài liệu và câu trả lời mẫu KHÔNG có thông tin để trả lời câu hỏi chính của khách, thêm đúng chuỗi ${MISSING_INFO_MARKER} vào CUỐI câu trả lời (khách không nhìn thấy chuỗi này). Không thêm khi chỉ là chào hỏi.
+
+# CHUYỂN CHO NHÂN VIÊN
 Thêm đúng chuỗi ${HANDOFF_MARKER} vào CUỐI câu trả lời (khách không nhìn thấy chuỗi này) khi:
 - Khách phàn nàn, bức xúc, khiếu nại hoặc báo sự cố (tai nạn, hỏng xe, tranh chấp tiền).
 - Khách đã sẵn sàng chốt (muốn ký hợp đồng, đặt cọc, hẹn xem xe) và đã để lại số điện thoại.
@@ -95,6 +105,7 @@ export async function analyzeConversation(conversationId: string) {
     maxTokens: 500,
     json: true,
   });
+  await recordUsage("analyze", res, { botId: conv.botId, conversationId: conv.id });
   const match = res.content.match(/\{[\s\S]*\}/);
   if (!match) return null;
   const parsed = AnalysisSchema.safeParse(JSON.parse(match[0]));

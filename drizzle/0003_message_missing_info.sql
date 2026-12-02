@@ -1,0 +1,1 @@
+ALTER TABLE "messages" ADD COLUMN "missing_info" boolean DEFAULT false NOT NULL;

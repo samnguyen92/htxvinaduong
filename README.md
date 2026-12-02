@@ -65,9 +65,10 @@ src/
       train/            Chat thử, cặp hỏi–đáp, tài liệu
       settings/         AI & Model, kênh kết nối, người dùng
   components/           UI dùng chung (shadcn/ui trong components/ui)
-  db/schema.ts          Toàn bộ bảng dữ liệu
+  db/schema.ts          Toàn bộ bảng dữ liệu (ai_usage: chi phí mỗi lần gọi AI)
   lib/                  auth, session, mã hoá secret
   lib/ai/               OpenRouter, trích xuất văn bản, tạo chỉ mục, engine trả lời (RAG)
+  lib/stats.ts          Số liệu trang Tổng quan (theo giờ Việt Nam)
   lib/ai/analyze.ts     Phân loại nhóm khách, trích khách tiềm năng, quy tắc chuyển nhân viên
   lib/channels/         Telegram, Facebook, Zalo, widget web; inbound.ts xử lý tin đến
   app/api/webhooks/     Webhook nhận tin từ các nền tảng
@@ -83,5 +84,5 @@ drizzle/                File migration SQL
 - [x] **Giai đoạn 1:** OpenRouter + chọn model, kho tài liệu (RAG), cặp hỏi–đáp + lịch sử, học từ ảnh chụp chat, trang Chat thử
 - [x] **Giai đoạn 2:** Telegram, widget website, Facebook Messenger, Zalo OA (kèm hướng dẫn lấy key)
 - [x] **Giai đoạn 3:** Hộp thư, chuyển cho nhân viên, khách tiềm năng
-- [ ] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI
+- [x] **Giai đoạn 4:** Dashboard thống kê theo kênh, nhóm khách, chi phí AI
 - [ ] **Giai đoạn 5:** Triển khai production

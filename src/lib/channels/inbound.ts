@@ -170,6 +170,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
         tokensOut: r.tokensOut,
         costUsd: r.costUsd?.toString(),
         latencyMs: r.latencyMs,
+        missingInfo: r.missingInfo,
       };
     } catch (e) {
       console.error("[bot] Lỗi sinh câu trả lời:", e);
