@@ -1,9 +1,10 @@
 /**
- * Nội dung website công khai (bước 1: dữ liệu tĩnh).
- * Ở bước 2–3 phần này sẽ chuyển vào CSDL để admin tự sửa trong mục "Website".
- * Những chỗ ghi "TODO nội dung" là nội dung mẫu, cần HTX xác nhận trước khi công khai.
+ * Nội dung website công khai.
+ * - Thông tin liên hệ (hotline, địa chỉ, Zalo...) do admin sửa trong Website → Thông tin chung: xem `info.ts`.
+ * - Nội dung giới thiệu và dịch vụ bên dưới là nội dung mẫu ("TODO nội dung"), cần HTX xác nhận.
  */
 
+/** Phần cố định của thương hiệu. */
 export const site = {
   name: "HTX Vận tải Vinaduong",
   shortName: "Vinaduong",
@@ -11,26 +12,14 @@ export const site = {
   tagline: "Đồng hành cùng tài xế, chủ xe và doanh nghiệp vận tải tại TP.HCM",
   description:
     "Hợp tác xã Vận tải Vinaduong cho tài xế thuê xe, nhận xe ô tô gia nhập hợp tác xã và cung cấp xe cho doanh nghiệp tại TP.HCM.",
-  address: "212B/32 Nguyễn Trãi, Quận 1, TP.HCM",
-  hotline: "0901195816",
-  hotlineDisplay: "090.119.5816",
-  /** TODO nội dung: thay bằng link Zalo OA chính thức nếu có. */
-  zaloUrl: "https://zalo.me/0901195816",
-  /** TODO nội dung: link fanpage Facebook. */
-  facebookUrl: null as string | null,
-  email: null as string | null,
-  /** TODO nội dung: mã số thuế / số đăng ký HTX. */
-  taxCode: null as string | null,
-  workingHours: "Thứ 2 – Chủ nhật, 7:00 – 21:00",
-  mapQuery: "212B/32 Nguyễn Trãi, Quận 1, Hồ Chí Minh",
 };
-
-export const telHref = `tel:${site.hotline}`;
 
 export type ServiceIcon = "steering" | "handshake" | "building";
 
 export type Service = {
   slug: string;
+  /** Nhóm khách tương ứng khi tạo khách tiềm năng từ form đăng ký. */
+  intent: "driver_rent" | "owner_join" | "company_rent";
   icon: ServiceIcon;
   title: string;
   audience: string;
@@ -46,6 +35,7 @@ export type Service = {
 export const services: Service[] = [
   {
     slug: "thue-xe-cho-tai-xe",
+    intent: "driver_rent",
     icon: "steering",
     title: "Thuê xe cho tài xế",
     audience: "Dành cho tài xế",
@@ -77,6 +67,7 @@ export const services: Service[] = [
   },
   {
     slug: "gia-nhap-hop-tac-xa",
+    intent: "owner_join",
     icon: "handshake",
     title: "Gia nhập hợp tác xã",
     audience: "Dành cho chủ xe",
@@ -108,6 +99,7 @@ export const services: Service[] = [
   },
   {
     slug: "cho-doanh-nghiep-thue-xe",
+    intent: "company_rent",
     icon: "building",
     title: "Cho doanh nghiệp thuê xe",
     audience: "Dành cho doanh nghiệp",

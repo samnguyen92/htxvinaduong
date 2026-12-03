@@ -3,7 +3,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
 import { Container, ContactCta, PostCardView, SectionHeading, ServiceCard } from "./_components/parts";
-import { reasons, services, site, telHref } from "@/lib/site/content";
+import { reasons, services, site } from "@/lib/site/content";
+import { getSiteInfo } from "@/lib/site/info";
 import { latestPosts, type PostCard } from "@/lib/site/posts";
 import { toCardView } from "@/lib/site/post-card";
 
@@ -31,7 +32,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function HomePage() {
-  const posts = await safeLatestPosts();
+  const [posts, info] = await Promise.all([safeLatestPosts(), getSiteInfo()]);
   return (
     <>
       {/* Mở đầu */}
@@ -57,10 +58,10 @@ export default async function HomePage() {
                 Xem dịch vụ <ArrowRight className="size-4" />
               </Link>
               <a
-                href={telHref}
+                href={info.telHref}
                 className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
               >
-                <Phone className="size-4" /> {site.hotlineDisplay}
+                <Phone className="size-4" /> {info.hotlineDisplay}
               </a>
             </div>
           </div>
@@ -137,7 +138,7 @@ export default async function HomePage() {
           />
           <div className="space-y-4">
             <p className="text-[15px] leading-relaxed text-muted-foreground">
-              Văn phòng tại {site.address}. Làm việc {site.workingHours.toLowerCase()}.
+              Văn phòng tại {info.address}.{info.workingHours && ` Làm việc ${info.workingHours.toLowerCase()}.`}
             </p>
             <Link
               href="/gioi-thieu"

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Check, MessageCircle, Phone } from "lucide-react";
 import { Container, ContactCta, ServiceCard, ServiceGlyph } from "../../_components/parts";
-import { getService, services, site, telHref } from "@/lib/site/content";
+import { getService, services } from "@/lib/site/content";
+import { getSiteInfo } from "@/lib/site/info";
+import { ContactForm } from "../../_components/contact-form";
 
 export const dynamicParams = false;
 
@@ -21,6 +23,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
   const service = getService((await props.params).slug);
   if (!service) notFound();
   const others = services.filter((s) => s.slug !== service.slug);
+  const info = await getSiteInfo();
 
   return (
     <>
@@ -101,29 +104,31 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
             </div>
           </div>
 
-          <aside className="lg:sticky lg:top-24 lg:self-start">
+          <aside>
             <div className="rounded-2xl border bg-card p-6 shadow-sm">
               <h2 className="text-lg font-bold">Đăng ký tư vấn</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Liên hệ để được báo giá và hướng dẫn thủ tục {service.title.toLowerCase()}.
+              <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">
+                Để lại số điện thoại, nhân viên sẽ gọi lại báo giá và hướng dẫn thủ tục.
               </p>
-              <div className="mt-5 space-y-2.5">
+              <ContactForm compact service={service.slug} need={service.intent} hotlineDisplay={info.hotlineDisplay} />
+              <div className="mt-5 grid gap-2 border-t pt-5">
                 <a
-                  href={telHref}
-                  className="flex items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                  href={info.telHref}
+                  className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
                 >
-                  <Phone className="size-4" /> Gọi {site.hotlineDisplay}
+                  <Phone className="size-4" /> Gọi {info.hotlineDisplay}
                 </a>
-                <a
-                  href={site.zaloUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 rounded-full border py-3 text-sm font-semibold transition-colors hover:bg-muted"
-                >
-                  <MessageCircle className="size-4" /> Nhắn Zalo
-                </a>
+                {info.zaloUrl && (
+                  <a
+                    href={info.zaloUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
+                  >
+                    <MessageCircle className="size-4" /> Nhắn Zalo
+                  </a>
+                )}
               </div>
-              <p className="mt-4 text-center text-xs text-muted-foreground">{site.workingHours}</p>
             </div>
           </aside>
         </Container>

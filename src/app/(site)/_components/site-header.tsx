@@ -7,13 +7,13 @@ import { useState } from "react";
 import { Menu, Phone } from "lucide-react";
 import { cn } from "cn";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { navItems, site, telHref } from "@/lib/site/content";
+import { navItems } from "@/lib/site/content";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteHeader() {
+export function SiteHeader({ hotlineDisplay, telHref }: { hotlineDisplay: string; telHref: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -50,7 +50,7 @@ export function SiteHeader() {
             href={telHref}
             className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
           >
-            <Phone className="size-4" /> {site.hotlineDisplay}
+            <Phone className="size-4" /> {hotlineDisplay}
           </a>
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
@@ -80,7 +80,7 @@ export function SiteHeader() {
                 href={telHref}
                 className="mt-2 flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground"
               >
-                <Phone className="size-4" /> Gọi {site.hotlineDisplay}
+                <Phone className="size-4" /> Gọi {hotlineDisplay}
               </a>
             </SheetContent>
           </Sheet>

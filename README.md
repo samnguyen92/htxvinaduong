@@ -78,6 +78,7 @@ src/
       train/               playground (Chat thử) · qa (Cặp hỏi – đáp) · knowledge (Tài liệu)
       settings/            ai · channels · users
       website/posts/       Quản lý tin tức website (soạn Markdown, tải ảnh)
+      website/settings/    Thông tin chung của website (hotline, địa chỉ, Zalo...), lưu trong bảng settings
     api/
       webhooks/            telegram | facebook | zalo /[key]: nhận tin
       widget/[key]/        API cho khung chat website
@@ -196,7 +197,7 @@ Chi tiết từng bước: **[docs/huong-dan-trien-khai.md](docs/huong-dan-trien
 | Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Token tự làm mới (khi nhận tin và qua cron hằng ngày) |
 | Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
 
-Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, `/dich-vu/*`, `/tin-tuc/*`, `/lien-he`, `/privacy`; khung chat `/w/*`, `/widget.js`. Ảnh website `/media/*` cũng công khai. Nội dung giới thiệu, dịch vụ nằm trong `src/lib/site/content.ts`; tin tức do người dùng soạn trong mục Website → Tin tức (bảng `posts`, ảnh trong bảng `media`). Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
+Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, `/dich-vu/*`, `/tin-tuc/*`, `/lien-he`, `/privacy`; khung chat `/w/*`, `/widget.js`. Ảnh website `/media/*` cũng công khai. Nội dung giới thiệu, dịch vụ nằm trong `src/lib/site/content.ts`; thông tin liên hệ lưu ở `settings` (khoá `site_info`, sửa trong Website → Thông tin chung); form Đăng ký tư vấn tạo bản ghi `leads`; website tự nhúng widget của kênh web nếu kênh đang bật; tin tức do người dùng soạn trong mục Website → Tin tức (bảng `posts`, ảnh trong bảng `media`). Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
 
 ## Bảo mật
 

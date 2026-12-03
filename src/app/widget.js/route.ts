@@ -3,6 +3,7 @@ import { appUrl } from "@/lib/channels/store";
 /**
  * Script nhúng: <script src="https://.../widget.js" data-key="..." async></script>
  * Tạo nút chat nổi góc phải và iframe trỏ về /w/[key].
+ * Tuỳ chọn: data-color="#d71f26", data-mobile-bottom="6" (khoảng cách đáy trên điện thoại, px).
  */
 export function GET() {
   const base = appUrl();
@@ -21,6 +22,10 @@ export function GET() {
   frame.title = 'Chat';
   frame.src = base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin);
   frame.style.cssText = 'position:fixed;right:20px;bottom:92px;width:370px;height:560px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);border:0;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
+  var mb = parseInt(s.getAttribute('data-mobile-bottom') || '', 10);
+  var mq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+  function place(){ var b = (!isNaN(mb) && mq && mq.matches) ? mb : 20; btn.style.bottom = b + 'px'; frame.style.bottom = (b + 72) + 'px'; }
+  place(); if (mq && mq.addEventListener) mq.addEventListener('change', place);
   var open = false;
   btn.onclick = function(){ open = !open; frame.style.display = open ? 'block' : 'none'; btn.style.transform = open ? 'scale(.92)' : ''; };
   window.addEventListener('message', function(e){ if (e.origin === base && e.data === 'vd-close') { open = false; frame.style.display = 'none'; btn.style.transform=''; } });

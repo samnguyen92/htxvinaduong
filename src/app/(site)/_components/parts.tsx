@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Building2, Handshake, MessageCircle, Phone, type LucideIcon } from "lucide-react";
 import { cn } from "cn";
-import { site, telHref, type Service, type ServiceIcon } from "@/lib/site/content";
+import type { Service, ServiceIcon } from "@/lib/site/content";
+import { getSiteInfo } from "@/lib/site/info";
 
 /** Vô lăng (lucide không có sẵn nên vẽ bằng SVG cùng phong cách nét). */
 function SteeringWheel(props: React.SVGProps<SVGSVGElement>) {
@@ -82,31 +83,34 @@ export function ServiceCard({ service }: { service: Service }) {
 }
 
 /** Khối kêu gọi liên hệ cuối trang. */
-export function ContactCta({ title = "Cần tư vấn thêm?", text }: { title?: string; text?: string }) {
+export async function ContactCta({ title = "Cần tư vấn thêm?", text }: { title?: string; text?: string }) {
+  const info = await getSiteInfo();
   return (
     <section className="bg-brand-black text-white">
       <Container className="flex flex-col items-start gap-6 py-12 sm:py-14 md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl space-y-2">
           <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
           <p className="text-white/70">
-            {text ?? `Gọi ${site.hotlineDisplay} hoặc nhắn Zalo, nhân viên Vinaduong sẽ hỗ trợ bạn ngay.`}
+            {text ?? `Gọi ${info.hotlineDisplay}${info.zaloUrl ? " hoặc nhắn Zalo" : ""}, nhân viên Vinaduong sẽ hỗ trợ bạn ngay.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <a
-            href={telHref}
+            href={info.telHref}
             className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            <Phone className="size-4" /> Gọi {site.hotlineDisplay}
+            <Phone className="size-4" /> Gọi {info.hotlineDisplay}
           </a>
+          {info.zaloUrl && (
           <a
-            href={site.zaloUrl}
+            href={info.zaloUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
           >
             <MessageCircle className="size-4" /> Nhắn Zalo
           </a>
+          )}
         </div>
       </Container>
     </section>

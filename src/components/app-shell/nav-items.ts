@@ -2,6 +2,7 @@ import {
   BookOpen,
   Bot,
   Cable,
+  Globe,
   LayoutDashboard,
   ListChecks,
   MessagesSquare,
@@ -39,7 +40,10 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     label: "Website",
-    items: [{ href: "/website/posts", label: "Tin tức", icon: Newspaper }],
+    items: [
+      { href: "/website/posts", label: "Tin tức", icon: Newspaper },
+      { href: "/website/settings", label: "Thông tin chung", icon: Globe, adminOnly: true },
+    ],
   },
   {
     label: "Cài đặt",

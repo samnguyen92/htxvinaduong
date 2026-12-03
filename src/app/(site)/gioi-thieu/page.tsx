@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Handshake, ShieldCheck, Users } from "lucide-react";
 import { Container, ContactCta, PageHero, SectionHeading } from "../_components/parts";
 import { services, site } from "@/lib/site/content";
+import { getSiteInfo } from "@/lib/site/info";
 
 export const metadata: Metadata = {
   title: "Giới thiệu",
@@ -27,7 +28,8 @@ const values = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const info = await getSiteInfo();
   return (
     <>
       <PageHero
@@ -89,10 +91,11 @@ export default function AboutPage() {
             <dl className="divide-y rounded-2xl border text-sm">
               {[
                 ["Tên đầy đủ", site.fullName],
-                ["Trụ sở", site.address],
-                ["Hotline", site.hotlineDisplay],
-                ["Giờ làm việc", site.workingHours],
-                ...(site.taxCode ? [["Mã số thuế", site.taxCode]] : []),
+                ["Trụ sở", info.address],
+                ["Hotline", info.hotlineDisplay],
+                ...(info.workingHours ? [["Giờ làm việc", info.workingHours]] : []),
+                ...(info.email ? [["Email", info.email]] : []),
+                ...(info.taxCode ? [["Mã số thuế", info.taxCode]] : []),
               ].map(([k, v]) => (
                 <div key={k} className="grid grid-cols-[8rem_1fr] gap-3 px-5 py-3.5">
                   <dt className="text-muted-foreground">{k}</dt>

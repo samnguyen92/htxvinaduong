@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
-import { findChannelByKey, readConfig } from "@/lib/channels/store";
+import { appUrl, findChannelByKey, readConfig } from "@/lib/channels/store";
 import type { WebConfig } from "@/lib/channels/types";
 import { WidgetChat } from "./widget-chat";
 
@@ -12,6 +12,8 @@ function originAllowed(cfg: WebConfig, origin: string | undefined) {
   if (!origin) return false;
   try {
     const host = new URL(origin).hostname;
+    // Website của chính hệ thống luôn được phép.
+    if (host === new URL(appUrl()).hostname) return true;
     return cfg.allowedOrigins.some((d) => host === d || host.endsWith(`.${d}`));
   } catch {
     return false;

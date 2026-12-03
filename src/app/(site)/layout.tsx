@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SiteHeader } from "./_components/site-header";
+import { SiteChatWidget, getWebWidgetKey } from "./_components/chat-widget";
 import { Container } from "./_components/parts";
-import { navItems, services, site, telHref } from "@/lib/site/content";
+import { navItems, services, site } from "@/lib/site/content";
+import { getSiteInfo, type SiteInfo } from "@/lib/site/info";
 import { appUrl } from "@/lib/channels/store";
 
 export const metadata: Metadata = {
@@ -15,18 +17,20 @@ export const metadata: Metadata = {
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
 };
 
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const [info, widgetKey] = await Promise.all([getSiteInfo(), getWebWidgetKey()]);
   return (
     <div className="flex min-h-svh flex-col">
-      <SiteHeader />
+      <SiteHeader hotlineDisplay={info.hotlineDisplay} telHref={info.telHref} />
       <main className="flex-1">{children}</main>
-      <SiteFooter />
-      <MobileActionBar />
+      <SiteFooter info={info} />
+      <MobileActionBar info={info} hasChat={Boolean(widgetKey)} />
+      {widgetKey && <SiteChatWidget widgetKey={widgetKey} />}
     </div>
   );
 }
 
-function SiteFooter() {
+function SiteFooter({ info }: { info: SiteInfo }) {
   return (
     <footer className="border-t bg-muted/40 pb-20 md:pb-0">
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
@@ -36,7 +40,21 @@ function SiteFooter() {
             <span className="font-bold">{site.fullName}</span>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{site.description}</p>
-          {site.taxCode && <p className="text-sm text-muted-foreground">Mã số thuế: {site.taxCode}</p>}
+          {info.taxCode && <p className="text-sm text-muted-foreground">Mã số thuế: {info.taxCode}</p>}
+          {(info.zaloUrl || info.facebookUrl) && (
+            <div className="flex gap-3 pt-1 text-sm font-medium">
+              {info.zaloUrl && (
+                <a href={info.zaloUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  Zalo
+                </a>
+              )}
+              {info.facebookUrl && (
+                <a href={info.facebookUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                  Facebook
+                </a>
+              )}
+            </div>
+          )}
         </div>
         <div className="space-y-3 text-sm">
           <h2 className="font-semibold">Dịch vụ</h2>
@@ -54,17 +72,27 @@ function SiteFooter() {
           <h2 className="font-semibold">Liên hệ</h2>
           <ul className="space-y-2 text-muted-foreground">
             <li className="flex gap-2">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" /> {site.address}
+              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" /> {info.address}
             </li>
             <li className="flex gap-2">
               <Phone className="mt-0.5 size-4 shrink-0 text-primary" />
-              <a href={telHref} className="font-medium text-foreground hover:underline">
-                {site.hotlineDisplay}
+              <a href={info.telHref} className="font-medium text-foreground hover:underline">
+                {info.hotlineDisplay}
               </a>
             </li>
-            <li className="flex gap-2">
-              <Clock className="mt-0.5 size-4 shrink-0 text-primary" /> {site.workingHours}
-            </li>
+            {info.email && (
+              <li className="flex gap-2">
+                <Mail className="mt-0.5 size-4 shrink-0 text-primary" />
+                <a href={`mailto:${info.email}`} className="hover:text-foreground">
+                  {info.email}
+                </a>
+              </li>
+            )}
+            {info.workingHours && (
+              <li className="flex gap-2">
+                <Clock className="mt-0.5 size-4 shrink-0 text-primary" /> {info.workingHours}
+              </li>
+            )}
           </ul>
         </div>
       </Container>
@@ -92,24 +120,28 @@ function SiteFooter() {
   );
 }
 
-/** Thanh gọi / Zalo cố định dưới màn hình điện thoại. */
-function MobileActionBar() {
+/** Thanh gọi / Zalo cố định dưới màn hình điện thoại. Chừa chỗ bên phải cho nút chat của bot. */
+function MobileActionBar({ info, hasChat }: { info: SiteInfo; hasChat: boolean }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 gap-2 border-t bg-background/95 p-2 backdrop-blur md:hidden">
+    <div
+      className={`fixed inset-x-0 bottom-0 z-30 grid gap-2 border-t bg-background/95 p-2 backdrop-blur md:hidden ${info.zaloUrl ? "grid-cols-2" : "grid-cols-1"} ${hasChat ? "pr-20" : ""}`}
+    >
       <a
-        href={telHref}
+        href={info.telHref}
         className="flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 text-sm font-semibold text-primary-foreground"
       >
         <Phone className="size-4" /> Gọi ngay
       </a>
-      <a
-        href={site.zaloUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold"
-      >
-        <MessageCircle className="size-4" /> Nhắn Zalo
-      </a>
+      {info.zaloUrl && (
+        <a
+          href={info.zaloUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold"
+        >
+          <MessageCircle className="size-4" /> Nhắn Zalo
+        </a>
+      )}
     </div>
   );
 }

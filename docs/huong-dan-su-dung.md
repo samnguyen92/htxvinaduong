@@ -73,6 +73,8 @@ Dải màu hồng phía trên hội thoại là phiếu **Khách tiềm năng** 
 
 Bot tự tạo phiếu khi khách thuộc một trong ba nhóm hoặc để lại số điện thoại. Mỗi hội thoại một phiếu; thông tin nhu cầu được cập nhật theo cuộc trò chuyện.
 
+Khách điền **form Đăng ký tư vấn** trên website (trang Liên hệ và từng trang dịch vụ) cũng tạo phiếu ở đây, cột Nhu cầu ghi `Nguồn: Form trên website` kèm lời nhắn và trang đăng ký. Phiếu này không có hội thoại, nhân viên gọi lại theo số điện thoại.
+
 - Bốn ô trên cùng là số phiếu theo trạng thái **Mới → Đã liên hệ → Thành công / Huỷ**, bấm để lọc.
 - Đổi trạng thái ngay trong bảng, hoặc bấm ✎ để sửa tên, SĐT, nhóm và **ghi chú** (ví dụ "đã gọi, hẹn xem xe thứ 7").
 - 💬 mở lại hội thoại gốc.
@@ -140,6 +142,14 @@ Soạn nội dung:
 - Bấm **Xem trước** để xem bài sẽ hiện thế nào trên website.
 - Ảnh được tự thu nhỏ (tối đa 1600px) trước khi tải lên. Nên dùng ảnh ngang cho ảnh bìa.
 - **Đường dẫn** được tạo tự động từ tiêu đề (không dấu). Không nên đổi đường dẫn của bài đã đăng vì link cũ đã chia sẻ sẽ không mở được.
+
+### Thông tin chung (chỉ quản trị viên)
+
+Mục **Website → Thông tin chung** sửa hotline, địa chỉ, link Zalo, fanpage, email, giờ làm việc và mã số thuế hiện trên website. Bấm **Lưu thông tin** là mọi trang website cập nhật ngay. Để trống link Zalo thì website ẩn nút "Nhắn Zalo".
+
+### Khung chat của bot trên website
+
+Website tự hiện nút chat của bot ở góc phải khi kênh **Chat trên website** đã được lưu và đang bật trong Cài đặt → Kênh kết nối. Tắt kênh thì nút chat biến mất. Hội thoại từ nút chat này vào Hộp thư như các kênh khác.
 
 ---
 

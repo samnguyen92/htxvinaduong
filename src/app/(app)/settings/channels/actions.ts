@@ -20,6 +20,8 @@ const errMsg = (e: unknown) => (e instanceof Error ? e.message : "Lỗi không x
 function done(result: ActionResult): ActionResult {
   revalidatePath("/settings/channels");
   revalidatePath("/dashboard");
+  // Website công khai tự nhúng khung chat của kênh web: làm mới để bật/tắt theo kênh.
+  revalidatePath("/", "layout");
   return result;
 }
 
