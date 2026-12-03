@@ -112,3 +112,40 @@ export function ContactCta({ title = "Cần tư vấn thêm?", text }: { title?:
     </section>
   );
 }
+
+/** Thẻ tin tức dùng ở trang chủ, danh sách tin và tin liên quan. */
+export function PostCardView({
+  post,
+}: {
+  post: { slug: string; title: string; excerpt: string | null; categoryLabel: string; coverUrl: string | null; date: string };
+}) {
+  return (
+    <Link
+      href={`/tin-tuc/${post.slug}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-0.5 hover:shadow-lg"
+    >
+      <div className="aspect-[16/9] overflow-hidden bg-muted">
+        {post.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ảnh đã thu nhỏ khi tải lên
+          <img
+            src={post.coverUrl}
+            alt=""
+            loading="lazy"
+            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-brand-black">
+            <span className="text-lg font-bold tracking-widest text-white/80">VINADUONG</span>
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-medium text-muted-foreground">
+          <span className="font-semibold text-primary">{post.categoryLabel}</span> · {post.date}
+        </p>
+        <h3 className="mt-2 line-clamp-2 text-lg leading-snug font-bold group-hover:text-primary">{post.title}</h3>
+        {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>}
+      </div>
+    </Link>
+  );
+}

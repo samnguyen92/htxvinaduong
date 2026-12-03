@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -416,7 +417,60 @@ export const jobs = pgTable(
   (t) => [index("jobs_status_run_at_idx").on(t.status, t.runAt)],
 );
 
+// ---------- Website công khai ----------
+
+/** Dữ liệu nhị phân (ảnh). postgres.js trả về Buffer. */
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+export const postStatus = pgEnum("post_status", ["draft", "published"]);
+/** Chuyên mục tin tức trên website. */
+export const postCategory = pgEnum("post_category", [
+  "news", // Tin hợp tác xã
+  "recruitment", // Tuyển dụng
+  "promotion", // Khuyến mãi
+]);
+
+/**
+ * Ảnh tải lên cho website, lưu thẳng trong Postgres để không cần thêm dịch vụ lưu trữ.
+ * Ảnh được thu nhỏ ở trình duyệt trước khi tải (tối đa 1600px) nên mỗi ảnh chỉ vài trăm KB.
+ */
+export const media = pgTable("media", {
+  id: id(),
+  mimeType: text("mime_type").notNull(),
+  data: bytea("data").notNull(),
+  size: integer("size").notNull(),
+  width: integer("width"),
+  height: integer("height"),
+  fileName: text("file_name"),
+  uploadedById: uuid("uploaded_by_id").references(() => users.id, { onDelete: "set null" }),
+  createdAt: createdAt(),
+});
+
+export const posts = pgTable(
+  "posts",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    title: text("title").notNull(),
+    excerpt: text("excerpt"),
+    /** Nội dung Markdown. */
+    content: text("content").notNull().default(""),
+    category: postCategory("category").notNull().default("news"),
+    status: postStatus("status").notNull().default("draft"),
+    coverImageId: uuid("cover_image_id").references(() => media.id, { onDelete: "set null" }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    authorId: uuid("author_id").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("posts_status_published_idx").on(t.status, t.publishedAt)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
 export type UserRole = (typeof userRole.enumValues)[number];
+export type PostCategory = (typeof postCategory.enumValues)[number];
+export type PostStatus = (typeof postStatus.enumValues)[number];

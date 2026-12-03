@@ -20,8 +20,8 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // Bỏ qua: website công khai (trang chủ "/", giới thiệu, dịch vụ, tin tức, liên hệ, chính sách bảo mật),
-  // API (webhook, widget), khung chat nhúng /w/*, script widget.js, file tĩnh và ảnh.
+  // ảnh website /media/*, API (webhook, widget), khung chat nhúng /w/*, script widget.js, file tĩnh và ảnh.
   matcher: [
-    "/((?!api/|w/|widget\\.js|privacy|gioi-thieu|dich-vu|tin-tuc|lien-he|sitemap\\.xml|robots\\.txt|_next/static|_next/image|favicon\\.ico|brand/).+)",
+    "/((?!api/|w/|widget\\.js|privacy|gioi-thieu|dich-vu|tin-tuc|lien-he|sitemap\\.xml|robots\\.txt|media/|_next/static|_next/image|favicon\\.ico|brand/).+)",
   ],
 };

@@ -122,6 +122,27 @@ Câu trả lời mẫu đã được duyệt, **ưu tiên cao nhất**. Bot tr�
 
 ---
 
+## Website
+
+### Tin tức
+
+Mục **Website → Tin tức** quản lý các bài hiện ở trang Tin tức và phần "Tin mới" trên trang chủ website. Cả quản trị viên và nhân viên đều viết được bài.
+
+1. Bấm **Viết bài mới**, nhập tiêu đề và nội dung.
+2. Chọn **Chuyên mục** (Tin hợp tác xã, Tuyển dụng, Khuyến mãi), **Ảnh bìa** và viết **Tóm tắt** 1–2 câu. Tóm tắt và ảnh bìa hiện khi chia sẻ link lên Zalo, Facebook.
+3. Bấm **Lưu nháp** để lưu mà chưa công khai, hoặc **Đăng lên website** để bài hiện ngay.
+4. Với bài đã đăng: **Cập nhật bài** để lưu sửa đổi, **Gỡ bài** để ẩn khỏi website (bài trở về nháp), **Xem** để mở bài trên website.
+
+Soạn nội dung:
+
+- Thanh công cụ có nút tiêu đề mục, in đậm, gạch đầu dòng, trích dẫn, liên kết và **chèn ảnh** vào giữa bài.
+- Nội dung viết theo cú pháp Markdown: dòng bắt đầu bằng `## ` là tiêu đề mục, `- ` là gạch đầu dòng, `**chữ**` là in đậm.
+- Bấm **Xem trước** để xem bài sẽ hiện thế nào trên website.
+- Ảnh được tự thu nhỏ (tối đa 1600px) trước khi tải lên. Nên dùng ảnh ngang cho ảnh bìa.
+- **Đường dẫn** được tạo tự động từ tiêu đề (không dấu). Không nên đổi đường dẫn của bài đã đăng vì link cũ đã chia sẻ sẽ không mở được.
+
+---
+
 ## Cài đặt (chỉ quản trị viên)
 
 ### AI & Model

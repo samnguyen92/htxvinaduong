@@ -5,8 +5,11 @@ import { Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { SiteHeader } from "./_components/site-header";
 import { Container } from "./_components/parts";
 import { navItems, services, site, telHref } from "@/lib/site/content";
+import { appUrl } from "@/lib/channels/store";
 
 export const metadata: Metadata = {
+  // Ảnh chia sẻ (og:image) cần địa chỉ tuyệt đối theo tên miền thật.
+  metadataBase: new URL(appUrl()),
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
   openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },

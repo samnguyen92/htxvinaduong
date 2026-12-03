@@ -2,8 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
-import { Container, ContactCta, SectionHeading, ServiceCard } from "./_components/parts";
+import { Container, ContactCta, PostCardView, SectionHeading, ServiceCard } from "./_components/parts";
 import { reasons, services, site, telHref } from "@/lib/site/content";
+import { latestPosts, type PostCard } from "@/lib/site/posts";
+import { toCardView } from "@/lib/site/post-card";
+
+// Trang chủ được tạo sẵn và làm mới mỗi giờ; đăng/sửa tin sẽ làm mới ngay (revalidatePath).
+export const revalidate = 3600;
+
+/** Không để lỗi CSDL làm hỏng trang chủ (ví dụ khi build không kết nối được CSDL). */
+async function safeLatestPosts(): Promise<PostCard[]> {
+  try {
+    return await latestPosts(3);
+  } catch (err) {
+    console.error("[home] Không tải được tin mới:", err);
+    return [];
+  }
+}
 
 /** Trang chủ công khai. Thẻ xác thực Zalo phải nằm ở đây (Zalo kiểm tra trang gốc của tên miền). */
 export function generateMetadata(): Metadata {
@@ -15,7 +30,8 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const posts = await safeLatestPosts();
   return (
     <>
       {/* Mở đầu */}
@@ -91,6 +107,25 @@ export default function HomePage() {
           </ul>
         </Container>
       </section>
+
+      {/* Tin mới */}
+      {posts.length > 0 && (
+        <section className="py-16 sm:py-20">
+          <Container className="space-y-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow="Tin tức" title="Tin mới từ Vinaduong" />
+              <Link href="/tin-tuc" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                Xem tất cả tin <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((p) => (
+                <PostCardView key={p.id} post={toCardView(p)} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Giới thiệu ngắn */}
       <section className="py-16 sm:py-20">

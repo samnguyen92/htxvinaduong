@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   ListChecks,
   MessagesSquare,
+  Newspaper,
   Sparkles,
   UserRoundPlus,
   Users,
@@ -35,6 +36,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/train/qa", label: "Cặp hỏi – đáp", icon: ListChecks },
       { href: "/train/knowledge", label: "Tài liệu", icon: BookOpen },
     ],
+  },
+  {
+    label: "Website",
+    items: [{ href: "/website/posts", label: "Tin tức", icon: Newspaper }],
   },
   {
     label: "Cài đặt",
