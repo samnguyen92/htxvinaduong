@@ -14,7 +14,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(appUrl()),
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
-  openGraph: { siteName: site.name, locale: "vi_VN", type: "website" },
+  openGraph: {
+    siteName: site.name,
+    locale: "vi_VN",
+    type: "website",
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: site.name }],
+  },
 };
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {

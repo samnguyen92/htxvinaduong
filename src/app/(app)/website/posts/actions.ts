@@ -58,6 +58,7 @@ function revalidateSite(...slugs: (string | null | undefined)[]) {
   revalidatePath("/tin-tuc");
   revalidatePath("/tin-tuc/[slug]", "page");
   for (const slug of new Set(slugs)) if (slug) revalidatePath(`/tin-tuc/${slug}`);
+  revalidatePath("/sitemap.xml");
   revalidatePath("/website/posts");
 }
 

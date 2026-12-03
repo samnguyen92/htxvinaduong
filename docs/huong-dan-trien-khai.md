@@ -222,6 +222,14 @@ Theo thứ tự trong khung **Thiết lập ban đầu** trên trang Tổng quan
 4. **Dạy bot → Chat thử:** hỏi thử như khách, sửa câu nào sai.
 5. **Cài đặt → Người dùng:** tạo tài khoản cho nhân viên (vai trò *Nhân viên*: xem, trả lời, dạy bot; không vào được phần Cài đặt).
 
+Website công khai (trang chủ của tên miền):
+
+6. **Website → Thông tin chung:** nhập hotline, địa chỉ, link Zalo OA, fanpage, mã số thuế.
+7. **Cài đặt → Kênh kết nối → Chat trên website:** lưu kênh để website hiện nút chat của bot.
+8. **Website → Tin tức:** đăng vài tin đầu tiên.
+9. Khai báo website với Google: vào [Google Search Console](https://search.google.com/search-console), thêm tên miền, rồi gửi sitemap `https://<tên-miền>/sitemap.xml`.
+10. Kiểm tra ảnh chia sẻ: dán link website vào [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) hoặc gửi thử link qua Zalo.
+
 Chi tiết từng màn hình xem [Hướng dẫn sử dụng](huong-dan-su-dung.md).
 
 ---

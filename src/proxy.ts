@@ -19,9 +19,15 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Bỏ qua: website công khai (trang chủ "/", giới thiệu, dịch vụ, tin tức, liên hệ, chính sách bảo mật),
-  // ảnh website /media/*, API (webhook, widget), khung chat nhúng /w/*, script widget.js, file tĩnh và ảnh.
+  // Chỉ áp dụng cho trang quản trị. Website công khai, API, khung chat nhúng, ảnh, file tĩnh
+  // và đường dẫn không tồn tại (báo 404) không đi qua đây.
+  // Bảo vệ thật nằm ở requireUser() trong layout (app) và từng Server Action / API.
   matcher: [
-    "/((?!api/|w/|widget\\.js|privacy|gioi-thieu|dich-vu|tin-tuc|lien-he|sitemap\\.xml|robots\\.txt|media/|_next/static|_next/image|favicon\\.ico|brand/).+)",
+    "/dashboard/:path*",
+    "/inbox/:path*",
+    "/leads/:path*",
+    "/train/:path*",
+    "/settings/:path*",
+    "/website/:path*",
   ],
 };

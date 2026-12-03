@@ -19,6 +19,7 @@ Chatbot chăm sóc khách hàng đa kênh cho **HTX Vận tải Vinaduong** (212
 | **Dạy bot** | Chat thử có hiển thị nguồn, sửa câu trả lời thành cặp hỏi – đáp, học từ ảnh chụp đoạn chat cũ (tự ẩn thông tin cá nhân), lịch sử chỉnh sửa. |
 | **Tổng quan** | Hội thoại theo ngày và kênh, nhóm khách, khách tiềm năng, tỉ lệ chuyển nhân viên, chi phí AI (USD/VND), danh sách câu hỏi bot chưa có dữ liệu. |
 | **Quản trị** | Chọn model (OpenRouter), system prompt, tin nhắn chào/chuyển; kết nối kênh; tài khoản admin/nhân viên. |
+| **Website công khai** | Trang chủ, Giới thiệu, Dịch vụ, Tin tức, Liên hệ. Tin tức và thông tin liên hệ sửa trong mục Website. Form đăng ký tư vấn đổ vào Khách tiềm năng, nút chat của bot tự nhúng. Có `sitemap.xml`, `robots.txt`, ảnh chia sẻ Zalo/Facebook, dữ liệu doanh nghiệp (JSON-LD) cho Google. |
 
 ## Kiến trúc
 
@@ -96,7 +97,7 @@ src/
     channels/              telegram, facebook, zalo, web; inbound.ts xử lý tin đến; store.ts
     auth.ts session.ts crypto.ts   Đăng nhập, phiên, mã hoá
     inbox.ts leads.ts stats.ts     Truy vấn cho Hộp thư, Khách tiềm năng, Tổng quan
-  proxy.ts                 Chuyển về /login khi chưa đăng nhập
+  proxy.ts                 Trang quản trị: chuyển về /login khi chưa đăng nhập
 scripts/                   migrate, seed, env (đọc ENV_FILE), probe-retrieval, sim-webhooks
 drizzle/                   File migration SQL (0004 bật RLS cho Supabase)
 docs/                      Hướng dẫn triển khai và sử dụng
@@ -197,7 +198,7 @@ Chi tiết từng bước: **[docs/huong-dan-trien-khai.md](docs/huong-dan-trien
 | Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Token tự làm mới (khi nhận tin và qua cron hằng ngày) |
 | Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
 
-Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, `/dich-vu/*`, `/tin-tuc/*`, `/lien-he`, `/privacy`; khung chat `/w/*`, `/widget.js`. Ảnh website `/media/*` cũng công khai. Nội dung giới thiệu, dịch vụ nằm trong `src/lib/site/content.ts`; thông tin liên hệ lưu ở `settings` (khoá `site_info`, sửa trong Website → Thông tin chung); form Đăng ký tư vấn tạo bản ghi `leads`; website tự nhúng widget của kênh web nếu kênh đang bật; tin tức do người dùng soạn trong mục Website → Tin tức (bảng `posts`, ảnh trong bảng `media`). Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
+Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, `/dich-vu/*`, `/tin-tuc/*`, `/lien-he`, `/privacy`; khung chat `/w/*`, `/widget.js`. Ảnh website `/media/*` cũng công khai. Nội dung giới thiệu, dịch vụ nằm trong `src/lib/site/content.ts`; thông tin liên hệ lưu ở `settings` (khoá `site_info`, sửa trong Website → Thông tin chung); form Đăng ký tư vấn tạo bản ghi `leads`; website tự nhúng widget của kênh web nếu kênh đang bật; tin tức do người dùng soạn trong mục Website → Tin tức (bảng `posts`, ảnh trong bảng `media`). `proxy.ts` chỉ chạy cho trang quản trị (`/dashboard`, `/inbox`, `/leads`, `/train`, `/settings`, `/website`), đường dẫn không tồn tại báo 404. Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
 
 ## Bảo mật
 
@@ -215,11 +216,13 @@ Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, 
 - [x] **Giai đoạn 3**: Hộp thư, chuyển nhân viên, khách tiềm năng
 - [x] **Giai đoạn 4**: Tổng quan theo kênh, nhóm khách và chi phí AI
 - [x] **Giai đoạn 5**: triển khai Hostinger/Vercel + Supabase, health check, cron, RLS, tài liệu
+- [x] **Website công khai**: trang giới thiệu, dịch vụ, tin tức (quản trị được), form đăng ký tư vấn → khách tiềm năng, nút chat của bot, SEO
 
 ## Hạn chế đã biết
 
 - **Chữ ký webhook Zalo:** định dạng `X-ZEvent-Signature` lấy theo tài liệu công khai, chưa được kiểm chứng với OA thật. Nếu tin Zalo không vào, xem mục xử lý sự cố trong hướng dẫn triển khai.
 - **Facebook:** trước khi App Review được duyệt, chỉ tài khoản có vai trò trong app nhắn được cho Page.
 - **Hộp thư** cập nhật bằng polling (vài giây), không phải realtime.
+- **Nội dung website mẫu:** phần giới thiệu và 3 trang dịch vụ (`src/lib/site/content.ts`) là nội dung mẫu, cần HTX xác nhận. Sửa nội dung này hiện phải sửa code.
 - **Supabase gói Free** tạm dừng project sau 7 ngày không có truy cập; dùng thật nên chọn gói Pro.
 - PDF dạng ảnh scan không được nhận dạng chữ (OCR): hãy dán văn bản.

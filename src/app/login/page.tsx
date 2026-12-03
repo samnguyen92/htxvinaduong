@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Đăng nhập" };
+export const metadata = { title: "Đăng nhập", robots: { index: false, follow: false } };
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/dashboard");

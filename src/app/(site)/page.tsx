@@ -7,6 +7,7 @@ import { reasons, services, site } from "@/lib/site/content";
 import { getSiteInfo } from "@/lib/site/info";
 import { latestPosts, type PostCard } from "@/lib/site/posts";
 import { toCardView } from "@/lib/site/post-card";
+import { appUrl } from "@/lib/channels/store";
 
 // Trang chủ được tạo sẵn và làm mới mỗi giờ; đăng/sửa tin sẽ làm mới ngay (revalidatePath).
 export const revalidate = 3600;
@@ -33,8 +34,30 @@ export function generateMetadata(): Metadata {
 
 export default async function HomePage() {
   const [posts, info] = await Promise.all([safeLatestPosts(), getSiteInfo()]);
+  const base = appUrl();
+  // Dữ liệu có cấu trúc giúp Google hiện đúng tên, địa chỉ, số điện thoại của HTX.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    name: site.fullName,
+    alternateName: site.name,
+    description: site.description,
+    url: base,
+    logo: `${base}/brand/logo-256.png`,
+    image: `${base}/brand/og.png`,
+    telephone: info.hotline,
+    ...(info.email ? { email: info.email } : {}),
+    ...(info.taxCode ? { taxID: info.taxCode } : {}),
+    address: { "@type": "PostalAddress", streetAddress: info.address, addressLocality: "TP. Hồ Chí Minh", addressCountry: "VN" },
+    areaServed: "TP. Hồ Chí Minh",
+    sameAs: [info.zaloUrl, info.facebookUrl].filter(Boolean),
+  };
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       {/* Mở đầu */}
       <section className="relative overflow-hidden bg-brand-black text-white">
         <div

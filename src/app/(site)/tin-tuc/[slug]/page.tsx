@@ -29,7 +29,8 @@ export async function generateMetadata(props: PageProps<"/tin-tuc/[slug]">): Pro
       title: post.title,
       description: post.excerpt ?? undefined,
       publishedTime: post.publishedAt?.toISOString(),
-      images: image ? [image] : undefined,
+      // Bài không có ảnh bìa dùng ảnh chia sẻ chung của website.
+      images: [image ?? "/brand/og.png"],
     },
   };
 }
