@@ -1,11 +1,8 @@
-import Link from "next/link";
-
-export const metadata = { title: { absolute: "Chính sách bảo mật · HTX Vận tải Vinaduong" } };
+export const metadata = { title: "Chính sách bảo mật" };
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl space-y-5 px-6 py-12 text-[15px] leading-relaxed">
-      <Link href="/" className="text-sm text-muted-foreground hover:underline">← HTX Vận tải Vinaduong</Link>
+    <div className="mx-auto max-w-2xl space-y-5 px-4 py-12 text-[15px] leading-relaxed sm:px-6 sm:py-16">
       <h1 className="text-2xl font-bold">Chính sách bảo mật</h1>
       <p>
         HTX Vận tải Vinaduong (212B/32 Nguyễn Trãi, Quận 1, TP.HCM) sử dụng trợ lý tự động để trả lời tin nhắn của
@@ -32,6 +29,6 @@ export default function PrivacyPage() {
       </p>
       <h2 className="text-lg font-semibold">Liên hệ</h2>
       <p>HTX Vận tải Vinaduong · Hotline 090.119.5816</p>
-    </main>
+    </div>
   );
 }

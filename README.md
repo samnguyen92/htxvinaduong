@@ -85,7 +85,7 @@ src/
       cron/maintenance/    Tác vụ định kỳ (cần CRON_SECRET)
       health/              Kiểm tra cấu hình sau khi triển khai
     w/[key]/ widget.js/    Khung chat nhúng website
-    privacy/               Chính sách bảo mật (Facebook/Zalo yêu cầu)
+    (site)/                Website công khai: trang chủ, giới thiệu, dịch vụ, liên hệ, chính sách bảo mật
   components/              UI dùng chung (shadcn trong components/ui)
   db/schema.ts             Toàn bộ bảng dữ liệu
   lib/
@@ -194,7 +194,7 @@ Chi tiết từng bước: **[docs/huong-dan-trien-khai.md](docs/huong-dan-trien
 | Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Token tự làm mới (khi nhận tin và qua cron hằng ngày) |
 | Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |
 
-Các trang công khai (không cần đăng nhập): `/`, `/privacy`, `/w/*`, `/widget.js`. Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
+Các trang công khai (không cần đăng nhập): website `/`, `/gioi-thieu`, `/dich-vu/*`, `/tin-tuc/*`, `/lien-he`, `/privacy`; khung chat `/w/*`, `/widget.js`. Nội dung website (bước 1) nằm trong `src/lib/site/content.ts`. Mọi `/api/*` không đi qua `proxy.ts`; mỗi route tự kiểm tra: webhook bằng chữ ký, cron bằng `CRON_SECRET`, API nội bộ (`/api/inbox`, `/api/leads`) bằng phiên đăng nhập.
 
 ## Bảo mật
 

@@ -1,0 +1,114 @@
+import Link from "next/link";
+import { ArrowRight, Building2, Handshake, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import { cn } from "cn";
+import { site, telHref, type Service, type ServiceIcon } from "@/lib/site/content";
+
+/** Vô lăng (lucide không có sẵn nên vẽ bằng SVG cùng phong cách nét). */
+function SteeringWheel(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="2" />
+      <path d="M12 14v7M10.2 11.2 3.4 9.6M13.8 11.2l6.8-1.6" />
+    </svg>
+  );
+}
+
+const icons: Record<ServiceIcon, LucideIcon | typeof SteeringWheel> = {
+  steering: SteeringWheel,
+  handshake: Handshake,
+  building: Building2,
+};
+
+export function ServiceGlyph({ icon, className }: { icon: ServiceIcon; className?: string }) {
+  const Icon = icons[icon];
+  return <Icon className={className} aria-hidden />;
+}
+
+export function Container({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)} {...props} />;
+}
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  text,
+  className,
+}: {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("max-w-2xl space-y-3", className)}>
+      {eyebrow && <p className="text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>}
+      <h2 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">{title}</h2>
+      {text && <p className="text-[15px] leading-relaxed text-muted-foreground sm:text-base">{text}</p>}
+    </div>
+  );
+}
+
+/** Tiêu đề đầu trang cho các trang con. */
+export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
+  return (
+    <section className="border-b bg-muted/50">
+      <Container className="py-12 sm:py-16">
+        {eyebrow && <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>}
+        <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">{title}</h1>
+        {text && <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{text}</p>}
+      </Container>
+    </section>
+  );
+}
+
+export function ServiceCard({ service }: { service: Service }) {
+  return (
+    <Link
+      href={`/dich-vu/${service.slug}`}
+      className="group flex flex-col rounded-2xl border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+    >
+      <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <ServiceGlyph icon={service.icon} className="size-6" />
+      </span>
+      <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{service.audience}</p>
+      <h3 className="mt-1 text-lg font-bold">{service.title}</h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{service.summary}</p>
+      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+        Xem chi tiết <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+      </span>
+    </Link>
+  );
+}
+
+/** Khối kêu gọi liên hệ cuối trang. */
+export function ContactCta({ title = "Cần tư vấn thêm?", text }: { title?: string; text?: string }) {
+  return (
+    <section className="bg-brand-black text-white">
+      <Container className="flex flex-col items-start gap-6 py-12 sm:py-14 md:flex-row md:items-center md:justify-between">
+        <div className="max-w-xl space-y-2">
+          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+          <p className="text-white/70">
+            {text ?? `Gọi ${site.hotlineDisplay} hoặc nhắn Zalo, nhân viên Vinaduong sẽ hỗ trợ bạn ngay.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={telHref}
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            <Phone className="size-4" /> Gọi {site.hotlineDisplay}
+          </a>
+          <a
+            href={site.zaloUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+          >
+            <MessageCircle className="size-4" /> Nhắn Zalo
+          </a>
+        </div>
+      </Container>
+    </section>
+  );
+}

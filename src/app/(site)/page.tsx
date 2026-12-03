@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
+import { Container, ContactCta, SectionHeading, ServiceCard } from "./_components/parts";
+import { reasons, services, site, telHref } from "@/lib/site/content";
+
+/** Trang chủ công khai. Thẻ xác thực Zalo phải nằm ở đây (Zalo kiểm tra trang gốc của tên miền). */
+export function generateMetadata(): Metadata {
+  const zalo = process.env.ZALO_SITE_VERIFICATION?.trim();
+  return {
+    title: { absolute: `${site.name} – Thuê xe, gia nhập HTX, xe cho doanh nghiệp` },
+    description: site.description,
+    other: zalo ? { "zalo-platform-site-verification": zalo } : undefined,
+  };
+}
+
+export default function HomePage() {
+  return (
+    <>
+      {/* Mở đầu */}
+      <section className="relative overflow-hidden bg-brand-black text-white">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-primary/25 blur-3xl"
+        />
+        <Container className="relative grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:py-24">
+          <div className="space-y-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80">
+              <MapPin className="size-3.5 text-primary" /> TP. Hồ Chí Minh
+            </p>
+            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
+              Hợp tác xã Vận tải <span className="text-primary">Vinaduong</span>
+            </h1>
+            <p className="max-w-xl text-lg leading-relaxed text-white/75">{site.tagline}.</p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/dich-vu"
+                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Xem dịch vụ <ArrowRight className="size-4" />
+              </Link>
+              <a
+                href={telHref}
+                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
+              >
+                <Phone className="size-4" /> {site.hotlineDisplay}
+              </a>
+            </div>
+          </div>
+          <div className="hidden justify-center lg:flex">
+            <div className="relative flex size-72 items-center justify-center rounded-full bg-white shadow-2xl ring-8 ring-white/10">
+              <Image src="/brand/logo.png" alt="Logo Vinaduong" width={220} height={220} priority />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* Dịch vụ */}
+      <section className="py-16 sm:py-20">
+        <Container className="space-y-10">
+          <SectionHeading
+            eyebrow="Dịch vụ"
+            title="Chúng tôi có thể giúp gì cho bạn?"
+            text="Dù bạn là tài xế cần xe, chủ xe muốn kinh doanh đúng quy định hay doanh nghiệp cần xe đưa đón, Vinaduong đều có giải pháp phù hợp."
+          />
+          <div className="grid gap-5 md:grid-cols-3">
+            {services.map((s) => (
+              <ServiceCard key={s.slug} service={s} />
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Lý do chọn */}
+      <section className="border-y bg-muted/50 py-16 sm:py-20">
+        <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <SectionHeading
+            eyebrow="Vì sao chọn Vinaduong"
+            title="Minh bạch, đúng quy định và luôn có người hỗ trợ"
+            text="Hợp tác xã là nơi các thành viên cùng làm ăn lâu dài. Chúng tôi đặt sự rõ ràng và hỗ trợ thành viên lên hàng đầu."
+          />
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {reasons.map((r) => (
+              <li key={r.title} className="rounded-2xl border bg-background p-5">
+                <CheckCircle2 className="size-6 text-primary" aria-hidden />
+                <h3 className="mt-3 font-semibold">{r.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{r.text}</p>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      {/* Giới thiệu ngắn */}
+      <section className="py-16 sm:py-20">
+        <Container className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+          <SectionHeading
+            eyebrow="Về chúng tôi"
+            title={site.fullName}
+            text="Vinaduong là hợp tác xã vận tải hoạt động tại TP.HCM, quản lý xe ô tô kinh doanh vận tải cho các thành viên và cung cấp xe cho tài xế, doanh nghiệp."
+          />
+          <div className="space-y-4">
+            <p className="text-[15px] leading-relaxed text-muted-foreground">
+              Văn phòng tại {site.address}. Làm việc {site.workingHours.toLowerCase()}.
+            </p>
+            <Link
+              href="/gioi-thieu"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
+            >
+              Tìm hiểu thêm về hợp tác xã <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      <ContactCta />
+    </>
+  );
+}
