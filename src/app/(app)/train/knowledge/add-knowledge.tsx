@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { FileUp, Link2, Loader2, Type } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,20 +9,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import { addFiles, addText, addUrl, type ActionResult } from "./actions";
 
-function useFormAction(fn: (prev: ActionResult | undefined, fd: FormData) => Promise<ActionResult>) {
-  // Đổi `key` của form sau khi lưu thành công để xoá nội dung đã nhập.
+function useFormAction(
+  fn: (prev: ActionResult | undefined, fd: FormData) => Promise<ActionResult>,
+  onSaved?: () => void,
+) {
+  // Chỉ xoá nội dung đã nhập khi lưu thành công (đổi `key` của form); lỗi thì giữ nguyên để sửa.
   const [version, setVersion] = useState(0);
-  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(async (prev, fd) => {
-    const res = await fn(prev, fd);
+  const [state, onSubmit, pending] = useFormSubmit<ActionResult>(fn, (res) => {
     if (res.ok) {
       toast.success(res.message);
       setVersion((v) => v + 1);
+      onSaved?.();
     }
-    return res;
-  }, undefined);
-  return { version, state, action, pending };
+  });
+  return { version, state, onSubmit, pending };
 }
 
 function ErrorText({ state }: { state: ActionResult | undefined }) {
@@ -30,10 +33,10 @@ function ErrorText({ state }: { state: ActionResult | undefined }) {
 }
 
 export function AddKnowledge() {
-  const file = useFormAction(addFiles);
+  const [fileNames, setFileNames] = useState<string[]>([]);
+  const file = useFormAction(addFiles, () => setFileNames([]));
   const url = useFormAction(addUrl);
   const text = useFormAction(addText);
-  const [fileNames, setFileNames] = useState<string[]>([]);
 
   return (
     <Card className="h-fit">
@@ -57,10 +60,7 @@ export function AddKnowledge() {
           <TabsContent value="file" className="pt-4">
             <form
               key={file.version}
-              action={async (fd) => {
-                await file.action(fd);
-                setFileNames([]);
-              }}
+              onSubmit={file.onSubmit}
               className="grid gap-3"
             >
               <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors hover:border-primary/50 hover:bg-primary/5">
@@ -94,7 +94,7 @@ export function AddKnowledge() {
           </TabsContent>
 
           <TabsContent value="url" className="pt-4">
-            <form key={url.version} action={url.action} className="grid gap-3">
+            <form key={url.version} onSubmit={url.onSubmit} className="grid gap-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="url">Địa chỉ trang web</Label>
                 <Input id="url" name="url" type="url" placeholder="https://…" required />
@@ -111,7 +111,7 @@ export function AddKnowledge() {
           </TabsContent>
 
           <TabsContent value="text" className="pt-4">
-            <form key={text.version} action={text.action} className="grid gap-3">
+            <form key={text.version} onSubmit={text.onSubmit} className="grid gap-3">
               <div className="grid gap-1.5">
                 <Label htmlFor="title">Tiêu đề</Label>
                 <Input id="title" name="title" placeholder="Ví dụ: Bảng giá thuê xe 2026" required />

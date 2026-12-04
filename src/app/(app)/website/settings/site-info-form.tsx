@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import { saveSiteInfo, type ActionResult } from "./actions";
 
 type Info = {
@@ -30,8 +30,9 @@ const FIELDS: { name: keyof Info; label: string; hint?: string; placeholder?: st
 ];
 
 export function SiteInfoForm({ info }: { info: Info }) {
-  const [state, setState] = useState<ActionResult>();
-  const [pending, start] = useTransition();
+  const [state, onSubmit, pending] = useFormSubmit<ActionResult>(saveSiteInfo, (res) => {
+    if (res.ok) toast.success(res.message);
+  });
 
   return (
     <Card>
@@ -41,18 +42,7 @@ export function SiteInfoForm({ info }: { info: Info }) {
       </CardHeader>
       <CardContent>
         {/* Dùng onSubmit thay vì action={...} để React không xoá các ô đã nhập khi lưu bị báo lỗi. */}
-        <form
-          className="grid gap-5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            start(async () => {
-              const res = await saveSiteInfo(undefined, fd);
-              setState(res);
-              if (res.ok) toast.success(res.message);
-            });
-          }}
-        >
+        <form className="grid gap-5" onSubmit={onSubmit}>
           <div className="grid gap-5 md:grid-cols-2">
             {FIELDS.map((f) => (
               <div key={f.name} className={f.name === "address" || f.name === "zaloUrl" ? "grid gap-1.5 md:col-span-2" : "grid gap-1.5"}>

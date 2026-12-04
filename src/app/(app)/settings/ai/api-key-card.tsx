@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { CheckCircle2, ExternalLink, KeyRound, Loader2, RefreshCw, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import { checkKey, saveApiKey, type ActionResult } from "./actions";
 
 export function ApiKeyCard({
@@ -21,14 +22,12 @@ export function ApiKeyCard({
 }) {
   const [editing, setEditing] = useState(!configured);
   const [checking, startCheck] = useTransition();
-  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(async (prev, fd) => {
-    const res = await saveApiKey(prev, fd);
+  const [state, onSubmit, pending] = useFormSubmit<ActionResult>(saveApiKey, (res) => {
     if (res.ok) {
       toast.success(res.message);
       setEditing(false);
     }
-    return res;
-  }, undefined);
+  });
 
   function onCheck() {
     startCheck(async () => {
@@ -78,7 +77,7 @@ export function ApiKeyCard({
             </Button>
           </div>
         ) : (
-          <form action={action} className="grid gap-2">
+          <form onSubmit={onSubmit} className="grid gap-2">
             <Label htmlFor="apiKey">API key</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Input

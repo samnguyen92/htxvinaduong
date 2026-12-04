@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import {
   deleteChannel,
   saveFacebook,
@@ -249,11 +250,9 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 function useSaveForm(action: (prev: ActionResult | undefined, fd: FormData) => Promise<ActionResult>) {
-  return useActionState<ActionResult | undefined, FormData>(async (prev, fd) => {
-    const r = await action(prev, fd);
+  return useFormSubmit<ActionResult>(action, (r) => {
     if (r.ok) toast.success(r.message ?? "Đã lưu");
-    return r;
-  }, undefined);
+  });
 }
 
 function FormError({ state }: { state: ActionResult | undefined }) {
@@ -334,7 +333,7 @@ function ZaloCard({ channel, appUrl }: { channel?: Extract<ChannelView, { type: 
         )}
       </div>
 
-      <form action={action} className="grid gap-4 md:grid-cols-3">
+      <form onSubmit={action} className="grid gap-4 md:grid-cols-3">
         <div className="grid gap-1.5">
           <Label htmlFor="zalo-app-id">ID ứng dụng (App ID)</Label>
           <Input id="zalo-app-id" name="appId" inputMode="numeric" defaultValue={channel?.appId} required />
@@ -416,7 +415,7 @@ function FacebookCard({ channel }: { channel?: Extract<ChannelView, { type: "fac
         </div>
       )}
 
-      <form action={action} className="grid gap-4 md:grid-cols-2">
+      <form onSubmit={action} className="grid gap-4 md:grid-cols-2">
         <div className="grid gap-1.5">
           <Label htmlFor="fb-token">Page Access Token</Label>
           <Input
@@ -480,7 +479,7 @@ function TelegramCard({ channel }: { channel?: Extract<ChannelView, { type: "tel
           đăng ký webhook.
         </li>
       </Guide>
-      <form action={action} className="flex flex-wrap items-end gap-3">
+      <form onSubmit={action} className="flex flex-wrap items-end gap-3">
         <div className="grid min-w-64 flex-1 gap-1.5">
           <Label htmlFor="tg-token">Bot token</Label>
           <Input
@@ -527,7 +526,7 @@ function WebCard({ channel, appUrl }: { channel?: Extract<ChannelView, { type: "
         )
       }
     >
-      <form action={action} className="grid gap-4 md:grid-cols-[1fr_auto_1fr]">
+      <form onSubmit={action} className="grid gap-4 md:grid-cols-[1fr_auto_1fr]">
         <div className="grid gap-1.5">
           <Label htmlFor="web-title">Tên hiển thị</Label>
           <Input id="web-title" name="title" defaultValue={channel?.title ?? "HTX Vận tải Vinaduong"} required />

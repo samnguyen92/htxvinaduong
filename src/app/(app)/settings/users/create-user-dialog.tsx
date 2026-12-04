@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -16,21 +16,18 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import { createUser, type ActionResult } from "./actions";
 
 export function CreateUserDialog() {
   const [open, setOpen] = useState(false);
-  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(
-    async (prev, formData) => {
-      const res = await createUser(prev, formData);
-      if (res.ok) {
-        toast.success(res.message ?? "Đã tạo tài khoản");
-        setOpen(false);
-      }
-      return res;
-    },
-    undefined,
-  );
+  // Dialog đóng thì form bị gỡ khỏi trang, lần mở sau là form trống.
+  const [state, onSubmit, pending] = useFormSubmit<ActionResult>(createUser, (res) => {
+    if (res.ok) {
+      toast.success(res.message ?? "Đã tạo tài khoản");
+      setOpen(false);
+    }
+  });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -45,7 +42,7 @@ export function CreateUserDialog() {
             Gửi email và mật khẩu cho người dùng để họ đăng nhập. Họ nên đổi mật khẩu sau lần đầu.
           </DialogDescription>
         </DialogHeader>
-        <form action={action} className="grid gap-4">
+        <form onSubmit={onSubmit} className="grid gap-4">
           <div className="grid gap-1.5">
             <Label htmlFor="name">Họ tên</Label>
             <Input id="name" name="name" required />

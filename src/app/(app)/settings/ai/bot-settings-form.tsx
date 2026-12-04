@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Bot, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { saveBotSettings, type ActionResult } from "./actions";
+import { useFormSubmit } from "@/lib/use-form-submit";
 import { ModelPicker, type PickerModel } from "./model-picker";
 
 type BotData = {
@@ -37,11 +38,9 @@ export function BotSettingsForm({
   modelsError?: string;
 }) {
   const [temp, setTemp] = useState(bot.temperature);
-  const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(async (prev, fd) => {
-    const res = await saveBotSettings(prev, fd);
+  const [state, onSubmit, pending] = useFormSubmit<ActionResult>(saveBotSettings, (res) => {
     if (res.ok) toast.success(res.message);
-    return res;
-  }, undefined);
+  });
 
   return (
     <Card>
@@ -52,7 +51,7 @@ export function BotSettingsForm({
         <CardDescription>Model AI và cách bot trò chuyện với khách hàng</CardDescription>
       </CardHeader>
       <CardContent>
-        <form action={action} className="grid gap-6">
+        <form onSubmit={onSubmit} className="grid gap-6">
           <input type="hidden" name="botId" value={bot.id} />
           {modelsError && <p className="text-sm text-destructive">{modelsError}</p>}
 
