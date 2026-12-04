@@ -198,6 +198,12 @@ export const conversations = pgTable(
       onDelete: "set null",
     }),
     unreadCount: integer("unread_count").notNull().default(0),
+    /** Lúc bot chuyển cho nhân viên (để nhắc lại nếu chưa ai trả lời). */
+    handoffAt: timestamp("handoff_at", { withTimezone: true }),
+    /** Lần gần nhất gửi thông báo đẩy cho nhân viên về hội thoại này (chống báo dồn dập). */
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    /** Đã gửi thông báo nhắc lại cho lần chuyển nhân viên hiện tại. */
+    remindedAt: timestamp("reminded_at", { withTimezone: true }),
     lastMessageAt: timestamp("last_message_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -466,6 +472,25 @@ export const posts = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("posts_status_published_idx").on(t.status, t.publishedAt)],
+);
+
+/** Thiết bị (trình duyệt / điện thoại) của nhân viên đã bật thông báo đẩy. */
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull().unique(),
+    p256dh: text("p256dh").notNull(),
+    auth: text("auth").notNull(),
+    /** Tên thiết bị đoán từ trình duyệt, để nhân viên nhận ra trong danh sách. */
+    device: text("device"),
+    createdAt: createdAt(),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
 );
 
 export type User = typeof users.$inferSelect;

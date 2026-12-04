@@ -76,6 +76,8 @@ export async function setConversationStatus(
       status,
       assignedTo: status === "human" ? user.id : status === "bot" ? null : conv.assignedTo,
       unreadCount: status === "closed" ? 0 : conv.unreadCount,
+      // Nhân viên đã tự xử lý: không nhắc lại lần chuyển trước đó nữa.
+      handoffAt: null,
       updatedAt: new Date(),
     })
     .where(eq(schema.conversations.id, conv.id));

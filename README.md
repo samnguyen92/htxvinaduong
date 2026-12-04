@@ -14,7 +14,7 @@ Chatbot chăm sóc khách hàng đa kênh cho **HTX Vận tải Vinaduong** (212
 |---|---|
 | **Trả lời tự động** | RAG trên tài liệu (PDF, DOCX, TXT, MD, CSV, link web, văn bản) và cặp hỏi – đáp (được ưu tiên). Hiểu câu hỏi tiếng Việt diễn đạt khác nhau. Tự nhận biết khi thiếu thông tin. |
 | **Phân loại khách** | Sau mỗi tin, AI xếp khách vào nhóm *Tài xế thuê xe / Chủ xe gia nhập / Công ty thuê xe / Khác* và trích tên, SĐT, nhu cầu thành **Khách tiềm năng**. |
-| **Chuyển nhân viên** | Tự chuyển khi khách đòi gặp người, phàn nàn, sẵn sàng chốt, hoặc bot lỗi. Nhân viên trả lời ngay trong hộp thư; bot tạm dừng trên hội thoại đó. |
+| **Chuyển nhân viên** | Tự chuyển khi khách đòi gặp người, phàn nàn, sẵn sàng chốt, hoặc bot lỗi. Nhân viên trả lời ngay trong hộp thư; bot tạm dừng trên hội thoại đó. Nhân viên nhận **thông báo đẩy** trên điện thoại/máy tính (Web Push, nhắc lại sau 5 phút nếu chưa ai trả lời) và âm báo khi đang mở trang. |
 | **Hộp thư** | Mọi kênh một chỗ, lọc theo trạng thái/kênh/nhóm, tìm kiếm, tiếp quản, trả cho bot, sửa thông tin khách, *Sửa & dạy bot*. |
 | **Dạy bot** | Chat thử có hiển thị nguồn, sửa câu trả lời thành cặp hỏi – đáp, học từ ảnh chụp đoạn chat cũ (tự ẩn thông tin cá nhân), lịch sử chỉnh sửa. |
 | **Tổng quan** | Hội thoại theo ngày và kênh, nhóm khách, khách tiềm năng, tỉ lệ chuyển nhân viên, chi phí AI (USD/VND), danh sách câu hỏi bot chưa có dữ liệu. |
@@ -54,7 +54,7 @@ flowchart LR
 1. Nền tảng gọi webhook; chữ ký hoặc secret được kiểm tra; tin được lưu, trùng lặp bị bỏ qua.
 2. Nếu hội thoại đang do nhân viên xử lý, bot im lặng và tin hiện trong Hộp thư.
 3. Nếu không, `engine.ts` nhúng câu hỏi thành vector, tìm các đoạn tài liệu và cặp hỏi – đáp gần nhất trong pgvector, rồi gọi LLM qua OpenRouter.
-4. Câu trả lời gửi lại qua API của kênh. Nếu có dấu hiệu chuyển nhân viên, hội thoại chuyển sang *Cần xử lý*.
+4. Câu trả lời gửi lại qua API của kênh. Nếu có dấu hiệu chuyển nhân viên, hội thoại chuyển sang *Cần xử lý* và hệ thống gửi thông báo đẩy cho nhân viên.
 5. Sau khi phản hồi xong, `after()` chạy phân tích nền, cập nhật nhóm khách và khách tiềm năng, rồi ghi chi phí vào `ai_usage`.
 
 ## Công nghệ

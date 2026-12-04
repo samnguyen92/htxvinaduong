@@ -1,6 +1,6 @@
-import { timingSafeEqual } from "node:crypto";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { cronAuthorized as authorized } from "@/lib/cron-auth";
 import { processDocument } from "@/lib/ai/knowledge";
 import { readConfig, setStatus, updateConfig } from "@/lib/channels/store";
 import type { ZaloConfig } from "@/lib/channels/types";
@@ -8,17 +8,6 @@ import * as zalo from "@/lib/channels/zalo";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
-
-function authorized(request: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || secret.length < 16) return false;
-  const url = new URL(request.url);
-  // Vercel Cron gửi "Authorization: Bearer <CRON_SECRET>"; cron của Hostinger gọi kèm ?key=<CRON_SECRET>.
-  const got = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? url.searchParams.get("key") ?? "";
-  const a = Buffer.from(got);
-  const b = Buffer.from(secret);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 /**
  * Việc định kỳ (chạy mỗi ngày):

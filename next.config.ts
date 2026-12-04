@@ -12,6 +12,18 @@ const nextConfig: NextConfig = {
     // Lưu ý: Vercel giới hạn thân request 4,5 MB bất kể giá trị này.
     serverActions: { bodySizeLimit: "15mb" },
   },
+  async headers() {
+    return [
+      {
+        // Service worker nhận thông báo đẩy: luôn lấy bản mới nhất.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

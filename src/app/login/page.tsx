@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "Đăng nhập", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Đăng nhập",
+  robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Vinaduong", statusBarStyle: "default" },
+  icons: { apple: "/brand/icon-192.png" },
+};
 
 export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/dashboard");

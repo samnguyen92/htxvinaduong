@@ -5,6 +5,7 @@ import type { Channel } from "@/db/schema";
 import { after } from "next/server";
 import { generateReply } from "@/lib/ai/engine";
 import { analyzeConversation, customerAsksForHuman } from "@/lib/ai/analyze";
+import { notifyConversation } from "@/lib/push";
 import * as facebook from "./facebook";
 import { readConfig, setStatus, splitMessage } from "./store";
 import * as telegram from "./telegram";
@@ -95,12 +96,15 @@ async function openConversation(channel: Channel, contactId: string) {
 }
 
 /** Chuyển hội thoại cho nhân viên: bot ngừng trả lời và hội thoại hiện ở mục "Cần xử lý". */
-export async function handOff(conversationId: string, reason: string) {
+export async function handOff(conversationId: string, reason: string, note = `Chuyển cho nhân viên: ${reason}`) {
+  const now = new Date();
   await db
     .update(schema.conversations)
-    .set({ status: "human", updatedAt: new Date() })
+    .set({ status: "human", handoffAt: now, remindedAt: null, updatedAt: now })
     .where(eq(schema.conversations.id, conversationId));
-  await db.insert(schema.messages).values({ conversationId, role: "system", content: `Chuyển cho nhân viên: ${reason}` });
+  await db.insert(schema.messages).values({ conversationId, role: "system", content: note });
+  // Báo nhân viên sau khi phản hồi webhook, không làm chậm tin trả lời khách.
+  after(() => notifyConversation(conversationId, "handoff", reason));
 }
 
 function scheduleAnalysis(conversationId: string) {
@@ -143,7 +147,10 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
   if (!msg.isStart) scheduleAnalysis(conv.id);
   if (!channel.enabled) return { conversationId: conv.id, skipped: "disabled" };
   // Nhân viên đang xử lý hội thoại này: bot im lặng.
-  if (conv.status === "human") return { conversationId: conv.id, skipped: "human" };
+  if (conv.status === "human") {
+    if (!msg.isStart) after(() => notifyConversation(conv.id, "message"));
+    return { conversationId: conv.id, skipped: "human" };
+  }
 
   const bot = await db.query.bots.findFirst({ where: eq(schema.bots.id, channel.botId) });
   if (!bot || !bot.active) return { conversationId: conv.id, skipped: "disabled" };
@@ -178,12 +185,11 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
       reply =
         bot.handoffMessage ||
         "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ.";
-      await db.update(schema.conversations).set({ status: "human" }).where(eq(schema.conversations.id, conv.id));
-      await db.insert(schema.messages).values({
-        conversationId: conv.id,
-        role: "system",
-        content: `Bot gặp lỗi và đã chuyển cho nhân viên: ${e instanceof Error ? e.message : String(e)}`,
-      });
+      await handOff(
+        conv.id,
+        "bot gặp lỗi khi trả lời",
+        `Bot gặp lỗi và đã chuyển cho nhân viên: ${e instanceof Error ? e.message : String(e)}`,
+      );
     }
   }
 

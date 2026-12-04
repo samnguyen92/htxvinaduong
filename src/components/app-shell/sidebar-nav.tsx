@@ -1,21 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { UserRole } from "@/db/schema";
 import { NAV_GROUPS } from "./nav-items";
 
+export type InboxCounts = { waiting: number; unread: number };
+
 export function SidebarNav({
   role,
+  counts,
   onNavigate,
 }: {
   role: UserRole;
+  counts: InboxCounts | null;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const counts = useInboxCounts(pathname);
 
   return (
     <nav className="flex flex-col gap-5 px-3">
@@ -73,28 +75,4 @@ export function SidebarNav({
       })}
     </nav>
   );
-}
-
-/** Số hội thoại cần xử lý, cập nhật định kỳ để nhân viên thấy ngay khi bot chuyển khách. */
-function useInboxCounts(pathname: string) {
-  const [counts, setCounts] = useState<{ waiting: number; unread: number } | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      if (document.visibilityState !== "visible") return;
-      try {
-        const res = await fetch("/api/inbox/counts", { cache: "no-store" });
-        if (res.ok && alive) setCounts(await res.json());
-      } catch {
-        /* bỏ qua lỗi mạng tạm thời */
-      }
-    };
-    void load();
-    const t = setInterval(load, 10_000);
-    return () => {
-      alive = false;
-      clearInterval(t);
-    };
-  }, [pathname]);
-  return counts;
 }

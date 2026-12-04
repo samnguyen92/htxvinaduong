@@ -67,6 +67,22 @@ Dải màu hồng phía trên hội thoại là phiếu **Khách tiềm năng** 
 
 > Mẹo: sau khi xử lý xong việc của khách, bấm **Trả cho bot** hoặc **Đóng** để hội thoại rời khỏi mục *Cần xử lý*.
 
+### Thông báo khi có khách cần nhân viên
+
+Vào **Cài đặt → Thông báo** (mọi tài khoản đều có), bấm **Bật thông báo trên thiết bị này**, cho phép khi trình duyệt hỏi, rồi bấm **Gửi thông báo thử**. Làm trên từng máy bạn dùng (điện thoại, máy tính).
+- **iPhone/iPad:** phải mở trang bằng Safari → nút Chia sẻ → **Thêm vào MH chính**, rồi mở biểu tượng Vinaduong để bật.
+
+Bạn sẽ nhận thông báo khi:
+| Khi nào | Nội dung |
+|---|---|
+| Bot chuyển khách cho nhân viên | Tên khách, kênh, tin nhắn gần nhất và lý do chuyển |
+| Khách nhắn thêm trong hội thoại đang chờ nhân viên | Tin nhắn mới (tối đa một lần mỗi 3 phút cho một khách) |
+| Sau 5 phút chưa ai trả lời | Nhắc lại một lần cho cả nhóm |
+
+Bấm vào thông báo để mở đúng hội thoại. Hội thoại đã có người **Tiếp quản** thì chỉ người đó nhận thông báo khách nhắn thêm.
+
+Khi đang mở trang quản trị, bạn còn nghe tiếng "ding-dong", thấy thông báo góc phải và số khách chờ trên tiêu đề tab. Tắt âm báo ở cùng trang Thông báo.
+
 ---
 
 ## Khách tiềm năng

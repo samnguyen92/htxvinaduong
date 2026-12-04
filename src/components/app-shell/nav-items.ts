@@ -1,4 +1,5 @@
 import {
+  Bell,
   BookOpen,
   Bot,
   Cable,
@@ -51,6 +52,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/settings/ai", label: "AI & Model", icon: Sparkles, adminOnly: true },
       { href: "/settings/channels", label: "Kênh kết nối", icon: Cable, adminOnly: true },
       { href: "/settings/users", label: "Người dùng", icon: Users, adminOnly: true },
+      { href: "/settings/notifications", label: "Thông báo", icon: Bell },
     ],
   },
 ];

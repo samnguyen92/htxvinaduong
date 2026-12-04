@@ -160,6 +160,12 @@ Cách đặt lịch:
 3. Lịch chạy: mỗi ngày một lần, ví dụ 3 giờ sáng (biểu thức `0 3 * * *`).
 4. Lưu, đợi tới giờ chạy rồi bấm **View Output**: kết quả đúng có dạng `{"ok":true,"report":[...]}`.
 
+**Nhắc nhân viên khi khách chờ lâu.** Thêm một cron job nữa chạy **mỗi 5 phút** (biểu thức `*/5 * * * *`):
+```bash
+curl -s "https://cskh.vinaduong.vn/api/cron/reminders?key=<CRON_SECRET>"
+```
+Kết quả đúng có dạng `{"ok":true,"reminded":0}`. Xem thêm [Bước 7.1](#71-thông-báo-cho-nhân-viên).
+
 > Ô lệnh của hPanel giới hạn 255 ký tự và không chấp nhận ký tự chuyển hướng như `>/dev/null`. Nếu cần, tạo file `.sh` chứa lệnh trong File Manager rồi cho cron chạy file đó.
 
 ---
@@ -185,6 +191,13 @@ Các thiết lập đã có sẵn trong repo, không cần làm tay:
 - `vercel.json` đặt vùng chạy **Singapore** (`sin1`), gần Supabase Singapore để truy vấn nhanh.
 - `vercel.json` khai báo **Cron** gọi `/api/cron/maintenance` mỗi ngày lúc 03:00 giờ Việt Nam (20:00 UTC). Xem tại **Project → Settings → Cron Jobs**.
 - Các webhook và trang gọi AI đã đặt `maxDuration = 60` giây.
+
+**Nhắc nhân viên khi khách chờ lâu (tuỳ chọn).** Gói Hobby của Vercel chỉ cho cron chạy mỗi ngày một lần, nên không đưa lịch 5 phút vào `vercel.json` (deploy sẽ lỗi). Dùng dịch vụ miễn phí [cron-job.org](https://cron-job.org):
+1. Tạo tài khoản, bấm **Create cronjob**.
+2. **URL:** `https://<tên-miền>/api/cron/reminders?key=<CRON_SECRET>`; **Schedule:** Every 5 minutes.
+3. Lưu, bấm **Test run**: kết quả đúng có dạng `{"ok":true,"reminded":0}`.
+
+Không đặt cron này thì việc nhắc lại vẫn chạy mỗi khi có người đang mở trang quản trị, chỉ không chạy lúc không ai mở.
 
 Lưu ý riêng cho Vercel:
 - **Tải tài liệu/ảnh tối đa 4,5 MB mỗi lần** (giới hạn cứng của Vercel). File PDF lớn hơn hãy tách nhỏ hoặc dán nội dung dạng văn bản.
@@ -233,6 +246,17 @@ Website công khai (trang chủ của tên miền):
 Chi tiết từng màn hình xem [Hướng dẫn sử dụng](huong-dan-su-dung.md).
 
 ---
+
+### 7.1. Thông báo cho nhân viên
+
+Khi bot chuyển khách cho người, hệ thống gửi **thông báo đẩy** tới điện thoại/máy tính của nhân viên, kể cả khi không mở trang quản trị. Không cần đăng ký dịch vụ hay nhập khoá: khoá tự tạo ở lần đầu.
+
+Mỗi nhân viên làm một lần trên từng thiết bị: **Cài đặt → Thông báo → Bật thông báo trên thiết bị này**, rồi **Gửi thông báo thử**.
+- **Android, Windows, Mac:** dùng Chrome, Edge, Cốc Cốc, Firefox hoặc Safari. Cho phép khi trình duyệt hỏi.
+- **iPhone/iPad (iOS 16.4+):** mở trang bằng Safari → nút Chia sẻ → **Thêm vào MH chính**, mở biểu tượng Vinaduong vừa tạo, đăng nhập rồi mới bật. Thông báo không hoạt động khi mở trong tab Safari thường.
+- Thông báo đẩy cần **HTTPS** (Vercel và Hostinger đều có sẵn).
+
+Để nhắc lại sau 5 phút chạy cả khi không ai mở trang quản trị, đặt cron `/api/cron/reminders` (xem [4B](#4b-tác-vụ-định-kỳ-trên-hostinger) hoặc [mục Vercel](#5-triển-khai-lên-vercel)).
 
 ## 8. Kết nối các kênh
 
@@ -318,5 +342,6 @@ Quay lại bản trước: Vercel → **Deployments** → chọn bản cũ → *
 | Facebook: chỉ admin nhắn được | Ứng dụng chưa Live / chưa duyệt `pages_messaging` | Gửi App Review |
 | Zalo: "Phiên kết nối đã hết hạn" | Bấm Kết nối hai lần / mở nhiều tab | Bấm **Kết nối với Zalo** lại một lần |
 | Zalo: thẻ báo lỗi token | Refresh token hết hạn (OA quá lâu không hoạt động, cron chưa chạy) | Bấm **Cấp quyền lại**; kiểm tra Cron Jobs |
+| Nhân viên không nhận thông báo đẩy | Trình duyệt chặn quyền / iPhone chưa thêm vào Màn hình chính / máy bật chế độ Tập trung hoặc tiết kiệm pin | Mở Cài đặt → Thông báo xem trạng thái, bấm *Gửi thông báo thử*; cho phép thông báo trong cài đặt trình duyệt và hệ điều hành |
 | Tải tài liệu báo lỗi trên Vercel | File > 4,5 MB | Tách file hoặc dán văn bản |
 | Bot trả lời "hệ thống đang bận" và chuyển nhân viên | OpenRouter hết tiền / key sai / model không còn | Cài đặt → AI & Model → *Kiểm tra*; nạp tiền hoặc chọn model khác |

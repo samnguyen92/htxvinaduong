@@ -1,0 +1,16 @@
+{
+  "name": "Vinaduong CSKH",
+  "short_name": "Vinaduong",
+  "description": "Trang quản trị chatbot chăm sóc khách hàng HTX Vận tải Vinaduong",
+  "lang": "vi",
+  "start_url": "/inbox",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

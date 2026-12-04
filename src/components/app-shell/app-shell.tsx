@@ -7,7 +7,9 @@ import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import type { UserRole } from "@/db/schema";
-import { SidebarNav } from "./sidebar-nav";
+import { usePathname } from "next/navigation";
+import { SidebarNav, type InboxCounts } from "./sidebar-nav";
+import { useInboxAlerts } from "./use-inbox-alerts";
 import { UserMenu } from "./user-menu";
 
 type ShellUser = { name: string; email: string; role: UserRole; roleLabel: string };
@@ -30,12 +32,20 @@ function Brand() {
   );
 }
 
-function SidebarBody({ user, onNavigate }: { user: ShellUser; onNavigate?: () => void }) {
+function SidebarBody({
+  user,
+  counts,
+  onNavigate,
+}: {
+  user: ShellUser;
+  counts: InboxCounts | null;
+  onNavigate?: () => void;
+}) {
   return (
     <div className="flex h-full flex-col bg-sidebar py-5">
       <Brand />
       <div className="mt-7 flex-1 overflow-y-auto">
-        <SidebarNav role={user.role} onNavigate={onNavigate} />
+        <SidebarNav role={user.role} counts={counts} onNavigate={onNavigate} />
       </div>
       <div className="border-t border-sidebar-border px-3 pt-3">
         <UserMenu name={user.name} email={user.email} roleLabel={user.roleLabel} />
@@ -46,11 +56,12 @@ function SidebarBody({ user, onNavigate }: { user: ShellUser; onNavigate?: () =>
 
 export function AppShell({ user, children }: { user: ShellUser; children: ReactNode }) {
   const [open, setOpen] = useState(false);
+  const counts = useInboxAlerts(usePathname());
 
   return (
     <div className="min-h-svh bg-muted/40">
       <aside className="fixed inset-y-0 left-0 hidden w-64 lg:block">
-        <SidebarBody user={user} />
+        <SidebarBody user={user} counts={counts} />
       </aside>
 
       <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-sidebar px-4 lg:hidden">
@@ -69,7 +80,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: ReactN
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent side="left" className="w-72 border-none p-0" showCloseButton={false}>
           <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
-          <SidebarBody user={user} onNavigate={() => setOpen(false)} />
+          <SidebarBody user={user} counts={counts} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
 
