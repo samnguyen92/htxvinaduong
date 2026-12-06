@@ -95,13 +95,19 @@ async function openConversation(channel: Channel, contactId: string) {
   return row!;
 }
 
-/** Chuyển hội thoại cho nhân viên: bot ngừng trả lời và hội thoại hiện ở mục "Cần xử lý". */
+/**
+ * Chuyển hội thoại cho nhân viên: hội thoại sang trạng thái "Chờ tiếp nhận" và nhân viên được báo.
+ * Bot VẪN trả lời khách cho tới khi một nhân viên bấm "Tiếp nhận" (hoặc nhắn cho khách).
+ * Chỉ áp dụng cho hội thoại bot đang trả lời: đã chờ hoặc đã có người nhận thì bỏ qua.
+ */
 export async function handOff(conversationId: string, reason: string, note = `Chuyển cho nhân viên: ${reason}`) {
   const now = new Date();
-  await db
+  const updated = await db
     .update(schema.conversations)
-    .set({ status: "human", handoffAt: now, remindedAt: null, updatedAt: now })
-    .where(eq(schema.conversations.id, conversationId));
+    .set({ status: "waiting", handoffAt: now, remindedAt: null, updatedAt: now })
+    .where(and(eq(schema.conversations.id, conversationId), eq(schema.conversations.status, "bot")))
+    .returning({ id: schema.conversations.id });
+  if (!updated.length) return;
   await db.insert(schema.messages).values({ conversationId, role: "system", content: note });
   // Báo nhân viên sau khi phản hồi webhook, không làm chậm tin trả lời khách.
   after(() => notifyConversation(conversationId, "handoff", reason));
@@ -146,7 +152,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
 
   if (!msg.isStart) scheduleAnalysis(conv.id);
   if (!channel.enabled) return { conversationId: conv.id, skipped: "disabled" };
-  // Nhân viên đang xử lý hội thoại này: bot im lặng.
+  // Nhân viên đã tiếp nhận hội thoại này: bot im lặng.
   if (conv.status === "human") {
     if (!msg.isStart) after(() => notifyConversation(conv.id, "message"));
     return { conversationId: conv.id, skipped: "human" };
@@ -162,7 +168,10 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
   if (msg.isStart && bot.welcomeMessage) {
     reply = bot.welcomeMessage;
   } else if (customerAsksForHuman(msg.text)) {
-    reply = bot.handoffMessage || fallbackHandoff;
+    reply =
+      conv.status === "waiting"
+        ? "Dạ, em đã báo nhân viên tư vấn rồi ạ, anh/chị vui lòng đợi trong giây lát. Trong lúc chờ, anh/chị cần hỏi gì em có thể trả lời ngay ạ."
+        : bot.handoffMessage || fallbackHandoff;
     handoffReason = "khách yêu cầu gặp nhân viên";
   } else {
     await showTyping(channel, msg.externalUserId);
@@ -183,8 +192,9 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
       console.error("[bot] Lỗi sinh câu trả lời:", e);
       // Không để khách chờ trong im lặng: chuyển nhân viên.
       reply =
-        bot.handoffMessage ||
-        "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ.";
+        conv.status === "waiting"
+          ? "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ."
+          : bot.handoffMessage || "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ.";
       await handOff(
         conv.id,
         "bot gặp lỗi khi trả lời",
@@ -195,7 +205,12 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
 
   await db.insert(schema.messages).values({ conversationId: conv.id, role: "bot", content: reply, ...meta });
   await db.update(schema.conversations).set({ lastMessageAt: sql`now()` }).where(eq(schema.conversations.id, conv.id));
-  if (handoffReason) await handOff(conv.id, handoffReason);
+  if (conv.status === "waiting") {
+    // Đang chờ nhân viên: bot vẫn trả lời, đồng thời báo nhân viên là khách nhắn thêm.
+    if (!msg.isStart) after(() => notifyConversation(conv.id, "message"));
+  } else if (handoffReason) {
+    await handOff(conv.id, handoffReason);
+  }
 
   try {
     await sendToChannel(channel, msg.externalUserId, reply);

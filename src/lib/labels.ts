@@ -17,7 +17,8 @@ export const INTENT_COLORS: Record<Intent, string> = {
 };
 
 export const CONVERSATION_STATUS_LABELS = {
-  human: "Cần nhân viên",
+  waiting: "Chờ tiếp nhận",
+  human: "Nhân viên đang xử lý",
   bot: "Bot đang trả lời",
   closed: "Đã đóng",
 } as const;

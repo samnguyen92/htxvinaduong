@@ -41,9 +41,13 @@ export const channelStatus = pgEnum("channel_status", [
   "connected",
   "error",
 ]);
-/** bot: bot tự trả lời · human: nhân viên đang xử lý · closed: đã đóng */
+/**
+ * bot: bot tự trả lời · waiting: bot đã chuyển, chờ nhân viên tiếp nhận (bot vẫn trả lời)
+ * human: nhân viên đã tiếp nhận, bot dừng · closed: đã đóng
+ */
 export const conversationStatus = pgEnum("conversation_status", [
   "bot",
+  "waiting",
   "human",
   "closed",
 ]);

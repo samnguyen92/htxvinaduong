@@ -17,7 +17,7 @@ import { CHANNEL_LABELS } from "@/lib/channels/types";
 const VAPID_KEY = "web_push_vapid";
 /** Không báo lại cùng một hội thoại trong khoảng này khi khách nhắn liên tục. */
 const MESSAGE_THROTTLE_MS = 3 * 60_000;
-/** Chưa nhân viên nào trả lời sau khoảng này thì nhắc lại một lần. */
+/** Chưa nhân viên nào tiếp nhận sau khoảng này thì nhắc lại một lần. */
 export const REMIND_AFTER_MS = 5 * 60_000;
 
 type Vapid = { publicKey: string; privateKey: string };
@@ -160,7 +160,7 @@ export async function notifyConversation(conversationId: string, kind: NotifyKin
     const via = row.channelType ? CHANNEL_LABELS[row.channelType] : "Kênh không rõ";
     const lines = [`${who}: ${short(last?.content || "(không có nội dung)")}`];
     if (kind === "handoff" && reason) lines.push(`Lý do: ${reason}`);
-    if (kind === "reminder") lines.push("Chưa có nhân viên nào trả lời.");
+    if (kind === "reminder") lines.push("Chưa có nhân viên nào tiếp nhận.");
 
     await db.update(schema.conversations).set({ notifiedAt: new Date() }).where(eq(schema.conversations.id, conversationId));
     // Đã giao cho ai thì chỉ báo người đó (trừ khi nhắc lại: báo cả nhóm).
@@ -174,7 +174,7 @@ export async function notifyConversation(conversationId: string, kind: NotifyKin
   }
 }
 
-/** Nhắc lại các hội thoại đã chuyển nhân viên quá 5 phút mà chưa ai trả lời. Gọi từ cron. */
+/** Nhắc lại các hội thoại chờ nhân viên quá 5 phút mà chưa ai tiếp nhận. Gọi từ cron. */
 export async function sendHandoffReminders() {
   const c = schema.conversations;
   const m = schema.messages;
@@ -183,7 +183,7 @@ export async function sendHandoffReminders() {
     .from(c)
     .where(
       and(
-        eq(c.status, "human"),
+        eq(c.status, "waiting"),
         eq(c.isTest, false),
         lt(c.handoffAt, new Date(Date.now() - REMIND_AFTER_MS)),
         // Chỉ nhắc trong ngày: hội thoại bị bỏ quên lâu thì không báo dồn.

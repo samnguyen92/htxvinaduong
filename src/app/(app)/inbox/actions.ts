@@ -42,7 +42,7 @@ export async function sendStaffReply(conversationId: string, text: string): Prom
     return { ok: false, error: `Không gửi được: ${e instanceof Error ? e.message : String(e)}` };
   }
   await db.insert(schema.messages).values({ conversationId: conv.id, role: "staff", content: body, createdById: user.id });
-  if (conv.status !== "human") await note(conv.id, `${user.name} đã tiếp quản hội thoại, bot tạm dừng`, user.id);
+  if (conv.status !== "human") await note(conv.id, `${user.name} đã tiếp nhận hội thoại, bot tạm dừng`, user.id);
   await db
     .update(schema.conversations)
     .set({
@@ -66,8 +66,8 @@ export async function setConversationStatus(
   if (conv.status === status) return { ok: true };
 
   const text = {
-    human: `${user.name} đã tiếp quản hội thoại, bot tạm dừng`,
-    bot: `${user.name} đã trả hội thoại cho bot`,
+    human: `${user.name} đã tiếp nhận hội thoại, bot tạm dừng`,
+    bot: conv.status === "waiting" ? `${user.name} để bot tiếp tục xử lý, không cần nhân viên` : `${user.name} đã trả hội thoại cho bot`,
     closed: `${user.name} đã đóng hội thoại`,
   }[status];
   await db

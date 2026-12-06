@@ -14,7 +14,8 @@ import { ChannelDot, ContactAvatar, contactDisplayName, timeAgo, usePolling } fr
 type Filter = { status: string; channel: string; intent: string; q: string };
 
 const STATUS_TABS = [
-  { value: "human", label: "Cần xử lý" },
+  { value: "needs", label: "Cần xử lý" },
+  { value: "waiting", label: "Chờ tiếp nhận" },
   { value: "bot", label: "Bot đang trả lời" },
   { value: "closed", label: "Đã đóng" },
   { value: "all", label: "Tất cả" },
@@ -115,7 +116,7 @@ export function InboxApp({ initialId, currentUserId }: { initialId: string | nul
           {items?.length === 0 && (
             <li className="flex flex-col items-center gap-2 p-10 text-center text-sm text-muted-foreground">
               <Inbox className="size-8 opacity-40" />
-              {filter.status === "human" ? "Không có hội thoại nào cần xử lý" : "Chưa có hội thoại nào"}
+              {filter.status === "needs" || filter.status === "waiting" ? "Không có hội thoại nào cần xử lý" : "Chưa có hội thoại nào"}
             </li>
           )}
           {items?.map((it) => (
@@ -146,6 +147,11 @@ export function InboxApp({ initialId, currentUserId }: { initialId: string | nul
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     <ChannelDot channel={it.channelType} />
+                    {it.status === "waiting" && (
+                      <span className="rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        {CONVERSATION_STATUS_LABELS.waiting}
+                      </span>
+                    )}
                     {it.status === "human" && (
                       <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
                         {it.assignedName ? `${it.assignedName}` : CONVERSATION_STATUS_LABELS.human}

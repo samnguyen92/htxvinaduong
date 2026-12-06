@@ -4,7 +4,8 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 
 export const InboxFilter = z.object({
-  status: z.enum(["human", "bot", "closed", "all"]).catch("all"),
+  /** needs = chờ tiếp nhận + nhân viên đang xử lý. */
+  status: z.enum(["needs", "waiting", "human", "bot", "closed", "all"]).catch("all"),
   channel: z.enum(["zalo", "facebook", "telegram", "web", "all"]).catch("all"),
   intent: z.enum(["driver_rent", "owner_join", "company_rent", "other", "unknown", "all"]).catch("all"),
   q: z.string().trim().max(100).catch(""),
@@ -13,7 +14,7 @@ export type InboxFilter = z.infer<typeof InboxFilter>;
 
 export type InboxItem = {
   id: string;
-  status: "bot" | "human" | "closed";
+  status: "bot" | "waiting" | "human" | "closed";
   intent: string;
   unreadCount: number;
   lastMessageAt: string;
@@ -30,7 +31,8 @@ export type InboxItem = {
 export async function listConversations(f: InboxFilter): Promise<InboxItem[]> {
   const c = schema.conversations;
   const where: SQL[] = [eq(c.isTest, false), isNotNull(c.channelId)];
-  if (f.status !== "all") where.push(eq(c.status, f.status));
+  if (f.status === "needs") where.push(inArray(c.status, ["waiting", "human"]));
+  else if (f.status !== "all") where.push(eq(c.status, f.status));
   if (f.channel !== "all") where.push(eq(schema.channels.type, f.channel));
   if (f.intent !== "all") where.push(eq(c.intent, f.intent));
   if (f.q) {
@@ -78,7 +80,8 @@ export async function listConversations(f: InboxFilter): Promise<InboxItem[]> {
     .leftJoin(last, and(eq(last.conversationId, c.id), eq(last.rn, 1)))
     .where(and(...where))
     // Hội thoại cần nhân viên xử lý luôn lên đầu.
-    .orderBy(sql`case when ${c.status} = 'human' then 0 else 1 end`, desc(c.lastMessageAt))
+    // Khách chờ tiếp nhận lên đầu, rồi tới hội thoại nhân viên đang xử lý.
+    .orderBy(sql`case ${c.status} when 'waiting' then 0 when 'human' then 1 else 2 end`, desc(c.lastMessageAt))
     .limit(200);
 
   return rows.map((r) => ({ ...r, lastMessageAt: r.lastMessageAt.toISOString() }));
@@ -150,7 +153,7 @@ export async function inboxCounts() {
   const c = schema.conversations;
   const [row] = await db
     .select({
-      waiting: count(sql`case when ${c.status} = 'human' then 1 end`),
+      waiting: count(sql`case when ${c.status} = 'waiting' then 1 end`),
       unread: count(sql`case when ${c.unreadCount} > 0 and ${c.status} <> 'closed' then 1 end`),
     })
     .from(c)

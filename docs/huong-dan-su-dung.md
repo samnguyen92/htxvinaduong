@@ -7,7 +7,7 @@ Dành cho quản trị viên và nhân viên chăm sóc khách hàng của HTX V
 | | Quản trị viên | Nhân viên |
 |---|:-:|:-:|
 | Tổng quan, Hộp thư, Khách tiềm năng | ✓ | ✓ |
-| Trả lời khách, tiếp quản, trả cho bot, đóng hội thoại | ✓ | ✓ |
+| Trả lời khách, tiếp nhận, trả cho bot, đóng hội thoại | ✓ | ✓ |
 | Dạy bot: Chat thử, Cặp hỏi – đáp, Tài liệu | ✓ | ✓ |
 | Xoá khách tiềm năng | ✓ | |
 | Cài đặt: AI & Model, Kênh kết nối, Người dùng | ✓ | |
@@ -23,13 +23,13 @@ Mỗi người một tài khoản. Quên mật khẩu: nhờ quản trị viên 
 3. Sau mỗi tin, hệ thống tự đọc lại cuộc trò chuyện để:
    - xếp khách vào nhóm **Tài xế thuê xe**, **Chủ xe gia nhập**, **Công ty thuê xe** hoặc **Khác**;
    - ghi lại tên, số điện thoại, nhu cầu (loại xe, thời gian, số lượng, khu vực…) vào **Khách tiềm năng**.
-4. Bot **tự chuyển cho nhân viên** và ngừng trả lời khi:
+4. Bot **tự chuyển cho nhân viên** khi:
    - khách đòi gặp người thật ("cho mình gặp nhân viên"…);
    - khách phàn nàn, báo sự cố;
    - khách sẵn sàng chốt (muốn ký hợp đồng, đặt cọc, hẹn xem xe) và đã để lại số điện thoại;
    - bot gặp lỗi (ví dụ hết tiền OpenRouter).
 
-   Hội thoại đó hiện ở mục **Cần xử lý** trong Hộp thư, và menu bên trái có số đỏ báo.
+   Hội thoại chuyển sang **Chờ tiếp nhận**: nhân viên được báo, menu bên trái có số đỏ, nhưng **bot vẫn tiếp tục trả lời khách** để khách không phải chờ trong im lặng. Bot chỉ dừng khi một nhân viên bấm **Tiếp nhận** hoặc nhắn cho khách.
 
 ---
 
@@ -49,14 +49,15 @@ Chọn khoảng **7 / 30 / 90 ngày** ở góc phải. Mọi số liệu tính t
 
 Tất cả cuộc trò chuyện từ mọi kênh ở cùng một nơi, tự cập nhật vài giây một lần.
 
-**Lọc:** *Cần xử lý* (bot đã chuyển cho người), *Bot đang trả lời*, *Đã đóng*, *Tất cả*; theo kênh; theo nhóm khách. Ô tìm kiếm tìm theo tên, số điện thoại và nội dung tin nhắn. Hội thoại cần xử lý luôn nằm trên cùng.
+**Lọc:** *Cần xử lý* (gồm chờ tiếp nhận và nhân viên đang xử lý), *Chờ tiếp nhận* (bot đã chuyển, chưa ai nhận), *Bot đang trả lời*, *Đã đóng*, *Tất cả*; theo kênh; theo nhóm khách. Ô tìm kiếm tìm theo tên, số điện thoại và nội dung tin nhắn. Hội thoại chờ tiếp nhận luôn nằm trên cùng, gắn nhãn vàng.
 
 **Trong một hội thoại:**
 
 | Thao tác | Tác dụng |
 |---|---|
 | Gõ tin và nhấn **Enter** | Gửi cho khách qua đúng kênh đó (Shift+Enter để xuống dòng). Bot tự **tạm dừng** trên hội thoại này. |
-| **Tiếp quản** | Nhận xử lý mà chưa cần nhắn; bot dừng trả lời. |
+| **Tiếp nhận** | Nhận xử lý mà chưa cần nhắn; bot dừng trả lời. Dùng cho hội thoại *Chờ tiếp nhận* hoặc bất kỳ hội thoại nào bot đang trả lời. |
+| **Để bot xử lý** | (Hội thoại chờ tiếp nhận) Không cần nhân viên: bỏ khỏi danh sách chờ, bot tiếp tục như bình thường. |
 | **Trả cho bot** | Bot tiếp tục tự trả lời các tin sau. |
 | **Đóng** | Kết thúc. Nếu khách nhắn lại, một hội thoại mới được mở. **Mở lại** để bot tiếp tục hội thoại cũ. |
 | Ô chọn nhóm khách | Sửa nhóm nếu bot xếp sai (cập nhật luôn phiếu khách tiềm năng). |
@@ -77,9 +78,9 @@ Bạn sẽ nhận thông báo khi:
 |---|---|
 | Bot chuyển khách cho nhân viên | Tên khách, kênh, tin nhắn gần nhất và lý do chuyển |
 | Khách nhắn thêm trong hội thoại đang chờ nhân viên | Tin nhắn mới (tối đa một lần mỗi 3 phút cho một khách) |
-| Sau 5 phút chưa ai trả lời | Nhắc lại một lần cho cả nhóm |
+| Sau 5 phút chưa ai tiếp nhận | Nhắc lại một lần cho cả nhóm |
 
-Bấm vào thông báo để mở đúng hội thoại. Hội thoại đã có người **Tiếp quản** thì chỉ người đó nhận thông báo khách nhắn thêm.
+Bấm vào thông báo để mở đúng hội thoại. Hội thoại đã có người **Tiếp nhận** thì chỉ người đó nhận thông báo khách nhắn thêm.
 
 Khi đang mở trang quản trị, bạn còn nghe tiếng "ding-dong", thấy thông báo góc phải và số khách chờ trên tiêu đề tab. Tắt âm báo ở cùng trang Thông báo.
 
@@ -195,7 +196,7 @@ Tạo tài khoản, đổi vai trò, đặt lại mật khẩu, **khoá** tài k
 
 **Bot trả lời sai giá?** Kiểm tra tài liệu có bảng giá cũ không (xoá đi), rồi dùng *Sửa & dạy bot* trên chính câu trả lời sai.
 
-**Khách nhắn mà bot không trả lời?** Xem hội thoại có đang ở trạng thái *Cần xử lý* (bot đã chuyển cho người) không; kiểm tra công tắc *Bot trả lời* của kênh; xem thẻ kênh có báo lỗi đỏ không.
+**Khách nhắn mà bot không trả lời?** Xem hội thoại có đang do nhân viên xử lý không (đã có người bấm *Tiếp nhận* hoặc nhắn cho khách thì bot dừng); kiểm tra công tắc *Bot trả lời* của kênh; xem thẻ kênh có báo lỗi đỏ không.
 
 **Nhân viên trả lời rồi, có cần làm gì thêm?** Khi xong việc, bấm **Trả cho bot** để bot tiếp tục hỗ trợ khách, hoặc **Đóng**.
 

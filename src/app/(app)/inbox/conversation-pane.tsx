@@ -169,9 +169,14 @@ export function ConversationPane({
           ))}
         </NativeSelect>
         <div className="flex gap-1.5">
-          {data.status === "bot" && (
+          {(data.status === "bot" || data.status === "waiting") && (
             <Button size="sm" onClick={() => changeStatus("human")} disabled={busy}>
-              <Hand /> Tiếp quản
+              <Hand /> Tiếp nhận
+            </Button>
+          )}
+          {data.status === "waiting" && (
+            <Button size="sm" variant="outline" onClick={() => changeStatus("bot")} disabled={busy}>
+              <Bot /> Để bot xử lý
             </Button>
           )}
           {data.status === "human" && (
@@ -256,6 +261,11 @@ export function ConversationPane({
         {data.status === "bot" && (
           <p className="mb-2 text-xs text-muted-foreground">
             Bot đang tự trả lời. Khi bạn gửi tin nhắn, bot sẽ tạm dừng trên hội thoại này.
+          </p>
+        )}
+        {data.status === "waiting" && (
+          <p className="mb-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
+            Khách đang chờ nhân viên. Bot vẫn trả lời cho tới khi bạn bấm <b>Tiếp nhận</b> hoặc gửi tin nhắn.
           </p>
         )}
         {data.status === "human" && data.assigned && !mine && (
