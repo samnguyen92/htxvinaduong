@@ -16,7 +16,8 @@ import { CHANNEL_LABELS } from "@/lib/channels/types";
 import { INTENT_LABELS, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS, type LeadStatus } from "@/lib/labels";
 import { createQa } from "../train/qa/actions";
 import { markRead, sendStaffReply, setConversationStatus, setIntent, updateContact } from "./actions";
-import { ContactAvatar, clockTime, contactDisplayName, usePolling } from "./parts";
+import { ContactAvatar, EnglishBadge, clockTime, contactDisplayName, usePolling } from "./parts";
+import { resolveLang } from "@/lib/lang";
 
 type Msg = ConversationDetail["messages"][number];
 
@@ -56,7 +57,7 @@ export function ConversationPane({
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải hội thoại khi mở
     void load();
   }, [load]);
-  usePolling(load, 3000);
+  usePolling(load, 6000);
 
   useEffect(() => {
     const n = data?.messages.length ?? 0;
@@ -117,6 +118,15 @@ export function ConversationPane({
     return prev?.content ?? "";
   }
 
+  // Ngôn ngữ khách: xét các tin gần nhất của khách (mới nhất trước), mặc định tiếng Việt.
+  const customerLang = resolveLang(
+    data.messages
+      .filter((m) => m.role === "user")
+      .slice(-6)
+      .reverse()
+      .map((m) => m.content),
+  );
+
   return (
     <div className="flex h-full flex-col">
       {/* Đầu hội thoại */}
@@ -140,6 +150,7 @@ export function ConversationPane({
           </p>
           <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             {data.channel ? CHANNEL_LABELS[data.channel.type] : "Kênh đã xoá"}
+            {customerLang === "en" && <EnglishBadge long />}
             {data.contact?.phone && (
               <a href={`tel:${data.contact.phone}`} className="inline-flex items-center gap-1 text-foreground">
                 <Phone className="size-3" /> {data.contact.phone}
@@ -291,7 +302,11 @@ export function ConversationPane({
                 }
               }}
               rows={1}
-              placeholder={`Trả lời qua ${CHANNEL_LABELS[data.channel.type]}… (Enter để gửi, Shift+Enter xuống dòng)`}
+              placeholder={
+                customerLang === "en"
+                  ? `Khách nói tiếng Anh — trả lời bằng tiếng Anh qua ${CHANNEL_LABELS[data.channel.type]}…`
+                  : `Trả lời qua ${CHANNEL_LABELS[data.channel.type]}… (Enter để gửi, Shift+Enter xuống dòng)`
+              }
               className="max-h-40 min-h-10 resize-none"
             />
             <Button type="submit" size="icon" className="size-10 shrink-0" disabled={!text.trim() || sending} aria-label="Gửi">

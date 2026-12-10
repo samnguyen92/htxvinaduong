@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { CHANNEL_LABELS } from "@/lib/channels/types";
+import { shouldPoll } from "@/lib/user-activity";
 
 type ChannelType = keyof typeof CHANNEL_LABELS;
 
@@ -82,12 +83,37 @@ export function clockTime(iso: string) {
     : d.toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
 }
 
-/** Gọi lại hàm định kỳ khi tab đang hiển thị. */
+/**
+ * Gọi lại hàm định kỳ khi tab đang hiển thị. Nhân viên không thao tác quá 2 phút thì tải thưa gấp 4 lần;
+ * quay lại tab thì tải ngay.
+ */
 export function usePolling(fn: () => void, ms: number) {
   useEffect(() => {
+    let tick = 0;
     const t = setInterval(() => {
-      if (document.visibilityState === "visible") fn();
+      tick += 1;
+      if (shouldPoll(tick)) fn();
     }, ms);
-    return () => clearInterval(t);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") fn();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [fn, ms]);
+}
+
+/** Nhãn "Tiếng Anh": khách đang nhắn bằng tiếng Anh, nhân viên nên trả lời bằng tiếng Anh. */
+export function EnglishBadge({ long = false }: { long?: boolean }) {
+  return (
+    <span
+      title="Khách nhắn bằng tiếng Anh — bot đang trả lời tiếng Anh, nhân viên nên trả lời bằng tiếng Anh"
+      className="inline-flex shrink-0 items-center gap-1 rounded bg-sky-100 whitespace-nowrap px-1.5 py-0.5 text-[10px] font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200"
+    >
+      <span aria-hidden>EN</span>
+      {long ? "Khách nói tiếng Anh" : "Tiếng Anh"}
+    </span>
+  );
 }

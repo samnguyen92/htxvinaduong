@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { resolveLang, type Lang } from "@/lib/lang";
 
 export const InboxFilter = z.object({
   /** needs = chờ tiếp nhận + nhân viên đang xử lý. */
@@ -26,6 +27,8 @@ export type InboxItem = {
   assignedName: string | null;
   preview: string | null;
   previewRole: string | null;
+  /** Ngôn ngữ khách đang dùng (theo các tin gần nhất của khách). */
+  lang: Lang;
 };
 
 export async function listConversations(f: InboxFilter): Promise<InboxItem[]> {
@@ -84,7 +87,32 @@ export async function listConversations(f: InboxFilter): Promise<InboxItem[]> {
     .orderBy(sql`case ${c.status} when 'waiting' then 0 when 'human' then 1 else 2 end`, desc(c.lastMessageAt))
     .limit(200);
 
-  return rows.map((r) => ({ ...r, lastMessageAt: r.lastMessageAt.toISOString() }));
+  const langs = await customerLangs(rows.map((r) => r.id));
+  return rows.map((r) => ({ ...r, lastMessageAt: r.lastMessageAt.toISOString(), lang: langs.get(r.id) ?? "vi" }));
+}
+
+/** Ngôn ngữ khách trong từng hội thoại, xét tối đa 6 tin gần nhất của khách. */
+async function customerLangs(conversationIds: string[]) {
+  const result = new Map<string, Lang>();
+  if (!conversationIds.length) return result;
+  const recent = db
+    .select({
+      conversationId: schema.messages.conversationId,
+      content: schema.messages.content,
+      rn: sql<number>`row_number() over (partition by ${schema.messages.conversationId} order by ${schema.messages.createdAt} desc)`.as("rn"),
+    })
+    .from(schema.messages)
+    .where(and(inArray(schema.messages.conversationId, conversationIds), eq(schema.messages.role, "user")))
+    .as("recent");
+  const rows = await db
+    .select({ conversationId: recent.conversationId, content: recent.content })
+    .from(recent)
+    .where(sql`${recent.rn} <= 6`)
+    .orderBy(recent.conversationId, recent.rn);
+  const texts = new Map<string, string[]>();
+  for (const r of rows) texts.set(r.conversationId, [...(texts.get(r.conversationId) ?? []), r.content]);
+  for (const [id, list] of texts) result.set(id, resolveLang(list));
+  return result;
 }
 
 export async function getConversationDetail(id: string, afterIso?: string) {

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import type { InboxItem } from "@/lib/inbox";
 import { CHANNEL_LABELS } from "@/lib/channels/types";
+import { EnglishBadge } from "./parts";
 import { CONVERSATION_STATUS_LABELS, INTENT_COLORS, INTENT_LABELS, type Intent } from "@/lib/labels";
 import { ConversationPane } from "./conversation-pane";
 import { ChannelDot, ContactAvatar, contactDisplayName, timeAgo, usePolling } from "./parts";
@@ -37,7 +38,7 @@ export function InboxApp({ initialId, currentUserId }: { initialId: string | nul
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu khi đổi bộ lọc
     void load();
   }, [load]);
-  usePolling(load, 5000);
+  usePolling(load, 15_000);
 
   // Chờ người dùng gõ xong mới tìm.
   useEffect(() => {
@@ -160,6 +161,7 @@ export function InboxApp({ initialId, currentUserId }: { initialId: string | nul
                     {it.status === "closed" && (
                       <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">Đã đóng</span>
                     )}
+                    {it.lang === "en" && <EnglishBadge />}
                     {it.intent !== "unknown" && (
                       <span className={cn("rounded px-1.5 py-0.5 text-[10px] font-medium", INTENT_COLORS[it.intent as Intent])}>
                         {INTENT_LABELS[it.intent as Intent]}
