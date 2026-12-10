@@ -2,12 +2,23 @@ import "server-only";
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { PostCategory } from "@/db/schema";
+import type { Lang } from "@/lib/lang";
 
 export const CATEGORY_LABELS: Record<PostCategory, string> = {
   news: "Tin hợp tác xã",
   recruitment: "Tuyển dụng",
   promotion: "Khuyến mãi",
 };
+
+const CATEGORY_LABELS_EN: Record<PostCategory, string> = {
+  news: "Cooperative news",
+  recruitment: "Jobs",
+  promotion: "Promotions",
+};
+
+export function categoryLabel(category: PostCategory, lang: Lang = "vi") {
+  return (lang === "en" ? CATEGORY_LABELS_EN : CATEGORY_LABELS)[category];
+}
 
 /** Đường dẫn chuyên mục trên website (?chuyen-muc=...). */
 export const CATEGORY_SLUGS: Record<PostCategory, string> = {
@@ -91,8 +102,11 @@ export async function relatedPosts(post: { id: string; category: PostCategory },
     .limit(limit);
 }
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+const dateFormats: Record<Lang, Intl.DateTimeFormat> = {
+  vi: new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }),
+  en: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }),
+};
 
-export function formatPostDate(d: Date | string | null) {
-  return d ? dateFormat.format(new Date(d)) : "";
+export function formatPostDate(d: Date | string | null, lang: Lang = "vi") {
+  return d ? dateFormats[lang].format(new Date(d)) : "";
 }

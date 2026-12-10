@@ -62,6 +62,8 @@ const BotSchema = z.object({
   systemPrompt: z.string().trim().min(20, "System prompt quá ngắn"),
   welcomeMessage: z.string().trim().optional(),
   handoffMessage: z.string().trim().optional(),
+  welcomeMessageEn: z.string().trim().optional(),
+  handoffMessageEn: z.string().trim().optional(),
 });
 
 export async function saveBotSettings(_prev: ActionResult | undefined, formData: FormData): Promise<ActionResult> {
@@ -76,6 +78,8 @@ export async function saveBotSettings(_prev: ActionResult | undefined, formData:
       visionModel: data.visionModel || null,
       welcomeMessage: data.welcomeMessage || null,
       handoffMessage: data.handoffMessage || null,
+      welcomeMessageEn: data.welcomeMessageEn || null,
+      handoffMessageEn: data.handoffMessageEn || null,
     })
     .where(eq(schema.bots.id, botId));
   revalidatePath("/settings/ai");

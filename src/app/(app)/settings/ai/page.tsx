@@ -38,6 +38,8 @@ export default async function AiSettingsPage() {
             systemPrompt: bot.systemPrompt,
             welcomeMessage: bot.welcomeMessage,
             handoffMessage: bot.handoffMessage,
+            welcomeMessageEn: bot.welcomeMessageEn,
+            handoffMessageEn: bot.handoffMessageEn,
           }}
           models={models.map(({ id, name, promptPrice, completionPrice, vision, contextLength }) => ({
             id,

@@ -132,6 +132,9 @@ export const bots = pgTable("bots", {
   temperature: real("temperature").notNull().default(0.3),
   welcomeMessage: text("welcome_message"),
   handoffMessage: text("handoff_message"),
+  /** Bản tiếng Anh, dùng khi khách nhắn tiếng Anh. Để trống thì dùng câu mặc định tiếng Anh. */
+  welcomeMessageEn: text("welcome_message_en"),
+  handoffMessageEn: text("handoff_message_en"),
   active: boolean("active").notNull().default(true),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

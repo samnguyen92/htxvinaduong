@@ -1,36 +1,54 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowLeft, Check, MessageCircle, Phone } from "lucide-react";
-import { Container, ContactCta, ServiceCard, ServiceGlyph } from "../../_components/parts";
-import { getService, services } from "@/lib/site/content";
+import { Container, ContactCta, PageHero, ServiceCard, ServiceGlyph } from "../_components/parts";
+import { ContactForm } from "../_components/contact-form";
+import { t } from "../_components/dict";
+import type { Lang } from "@/lib/lang";
+import { getServices, type Service } from "@/lib/site/content";
+import { alternates, pagePath } from "@/lib/site/i18n";
 import { getSiteInfo } from "@/lib/site/info";
-import { ContactForm } from "../../_components/contact-form";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+export function servicesMetadata(lang: Lang): Metadata {
+  const d = t(lang);
+  return { title: d.servicesPageTitle, description: d.servicesPageDescription, alternates: alternates(lang, "services") };
 }
 
-export async function generateMetadata(props: PageProps<"/dich-vu/[slug]">): Promise<Metadata> {
-  const service = getService((await props.params).slug);
-  if (!service) return {};
-  return { title: service.title, description: service.summary };
+export function ServicesView({ lang }: { lang: Lang }) {
+  const d = t(lang);
+  return (
+    <>
+      <PageHero eyebrow={d.servicesPageTitle} title={d.servicesHeroTitle} text={d.servicesHeroText} />
+      <section className="py-16 sm:py-20">
+        <Container className="grid gap-5 md:grid-cols-3">
+          {getServices(lang).map((s) => (
+            <ServiceCard key={s.id} service={s} lang={lang} />
+          ))}
+        </Container>
+      </section>
+      <ContactCta lang={lang} />
+    </>
+  );
 }
 
-export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
-  const service = getService((await props.params).slug);
-  if (!service) notFound();
-  const others = services.filter((s) => s.slug !== service.slug);
-  const info = await getSiteInfo();
+export function serviceMetadata(lang: Lang, service: Service): Metadata {
+  return { title: service.title, description: service.summary, alternates: alternates(lang, "service", service.id) };
+}
+
+export async function ServiceView({ lang, service }: { lang: Lang; service: Service }) {
+  const d = t(lang);
+  const others = getServices(lang).filter((s) => s.id !== service.id);
+  const info = await getSiteInfo(lang);
 
   return (
     <>
       <section className="border-b bg-muted/50">
         <Container className="py-10 sm:py-14">
-          <Link href="/dich-vu" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-            <ArrowLeft className="size-4" /> Tất cả dịch vụ
+          <Link
+            href={pagePath(lang, "services")}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" /> {d.allServices}
           </Link>
           <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
             <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -50,7 +68,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
           <div className="space-y-12">
             <div className="grid gap-8 md:grid-cols-2">
               <div>
-                <h2 className="text-xl font-bold">Quyền lợi</h2>
+                <h2 className="text-xl font-bold">{d.benefits}</h2>
                 <ul className="mt-4 space-y-3">
                   {service.benefits.map((b) => (
                     <li key={b} className="flex gap-3 text-[15px]">
@@ -60,7 +78,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
                 </ul>
               </div>
               <div>
-                <h2 className="text-xl font-bold">Cần chuẩn bị</h2>
+                <h2 className="text-xl font-bold">{d.requirements}</h2>
                 <ul className="mt-4 space-y-3">
                   {service.requirements.map((r) => (
                     <li key={r} className="flex gap-3 text-[15px]">
@@ -72,7 +90,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
             </div>
 
             <div>
-              <h2 className="text-xl font-bold">Quy trình</h2>
+              <h2 className="text-xl font-bold">{d.process}</h2>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2">
                 {service.steps.map((step, i) => (
                   <li key={step.title} className="flex gap-4 rounded-2xl border p-5">
@@ -89,7 +107,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
             </div>
 
             <div>
-              <h2 className="text-xl font-bold">Câu hỏi thường gặp</h2>
+              <h2 className="text-xl font-bold">{d.faq}</h2>
               <div className="mt-4 divide-y rounded-2xl border">
                 {service.faqs.map((f) => (
                   <details key={f.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
@@ -106,17 +124,15 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
 
           <aside>
             <div className="rounded-2xl border bg-card p-6 shadow-sm">
-              <h2 className="text-lg font-bold">Đăng ký tư vấn</h2>
-              <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">
-                Để lại số điện thoại, nhân viên sẽ gọi lại báo giá và hướng dẫn thủ tục.
-              </p>
-              <ContactForm compact service={service.slug} need={service.intent} hotlineDisplay={info.hotlineDisplay} />
+              <h2 className="text-lg font-bold">{d.signUp}</h2>
+              <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">{d.signUpText}</p>
+              <ContactForm lang={lang} compact service={service.id} need={service.intent} hotlineDisplay={info.hotlineDisplay} />
               <div className="mt-5 grid gap-2 border-t pt-5">
                 <a
                   href={info.telHref}
                   className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
                 >
-                  <Phone className="size-4" /> Gọi {info.hotlineDisplay}
+                  <Phone className="size-4" /> {d.call} {info.hotlineDisplay}
                 </a>
                 {info.zaloUrl && (
                   <a
@@ -125,7 +141,7 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 rounded-full border py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
                   >
-                    <MessageCircle className="size-4" /> Nhắn Zalo
+                    <MessageCircle className="size-4" /> {d.messageZalo}
                   </a>
                 )}
               </div>
@@ -136,16 +152,16 @@ export default async function ServicePage(props: PageProps<"/dich-vu/[slug]">) {
 
       <section className="border-t bg-muted/50 py-12 sm:py-16">
         <Container className="space-y-6">
-          <h2 className="text-xl font-bold">Dịch vụ khác</h2>
+          <h2 className="text-xl font-bold">{d.otherServices}</h2>
           <div className="grid gap-5 md:grid-cols-2">
             {others.map((s) => (
-              <ServiceCard key={s.slug} service={s} />
+              <ServiceCard key={s.id} service={s} lang={lang} />
             ))}
           </div>
         </Container>
       </section>
 
-      <ContactCta />
+      <ContactCta lang={lang} />
     </>
   );
 }

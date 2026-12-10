@@ -1,3 +1,4 @@
+import type { Lang } from "@/lib/lang";
 import type { Channel } from "@/db/schema";
 
 export type ChannelType = Channel["type"];
@@ -13,6 +14,8 @@ export type IncomingMessage = {
   profile?: { name?: string; avatarUrl?: string };
   /** Tin nhắn bắt đầu cuộc trò chuyện (ví dụ /start của Telegram): gửi lời chào thay vì gọi AI. */
   isStart?: boolean;
+  /** Ngôn ngữ gợi ý (khách mở chat từ website tiếng Anh). Bot vẫn ưu tiên ngôn ngữ khách thật sự viết. */
+  langHint?: Lang;
 };
 
 // ---------- Cấu hình (bí mật) của từng kênh ----------

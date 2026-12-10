@@ -19,6 +19,7 @@ Chatbot chăm sóc khách hàng đa kênh cho **HTX Vận tải Vinaduong** (212
 | **Dạy bot** | Chat thử có hiển thị nguồn, sửa câu trả lời thành cặp hỏi – đáp, học từ ảnh chụp đoạn chat cũ (tự ẩn thông tin cá nhân), lịch sử chỉnh sửa. |
 | **Tổng quan** | Hội thoại theo ngày và kênh, nhóm khách, khách tiềm năng, tỉ lệ chuyển nhân viên, chi phí AI (USD/VND), danh sách câu hỏi bot chưa có dữ liệu. |
 | **Quản trị** | Chọn model (OpenRouter), system prompt, tin nhắn chào/chuyển; kết nối kênh; tài khoản admin/nhân viên. |
+| **Song ngữ** | Website tiếng Việt (mặc định) và tiếng Anh dưới `/en`, có hreflang và sitemap cho cả hai. Bot tự nhận biết ngôn ngữ khách (`src/lib/lang.ts`): mặc định tiếng Việt, chỉ trả lời tiếng Anh khi khách viết tiếng Anh; tin chào/chuyển nhân viên có bản tiếng Anh. |
 | **Website công khai** | Trang chủ, Giới thiệu, Dịch vụ, Tin tức, Liên hệ. Tin tức và thông tin liên hệ sửa trong mục Website. Form đăng ký tư vấn đổ vào Khách tiềm năng, nút chat của bot tự nhúng. Có `sitemap.xml`, `robots.txt`, ảnh chia sẻ Zalo/Facebook, dữ liệu doanh nghiệp (JSON-LD) cho Google. |
 
 ## Kiến trúc

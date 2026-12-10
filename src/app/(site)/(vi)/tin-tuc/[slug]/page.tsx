@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Container, ContactCta, PostCardView } from "../../_components/parts";
+import { Container, ContactCta, PostCardView } from "../../../_components/parts";
 import { Markdown } from "@/components/markdown";
-import { CATEGORY_LABELS, CATEGORY_SLUGS, formatPostDate, getPublishedPost, mediaUrl, relatedPosts } from "@/lib/site/posts";
+import { CATEGORY_SLUGS, categoryLabel, formatPostDate, getPublishedPost, mediaUrl, relatedPosts } from "@/lib/site/posts";
 import { toCardView } from "@/lib/site/post-card";
 
 // Bài viết được tạo khi có người xem lần đầu rồi lưu cache; đăng/sửa bài sẽ làm mới ngay (revalidatePath).
@@ -23,6 +23,7 @@ export async function generateMetadata(props: PageProps<"/tin-tuc/[slug]">): Pro
   const image = mediaUrl(post.coverImageId);
   return {
     title: post.title,
+    alternates: { canonical: `/tin-tuc/${post.slug}` },
     description: post.excerpt ?? undefined,
     openGraph: {
       type: "article",
@@ -51,7 +52,7 @@ export default async function PostPage(props: PageProps<"/tin-tuc/[slug]">) {
             </Link>
             <p className="mt-6 text-sm font-medium text-muted-foreground">
               <Link href={`/tin-tuc?chuyen-muc=${CATEGORY_SLUGS[post.category]}`} className="font-semibold text-primary hover:underline">
-                {CATEGORY_LABELS[post.category]}
+                {categoryLabel(post.category)}
               </Link>{" "}
               · <time dateTime={post.publishedAt?.toISOString()}>{formatPostDate(post.publishedAt)}</time>
             </p>
@@ -81,7 +82,7 @@ export default async function PostPage(props: PageProps<"/tin-tuc/[slug]">) {
         </section>
       )}
 
-      <ContactCta />
+      <ContactCta lang="vi" />
     </>
   );
 }

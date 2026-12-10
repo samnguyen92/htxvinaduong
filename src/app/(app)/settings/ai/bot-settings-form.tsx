@@ -20,6 +20,8 @@ type BotData = {
   systemPrompt: string;
   welcomeMessage: string | null;
   handoffMessage: string | null;
+  welcomeMessageEn: string | null;
+  handoffMessageEn: string | null;
 };
 
 function tempLabel(t: number) {
@@ -122,6 +124,40 @@ export function BotSettingsForm({
               <Label htmlFor="handoffMessage">Tin nhắn chuyển nhân viên</Label>
               <Textarea id="handoffMessage" name="handoffMessage" defaultValue={bot.handoffMessage ?? ""} rows={4} />
               <p className="text-xs text-muted-foreground">Gửi khi bot chuyển hội thoại cho người thật.</p>
+            </div>
+          </div>
+
+          <div className="grid gap-3 rounded-lg border bg-muted/30 p-4">
+            <div>
+              <p className="text-sm font-medium">Khách nhắn tiếng Anh</p>
+              <p className="text-xs text-muted-foreground">
+                Bot mặc định trả lời tiếng Việt và tự chuyển sang tiếng Anh khi khách viết tiếng Anh (hoặc mở chat từ
+                website tiếng Anh). Hai tin dưới đây dùng cho khách đó; để trống thì bot dùng câu tiếng Anh có sẵn.
+              </p>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor="welcomeMessageEn">Tin nhắn chào (tiếng Anh)</Label>
+                <Textarea
+                  id="welcomeMessageEn"
+                  name="welcomeMessageEn"
+                  lang="en"
+                  defaultValue={bot.welcomeMessageEn ?? ""}
+                  placeholder="Hello! Welcome to Vinaduong Transport Cooperative. How can I help you today?"
+                  rows={3}
+                />
+              </div>
+              <div className="grid content-start gap-1.5">
+                <Label htmlFor="handoffMessageEn">Tin nhắn chuyển nhân viên (tiếng Anh)</Label>
+                <Textarea
+                  id="handoffMessageEn"
+                  name="handoffMessageEn"
+                  lang="en"
+                  defaultValue={bot.handoffMessageEn ?? ""}
+                  placeholder="Thank you! I've passed your request to our staff. Someone will get back to you shortly."
+                  rows={3}
+                />
+              </div>
             </div>
           </div>
 

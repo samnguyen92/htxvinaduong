@@ -2,20 +2,39 @@ import type { MetadataRoute } from "next";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { appUrl } from "@/lib/channels/store";
-import { services } from "@/lib/site/content";
+import { LANGS } from "@/lib/lang";
+import { getServices } from "@/lib/site/content";
+import { alternates, type PageKey } from "@/lib/site/i18n";
 
 // Làm mới mỗi giờ; đăng/sửa tin cũng làm mới ngay (revalidatePath trong actions).
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = appUrl();
+  const abs = (path: string) => `${base}${path === "/" ? "/" : path}`;
+  // Mỗi trang có bản tiếng Việt và tiếng Anh; khai báo cặp ngôn ngữ để Google hiện đúng bản.
+  const entry = (
+    page: PageKey,
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"],
+    priority: number,
+    slug?: string,
+  ): MetadataRoute.Sitemap =>
+    LANGS.map((lang) => {
+      const a = alternates(lang, page, slug);
+      return {
+        url: abs(a.canonical),
+        changeFrequency,
+        priority: lang === "vi" ? priority : Math.round(priority * 8) / 10,
+        alternates: { languages: { vi: abs(a.languages.vi), en: abs(a.languages.en) } },
+      };
+    });
   const pages: MetadataRoute.Sitemap = [
-    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${base}/dich-vu`, changeFrequency: "monthly", priority: 0.9 },
-    ...services.map((s) => ({ url: `${base}/dich-vu/${s.slug}`, changeFrequency: "monthly" as const, priority: 0.9 })),
-    { url: `${base}/tin-tuc`, changeFrequency: "daily", priority: 0.7 },
-    { url: `${base}/gioi-thieu`, changeFrequency: "yearly", priority: 0.6 },
-    { url: `${base}/lien-he`, changeFrequency: "yearly", priority: 0.6 },
+    ...entry("home", "weekly", 1),
+    ...entry("services", "monthly", 0.9),
+    ...getServices("vi").flatMap((s) => entry("service", "monthly", 0.9, s.id)),
+    ...entry("news", "daily", 0.7),
+    ...entry("about", "yearly", 0.6),
+    ...entry("contact", "yearly", 0.6),
   ];
 
   try {

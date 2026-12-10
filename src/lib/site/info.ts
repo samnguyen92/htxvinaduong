@@ -3,6 +3,7 @@ import { cache } from "react";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import type { Lang } from "@/lib/lang";
 
 export const SITE_INFO_KEY = "site_info";
 
@@ -19,6 +20,9 @@ export const SiteInfoSchema = z.object({
   email: z.string().trim().max(120).pipe(z.union([z.literal(""), z.email("Email không hợp lệ")])),
   taxCode: z.string().trim().max(40),
   workingHours: z.string().trim().max(120),
+  /** Bản tiếng Anh cho website /en. Để trống thì dùng bản tiếng Việt. */
+  addressEn: z.string().trim().max(200).optional(),
+  workingHoursEn: z.string().trim().max(120).optional(),
 });
 
 export type SiteInfoInput = z.input<typeof SiteInfoSchema>;
@@ -33,6 +37,8 @@ export const DEFAULT_SITE_INFO: Stored = {
   email: "",
   taxCode: "",
   workingHours: "Thứ 2 – Chủ nhật, 7:00 – 21:00",
+  addressEn: "212B/32 Nguyen Trai Street, District 1, Ho Chi Minh City",
+  workingHoursEn: "Monday – Sunday, 7:00 am – 9:00 pm",
 };
 
 /** 0901195816 → 090.119.5816 */
@@ -50,12 +56,24 @@ export async function readStoredSiteInfo(): Promise<Stored> {
 }
 
 /** Dùng cho các trang website. Không để lỗi CSDL làm hỏng trang: trả về giá trị mặc định. */
-export const getSiteInfo = cache(async (): Promise<SiteInfo> => {
-  let info = DEFAULT_SITE_INFO;
+const loadSiteInfo = cache(async (): Promise<Stored> => {
   try {
-    info = await readStoredSiteInfo();
+    return await readStoredSiteInfo();
   } catch (err) {
     console.error("[site] Không đọc được thông tin chung, dùng mặc định:", err);
+    return DEFAULT_SITE_INFO;
   }
-  return { ...info, hotlineDisplay: formatPhone(info.hotline), telHref: `tel:${info.hotline}` };
 });
+
+/**
+ * Thông tin hiển thị theo ngôn ngữ: bản tiếng Anh lấy địa chỉ / giờ làm việc tiếng Anh nếu admin đã nhập,
+ * chưa nhập thì dùng bản tiếng Việt.
+ */
+export async function getSiteInfo(lang: Lang = "vi"): Promise<SiteInfo> {
+  const info = await loadSiteInfo();
+  const localized =
+    lang === "en"
+      ? { ...info, address: info.addressEn || info.address, workingHours: info.workingHoursEn || info.workingHours }
+      : info;
+  return { ...localized, hotlineDisplay: formatPhone(info.hotline), telHref: `tel:${info.hotline}` };
+}

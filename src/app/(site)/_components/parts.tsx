@@ -3,6 +3,8 @@ import { ArrowRight, Building2, Handshake, MessageCircle, Phone, type LucideIcon
 import { cn } from "cn";
 import type { Service, ServiceIcon } from "@/lib/site/content";
 import { getSiteInfo } from "@/lib/site/info";
+import type { Lang } from "@/lib/lang";
+import { t } from "./dict";
 
 /** Vô lăng (lucide không có sẵn nên vẽ bằng SVG cùng phong cách nét). */
 function SteeringWheel(props: React.SVGProps<SVGSVGElement>) {
@@ -63,10 +65,10 @@ export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: st
   );
 }
 
-export function ServiceCard({ service }: { service: Service }) {
+export function ServiceCard({ service, lang }: { service: Service; lang: Lang }) {
   return (
     <Link
-      href={`/dich-vu/${service.slug}`}
+      href={service.href}
       className="group flex flex-col rounded-2xl border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
     >
       <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -76,30 +78,29 @@ export function ServiceCard({ service }: { service: Service }) {
       <h3 className="mt-1 text-lg font-bold">{service.title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{service.summary}</p>
       <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-        Xem chi tiết <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        {t(lang).viewDetails} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
   );
 }
 
 /** Khối kêu gọi liên hệ cuối trang. */
-export async function ContactCta({ title = "Cần tư vấn thêm?", text }: { title?: string; text?: string }) {
-  const info = await getSiteInfo();
+export async function ContactCta({ lang, title, text }: { lang: Lang; title?: string; text?: string }) {
+  const info = await getSiteInfo(lang);
+  const d = t(lang);
   return (
     <section className="bg-brand-black text-white">
       <Container className="flex flex-col items-start gap-6 py-12 sm:py-14 md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
-          <p className="text-white/70">
-            {text ?? `Gọi ${info.hotlineDisplay}${info.zaloUrl ? " hoặc nhắn Zalo" : ""}, nhân viên Vinaduong sẽ hỗ trợ bạn ngay.`}
-          </p>
+          <h2 className="text-2xl font-bold tracking-tight">{title ?? d.ctaTitle}</h2>
+          <p className="text-white/70">{text ?? d.ctaText(info.hotlineDisplay, Boolean(info.zaloUrl))}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <a
             href={info.telHref}
             className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
           >
-            <Phone className="size-4" /> Gọi {info.hotlineDisplay}
+            <Phone className="size-4" /> {d.call} {info.hotlineDisplay}
           </a>
           {info.zaloUrl && (
           <a
@@ -108,7 +109,7 @@ export async function ContactCta({ title = "Cần tư vấn thêm?", text }: { t
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-white/25 px-5 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
           >
-            <MessageCircle className="size-4" /> Nhắn Zalo
+            <MessageCircle className="size-4" /> {d.messageZalo}
           </a>
           )}
         </div>
@@ -121,11 +122,11 @@ export async function ContactCta({ title = "Cần tư vấn thêm?", text }: { t
 export function PostCardView({
   post,
 }: {
-  post: { slug: string; title: string; excerpt: string | null; categoryLabel: string; coverUrl: string | null; date: string };
+  post: { href: string; title: string; excerpt: string | null; categoryLabel: string; coverUrl: string | null; date: string };
 }) {
   return (
     <Link
-      href={`/tin-tuc/${post.slug}`}
+      href={post.href}
       className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-0.5 hover:shadow-lg"
     >
       <div className="aspect-[16/9] overflow-hidden bg-muted">

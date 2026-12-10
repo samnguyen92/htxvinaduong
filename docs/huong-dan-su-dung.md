@@ -30,6 +30,7 @@ Mỗi người một tài khoản. Quên mật khẩu: nhờ quản trị viên 
    - bot gặp lỗi (ví dụ hết tiền OpenRouter).
 
    Hội thoại chuyển sang **Chờ tiếp nhận**: nhân viên được báo, menu bên trái có số đỏ, nhưng **bot vẫn tiếp tục trả lời khách** để khách không phải chờ trong im lặng. Bot chỉ dừng khi một nhân viên bấm **Tiếp nhận** hoặc nhắn cho khách.
+5. **Ngôn ngữ:** bot mặc định trả lời tiếng Việt. Khách nhắn bằng tiếng Anh thì bot trả lời tiếng Anh (vẫn dùng đúng thông tin trong tài liệu và cặp hỏi – đáp tiếng Việt, không cần dạy lại bằng tiếng Anh). Tin ngắn khó đoán như "ok", "Innova 2022" thì bot giữ ngôn ngữ khách đang dùng. Khi trả lời khách nói tiếng Anh, nhân viên tự nhắn bằng tiếng Anh.
 
 ---
 
@@ -162,7 +163,11 @@ Soạn nội dung:
 
 ### Thông tin chung (chỉ quản trị viên)
 
-Mục **Website → Thông tin chung** sửa hotline, địa chỉ, link Zalo, fanpage, email, giờ làm việc và mã số thuế hiện trên website. Bấm **Lưu thông tin** là mọi trang website cập nhật ngay. Để trống link Zalo thì website ẩn nút "Nhắn Zalo".
+Mục **Website → Thông tin chung** sửa hotline, địa chỉ, link Zalo, fanpage, email, giờ làm việc và mã số thuế hiện trên website. Bấm **Lưu thông tin** là mọi trang website cập nhật ngay. Để trống link Zalo thì website ẩn nút "Nhắn Zalo". Ô **Địa chỉ (tiếng Anh)** và **Giờ làm việc (tiếng Anh)** dùng cho bản tiếng Anh của website; để trống thì hiện bản tiếng Việt.
+
+### Website tiếng Anh
+
+Website có hai ngôn ngữ. Tiếng Việt là mặc định ở địa chỉ cũ; bản tiếng Anh nằm dưới `/en` (ví dụ `/en/services`, `/en/contact`). Nút **English / Tiếng Việt** ở đầu trang chuyển sang đúng trang tương ứng. Nội dung dịch vụ, giới thiệu đã có sẵn bản tiếng Anh; **tin tức chỉ đăng tiếng Việt**, trang tin tiếng Anh vẫn liệt kê và ghi rõ bài viết bằng tiếng Việt. Khung chat trên website tiếng Anh hiện giao diện tiếng Anh. Khách đăng ký tư vấn từ bản tiếng Anh sẽ có dòng "Ngôn ngữ: Tiếng Anh" trong Khách tiềm năng để nhân viên biết gọi lại bằng tiếng Anh.
 
 ### Khung chat của bot trên website
 
@@ -181,6 +186,8 @@ Website tự hiện nút chat của bot ở góc phải khi kênh **Chat trên w
 - **Hướng dẫn cho bot (system prompt):** vai trò, giọng điệu, ba nhóm khách, những gì không được hứa. Sửa cẩn thận và chat thử lại sau khi sửa.
 - **Tin nhắn chào:** gửi khi khách bắt đầu (bấm *Bắt đầu* trên Telegram, *Quan tâm* OA trên Zalo).
 - **Tin nhắn chuyển nhân viên:** gửi khi khách đòi gặp người hoặc khi bot gặp lỗi.
+- **Khách nhắn tiếng Anh:** bản tiếng Anh của hai tin trên, gửi cho khách nói tiếng Anh. Để trống thì bot dùng câu tiếng Anh có sẵn.
+- Nếu hướng dẫn cho bot có câu "Luôn trả lời bằng tiếng Việt" thì không cần sửa: khi khách viết tiếng Anh, hệ thống tự yêu cầu bot trả lời tiếng Anh.
 
 ### Kênh kết nối
 

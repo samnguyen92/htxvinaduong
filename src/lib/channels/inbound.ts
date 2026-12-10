@@ -5,6 +5,8 @@ import type { Channel } from "@/db/schema";
 import { after } from "next/server";
 import { generateReply } from "@/lib/ai/engine";
 import { analyzeConversation, customerAsksForHuman } from "@/lib/ai/analyze";
+import { cannedMessages } from "@/lib/ai/messages";
+import { resolveLang, type Lang } from "@/lib/lang";
 import { notifyConversation } from "@/lib/push";
 import * as facebook from "./facebook";
 import { readConfig, setStatus, splitMessage } from "./store";
@@ -123,6 +125,20 @@ function scheduleAnalysis(conversationId: string) {
   });
 }
 
+/** Ngôn ngữ khách đang dùng, xét các tin nhắn gần nhất (mới nhất trước). */
+async function conversationLang(conversationId: string, hint?: Lang) {
+  const rows = await db
+    .select({ content: schema.messages.content })
+    .from(schema.messages)
+    .where(and(eq(schema.messages.conversationId, conversationId), eq(schema.messages.role, "user")))
+    .orderBy(desc(schema.messages.createdAt))
+    .limit(6);
+  return resolveLang(
+    rows.map((r) => r.content),
+    hint,
+  );
+}
+
 export type ProcessResult = { conversationId: string; reply?: string; skipped?: "duplicate" | "human" | "disabled" };
 
 /**
@@ -164,19 +180,18 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
   let reply: string;
   let meta: Partial<typeof schema.messages.$inferInsert> = {};
   let handoffReason: string | null = null;
-  const fallbackHandoff = "Dạ, em đã chuyển cho nhân viên tư vấn, anh/chị vui lòng đợi trong giây lát ạ.";
-  if (msg.isStart && bot.welcomeMessage) {
-    reply = bot.welcomeMessage;
+  // Ngôn ngữ cho câu trả lời soạn sẵn: theo tin khách vừa viết (tin /start thì theo gợi ý), mặc định tiếng Việt.
+  const lang = msg.isStart ? (msg.langHint ?? "vi") : await conversationLang(conv.id, msg.langHint);
+  const canned = cannedMessages(bot, lang);
+  if (msg.isStart && canned.welcome) {
+    reply = canned.welcome;
   } else if (customerAsksForHuman(msg.text)) {
-    reply =
-      conv.status === "waiting"
-        ? "Dạ, em đã báo nhân viên tư vấn rồi ạ, anh/chị vui lòng đợi trong giây lát. Trong lúc chờ, anh/chị cần hỏi gì em có thể trả lời ngay ạ."
-        : bot.handoffMessage || fallbackHandoff;
+    reply = conv.status === "waiting" ? canned.alreadyWaiting : canned.handoff;
     handoffReason = "khách yêu cầu gặp nhân viên";
   } else {
     await showTyping(channel, msg.externalUserId);
     try {
-      const r = await generateReply(bot, conv.id);
+      const r = await generateReply(bot, conv.id, { langHint: msg.langHint });
       reply = r.content;
       if (r.handoff) handoffReason = "bot đánh giá cần nhân viên hỗ trợ (khách sẵn sàng chốt, phàn nàn hoặc bot thiếu thông tin)";
       meta = {
@@ -191,10 +206,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
     } catch (e) {
       console.error("[bot] Lỗi sinh câu trả lời:", e);
       // Không để khách chờ trong im lặng: chuyển nhân viên.
-      reply =
-        conv.status === "waiting"
-          ? "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ."
-          : bot.handoffMessage || "Xin lỗi anh/chị, hệ thống đang bận. Nhân viên sẽ liên hệ lại ngay ạ.";
+      reply = conv.status === "waiting" ? canned.busy : (lang === "en" ? bot.handoffMessageEn : bot.handoffMessage) || canned.busy;
       await handOff(
         conv.id,
         "bot gặp lỗi khi trả lời",

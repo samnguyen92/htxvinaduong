@@ -6,6 +6,7 @@ import { requireOpenRouterConfig } from "./config";
 import { chatCompletion, embedOne, type ChatMessage } from "./openrouter";
 import { extractHandoff, HANDOFF_INSTRUCTION } from "./analyze";
 import { recordUsage } from "./usage";
+import { resolveLang, type Lang } from "@/lib/lang";
 
 /**
  * Ngưỡng độ tương đồng (cosine similarity, 0–1), đo thực tế với text-embedding-3-small + tiếng Việt:
@@ -32,6 +33,8 @@ export type BotReply = {
   handoff: boolean;
   /** Model báo không có thông tin để trả lời. */
   missingInfo: boolean;
+  /** Ngôn ngữ bot đã trả lời. */
+  lang: Lang;
 };
 
 async function retrieve(botId: string, queryVector: number[]) {
@@ -80,10 +83,21 @@ async function retrieve(botId: string, queryVector: number[]) {
   };
 }
 
+/** Chỉ dẫn ngôn ngữ, đặt cuối prompt để ưu tiên hơn câu "luôn trả lời tiếng Việt" admin có thể đã viết. */
+const LANG_INSTRUCTION: Record<Lang, string> = {
+  vi: "# NGÔN NGỮ\nTrả lời bằng tiếng Việt.",
+  en: `# NGÔN NGỮ (QUAN TRỌNG NHẤT)
+Khách đang nhắn bằng tiếng Anh. Trả lời HOÀN TOÀN bằng tiếng Anh tự nhiên, lịch sự — điều này thay cho mọi yêu cầu "trả lời bằng tiếng Việt" ở trên.
+- Dịch thông tin trong tài liệu và câu trả lời mẫu sang tiếng Anh; giữ nguyên con số, giá (ghi kèm "VND"), số điện thoại, địa chỉ và tên riêng.
+- Không dùng cách xưng hô tiếng Việt (anh/chị/em, dạ, ạ).
+- Nếu khách chuyển sang tiếng Việt thì trả lời lại bằng tiếng Việt.`,
+};
+
 function buildSystemPrompt(
   bot: Bot,
   qa: { question: string; answer: string }[],
   chunks: { title: string; content: string }[],
+  lang: Lang,
 ) {
   const parts = [bot.systemPrompt.trim()];
 
@@ -119,6 +133,8 @@ function buildSystemPrompt(
     "# ĐỊNH DẠNG\nĐây là tin nhắn chat (Zalo/Messenger): trả lời ngắn gọn, thân thiện, tối đa khoảng 5–6 câu. Không dùng markdown (không dùng **, #, bảng). Có thể xuống dòng và dùng gạch đầu dòng đơn giản (-).",
   );
 
+  parts.push(LANG_INSTRUCTION[lang]);
+
   return parts.join("\n\n---\n\n");
 }
 
@@ -126,7 +142,15 @@ function buildSystemPrompt(
  * Sinh câu trả lời cho tin nhắn mới nhất của hội thoại.
  * Lịch sử lấy từ DB (đã bao gồm tin nhắn khách vừa gửi).
  */
-export async function generateReply(bot: Bot, conversationId: string, opts?: { beforeMessageId?: string }): Promise<BotReply> {
+export async function generateReply(
+  bot: Bot,
+  conversationId: string,
+  opts?: {
+    beforeMessageId?: string;
+    /** Gợi ý ngôn ngữ khi tin nhắn của khách chưa rõ (ví dụ khách mở chat từ website tiếng Anh). */
+    langHint?: Lang;
+  },
+): Promise<BotReply> {
   const started = Date.now();
   const cfg = await requireOpenRouterConfig();
 
@@ -146,6 +170,15 @@ export async function generateReply(bot: Bot, conversationId: string, opts?: { b
   const lastUser = [...history].reverse().find((m) => m.role === "user");
   if (!lastUser) throw new Error("Không có tin nhắn của khách để trả lời");
 
+  // Mặc định tiếng Việt; chỉ trả lời tiếng Anh khi khách viết tiếng Anh (xét tin gần nhất có thể nhận ra ngôn ngữ).
+  const lang = resolveLang(
+    history
+      .filter((m) => m.role === "user")
+      .reverse()
+      .map((m) => m.content),
+    opts?.langHint,
+  );
+
   // Truy vấn tìm kiếm: tin nhắn mới nhất + một ít ngữ cảnh trước đó để hiểu câu hỏi ngắn kiểu "còn xe 7 chỗ không?".
   const recentUserText = history
     .filter((m) => m.role === "user")
@@ -156,7 +189,7 @@ export async function generateReply(bot: Bot, conversationId: string, opts?: { b
   const { qa, chunks } = await retrieve(bot.id, queryVector);
 
   const messages: ChatMessage[] = [
-    { role: "system", content: buildSystemPrompt(bot, qa, chunks) },
+    { role: "system", content: buildSystemPrompt(bot, qa, chunks, lang) },
     ...history.map(
       (m): ChatMessage => ({ role: m.role === "user" ? "user" : "assistant", content: m.content }),
     ),
@@ -179,6 +212,7 @@ export async function generateReply(bot: Bot, conversationId: string, opts?: { b
     content,
     handoff,
     missingInfo,
+    lang,
     model: result.model,
     tokensIn: result.tokensIn,
     tokensOut: result.tokensOut,

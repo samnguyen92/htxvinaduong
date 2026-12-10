@@ -64,6 +64,8 @@ const PostBody = z.object({
   visitor: VisitorId,
   text: z.string().trim().min(1).max(1000),
   name: z.string().trim().max(80).optional(),
+  /** Ngôn ngữ giao diện widget, chỉ là gợi ý: bot vẫn theo ngôn ngữ khách thật sự viết. */
+  lang: z.enum(["vi", "en"]).optional().catch(undefined),
 });
 
 export async function POST(request: Request, ctx: RouteContext<"/api/widget/[key]">) {
@@ -74,13 +76,16 @@ export async function POST(request: Request, ctx: RouteContext<"/api/widget/[key
   const parsed = PostBody.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "invalid" }, { status: 400 });
   if (rateLimited(parsed.data.visitor)) {
-    return Response.json({ error: "Bạn gửi quá nhanh, vui lòng đợi một chút." }, { status: 429 });
+    const error =
+      parsed.data.lang === "en" ? "You're sending messages too fast. Please wait a moment." : "Bạn gửi quá nhanh, vui lòng đợi một chút.";
+    return Response.json({ error }, { status: 429 });
   }
 
   const result = await processIncoming(channel, {
     externalUserId: parsed.data.visitor,
     text: parsed.data.text,
     profile: parsed.data.name ? { name: parsed.data.name } : undefined,
+    langHint: parsed.data.lang,
   });
   return Response.json({ ok: true, reply: result.reply ?? null, waitingForStaff: result.skipped === "human" });
 }

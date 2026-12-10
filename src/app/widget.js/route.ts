@@ -3,24 +3,29 @@ import { appUrl } from "@/lib/channels/store";
 /**
  * Script nhúng: <script src="https://.../widget.js" data-key="..." async></script>
  * Tạo nút chat nổi góc phải và iframe trỏ về /w/[key].
- * Tuỳ chọn: data-color="#d71f26", data-mobile-bottom="6" (khoảng cách đáy trên điện thoại, px).
+ * Tuỳ chọn: data-color="#d71f26", data-mobile-bottom="6" (khoảng cách đáy trên điện thoại, px),
+ * data-lang="en" (giao diện tiếng Anh; mặc định tiếng Việt). Bot vẫn tự trả lời theo ngôn ngữ khách viết.
  */
 export function GET() {
   const base = appUrl();
   const js = `(function(){
-  if (window.__vdWidget) return; window.__vdWidget = true;
   var s = document.currentScript || document.querySelector('script[src*="/widget.js"][data-key]');
   if (!s) return;
+  var lang = s.getAttribute('data-lang') === 'en' ? 'en' : 'vi';
+  // Đã có widget (ví dụ chuyển trang tiếng Việt ↔ tiếng Anh): chỉ đổi ngôn ngữ.
+  if (window.__vdWidget) { if (window.__vdWidget.setLang) window.__vdWidget.setLang(lang); return; }
   var key = s.getAttribute('data-key'); if (!key) return;
+  var labels = { vi: 'Chat với chúng tôi', en: 'Chat with us' };
   var color = s.getAttribute('data-color') || '#d71f26';
   var base = ${JSON.stringify(base)};
   var btn = document.createElement('button');
-  btn.setAttribute('aria-label','Chat với chúng tôi');
+  btn.setAttribute('aria-label', labels[lang]);
   btn.style.cssText = 'position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;z-index:2147483646;box-shadow:0 6px 20px rgba(0,0,0,.25);background:'+color+';color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s';
   btn.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   var frame = document.createElement('iframe');
   frame.title = 'Chat';
-  frame.src = base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin);
+  function src(l){ return base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin) + (l === 'en' ? '&lang=en' : ''); }
+  frame.src = src(lang);
   frame.style.cssText = 'position:fixed;right:20px;bottom:92px;width:370px;height:560px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);border:0;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
   var mb = parseInt(s.getAttribute('data-mobile-bottom') || '', 10);
   var mq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
@@ -29,6 +34,7 @@ export function GET() {
   var open = false;
   btn.onclick = function(){ open = !open; frame.style.display = open ? 'block' : 'none'; btn.style.transform = open ? 'scale(.92)' : ''; };
   window.addEventListener('message', function(e){ if (e.origin === base && e.data === 'vd-close') { open = false; frame.style.display = 'none'; btn.style.transform=''; } });
+  window.__vdWidget = { setLang: function(l){ if (l === lang) return; lang = l; btn.setAttribute('aria-label', labels[l]); frame.src = src(l); } };
   document.body.appendChild(frame); document.body.appendChild(btn);
 })();`;
   return new Response(js, {

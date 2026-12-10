@@ -7,6 +7,27 @@ type Msg = { id: string; role: "user" | "bot" | "staff"; content: string; create
 
 const STORAGE_KEY = "vd_visitor";
 
+const TEXT = {
+  vi: {
+    subtitle: "Thường trả lời ngay",
+    close: "Đóng",
+    typing: "Đang trả lời",
+    placeholder: "Nhập tin nhắn…",
+    send: "Gửi",
+    sendFailed: "Không gửi được tin nhắn, vui lòng thử lại.",
+    offline: "Mất kết nối, vui lòng thử lại.",
+  },
+  en: {
+    subtitle: "Usually replies instantly",
+    close: "Close",
+    typing: "Typing",
+    placeholder: "Type a message…",
+    send: "Send",
+    sendFailed: "Your message could not be sent. Please try again.",
+    offline: "Connection lost. Please try again.",
+  },
+};
+
 function getVisitorId() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -25,12 +46,14 @@ function getVisitorId() {
 }
 
 export function WidgetChat({
+  lang,
   channelKey,
   title,
   color,
   welcome,
   embedded,
 }: {
+  lang: "vi" | "en";
   channelKey: string;
   title: string;
   color: string;
@@ -44,6 +67,7 @@ export function WidgetChat({
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const api = `/api/widget/${encodeURIComponent(channelKey)}`;
+  const tx = TEXT[lang];
 
   const refresh = useCallback(
     async (id: string) => {
@@ -79,16 +103,16 @@ export function WidgetChat({
       const res = await fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitor, text }),
+        body: JSON.stringify({ visitor, text, lang }),
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as { error?: string };
-        setError(j.error && j.error.length > 10 ? j.error : "Không gửi được tin nhắn, vui lòng thử lại.");
+        setError(j.error && j.error.length > 10 ? j.error : tx.sendFailed);
         setInput(text);
       }
       await refresh(visitor);
     } catch {
-      setError("Mất kết nối, vui lòng thử lại.");
+      setError(tx.offline);
       setInput(text);
     } finally {
       setPending(null);
@@ -96,7 +120,7 @@ export function WidgetChat({
   }
 
   return (
-    <div className="flex h-svh flex-col bg-white text-[14px]">
+    <div lang={lang} className="flex h-svh flex-col bg-white text-[14px]">
       <header className="flex items-center gap-3 px-4 py-3 text-white" style={{ background: color }}>
         <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -104,14 +128,14 @@ export function WidgetChat({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{title}</p>
-          <p className="text-xs text-white/80">Thường trả lời ngay</p>
+          <p className="text-xs text-white/80">{tx.subtitle}</p>
         </div>
         {embedded && (
           <button
             type="button"
             onClick={() => window.parent.postMessage("vd-close", "*")}
             className="rounded-full p-1.5 hover:bg-white/15"
-            aria-label="Đóng"
+            aria-label={tx.close}
           >
             <X className="size-5" />
           </button>
@@ -150,7 +174,7 @@ export function WidgetChat({
                 {pending}
               </div>
             </div>
-            <div className="inline-flex gap-1 rounded-2xl bg-white px-4 py-3 shadow-sm" aria-label="Đang trả lời">
+            <div className="inline-flex gap-1 rounded-2xl bg-white px-4 py-3 shadow-sm" aria-label={tx.typing}>
               {[0, 150, 300].map((d) => (
                 <span key={d} className="size-1.5 animate-bounce rounded-full bg-neutral-400" style={{ animationDelay: `${d}ms` }} />
               ))}
@@ -179,7 +203,7 @@ export function WidgetChat({
           }}
           rows={1}
           maxLength={1000}
-          placeholder="Nhập tin nhắn…"
+          placeholder={tx.placeholder}
           className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border px-3 py-2 outline-none focus:border-neutral-400"
         />
         <button
@@ -187,7 +211,7 @@ export function WidgetChat({
           disabled={!input.trim() || !!pending}
           className="grid size-10 place-items-center rounded-xl text-white disabled:opacity-40"
           style={{ background: color }}
-          aria-label="Gửi"
+          aria-label={tx.send}
         >
           <SendHorizontal className="size-5" />
         </button>

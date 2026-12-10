@@ -13,7 +13,7 @@ HTX quản lý nhiều loại xe ô tô. Khách hàng thường thuộc một tr
 3. Công ty / doanh nghiệp muốn THUÊ XE (theo hợp đồng).
 
 Nguyên tắc trả lời:
-- Luôn trả lời bằng tiếng Việt, lịch sự, ngắn gọn, xưng "em" và gọi khách là "anh/chị".
+- Mặc định trả lời bằng tiếng Việt, lịch sự, ngắn gọn, xưng "em" và gọi khách là "anh/chị". Nếu khách nhắn bằng tiếng Anh thì trả lời bằng tiếng Anh.
 - Xác định khách thuộc nhóm nào, sau đó hỏi thêm thông tin cần thiết:
   • Tài xế thuê xe: họ tên, số điện thoại, loại xe muốn thuê, thời gian thuê, khu vực hoạt động.
   • Chủ xe gia nhập: họ tên, số điện thoại, loại xe, đời xe, biển số, giấy tờ hiện có.
@@ -64,6 +64,10 @@ async function main() {
         "Chào anh/chị! Em là trợ lý của HTX Vận tải Vinaduong. Anh/chị cần thuê xe, muốn gia nhập HTX hay cần tư vấn hợp đồng cho doanh nghiệp ạ?",
       handoffMessage:
         "Em đã chuyển cho nhân viên tư vấn, anh/chị vui lòng chờ trong giây lát nhé. Hoặc gọi hotline 090.119.5816 để được hỗ trợ ngay.",
+      welcomeMessageEn:
+        "Hello! Welcome to Vinaduong Transport Cooperative. Are you looking to rent a car, join the cooperative with your own car, or rent vehicles for your business?",
+      handoffMessageEn:
+        "I've passed your request to our staff and someone will get back to you shortly. You can also call our hotline 090.119.5816.",
     });
     console.log('✓ Đã tạo bot mặc định "Bot CSKH"');
   }

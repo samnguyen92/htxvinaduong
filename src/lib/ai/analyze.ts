@@ -15,8 +15,12 @@ export const HANDOFF_MARKER = "[CHUYEN_NHAN_VIEN]";
 const ASK_HUMAN =
   /(gặp|nói chuyện|nc|kết nối|chuyển|cho (em|tôi|mình|anh|chị) xin|gọi)\s.{0,20}(nhân viên|người thật|tư vấn viên|admin|quản lý|người phụ trách)|nhân viên ơi|có ai (ở )?đó không|không muốn (nói chuyện|chat) với (bot|máy)/i;
 
+/** Khách nhắn tiếng Anh đòi gặp người thật ("talk to a human", "real person", "live agent"...). */
+const ASK_HUMAN_EN =
+  /\b(talk|speak|chat|connect|transfer|put)\b.{0,20}\b(human|person|agent|staff|representative|someone|somebody|operator|manager)\b|\b(real|actual|live) (person|human|agent)\b|\bnot (talk|speak|chat)(ing)? (to|with) (a )?(bot|robot|machine)\b|\b(is|anybody|anyone) (there|here)\s*\?|\bis there (anyone|anybody) (there|here|available|online)\b/i;
+
 export function customerAsksForHuman(text: string) {
-  return ASK_HUMAN.test(text);
+  return ASK_HUMAN.test(text) || ASK_HUMAN_EN.test(text);
 }
 
 /** Tách dấu hiệu chuyển nhân viên khỏi câu trả lời của model. */

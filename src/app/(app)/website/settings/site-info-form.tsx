@@ -17,6 +17,8 @@ type Info = {
   email: string;
   taxCode: string;
   workingHours: string;
+  addressEn?: string;
+  workingHoursEn?: string;
 };
 
 const FIELDS: { name: keyof Info; label: string; hint?: string; placeholder?: string; type?: string; required?: boolean }[] = [
@@ -27,6 +29,13 @@ const FIELDS: { name: keyof Info; label: string; hint?: string; placeholder?: st
   { name: "email", label: "Email", type: "email" },
   { name: "workingHours", label: "Giờ làm việc", placeholder: "Thứ 2 – Chủ nhật, 7:00 – 21:00" },
   { name: "taxCode", label: "Mã số thuế / số đăng ký HTX", hint: "Hiện ở chân trang và trang Giới thiệu." },
+  {
+    name: "addressEn",
+    label: "Địa chỉ (tiếng Anh)",
+    placeholder: "212B/32 Nguyen Trai Street, District 1, Ho Chi Minh City",
+    hint: "Hiện trên bản tiếng Anh của website (/en). Để trống thì dùng địa chỉ tiếng Việt.",
+  },
+  { name: "workingHoursEn", label: "Giờ làm việc (tiếng Anh)", placeholder: "Monday – Sunday, 7:00 am – 9:00 pm" },
 ];
 
 export function SiteInfoForm({ info }: { info: Info }) {
@@ -45,12 +54,12 @@ export function SiteInfoForm({ info }: { info: Info }) {
         <form className="grid gap-5" onSubmit={onSubmit}>
           <div className="grid gap-5 md:grid-cols-2">
             {FIELDS.map((f) => (
-              <div key={f.name} className={f.name === "address" || f.name === "zaloUrl" ? "grid gap-1.5 md:col-span-2" : "grid gap-1.5"}>
+              <div key={f.name} className={f.name === "address" || f.name === "zaloUrl" || f.name === "addressEn" ? "grid gap-1.5 md:col-span-2" : "grid gap-1.5"}>
                 <Label htmlFor={f.name}>
                   {f.label}
                   {f.required && <span className="text-destructive">*</span>}
                 </Label>
-                <Input id={f.name} name={f.name} type={f.type ?? "text"} defaultValue={info[f.name]} placeholder={f.placeholder} />
+                <Input id={f.name} name={f.name} type={f.type ?? "text"} defaultValue={info[f.name] ?? ""} placeholder={f.placeholder} />
                 {f.hint && <p className="text-xs text-muted-foreground">{f.hint}</p>}
               </div>
             ))}

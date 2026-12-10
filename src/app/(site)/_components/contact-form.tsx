@@ -3,16 +3,14 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { cn } from "cn";
+import type { Lang } from "@/lib/lang";
+import { pagePath } from "@/lib/site/i18n";
 import { submitContact } from "../actions";
+import { t } from "./dict";
 
 type Need = "driver_rent" | "owner_join" | "company_rent" | "other";
 
-const NEEDS: { value: Need; label: string }[] = [
-  { value: "driver_rent", label: "Tôi là tài xế, muốn thuê xe" },
-  { value: "owner_join", label: "Tôi có xe, muốn gia nhập HTX" },
-  { value: "company_rent", label: "Doanh nghiệp cần thuê xe" },
-  { value: "other", label: "Nhu cầu khác" },
-];
+const NEEDS: Need[] = ["driver_rent", "owner_join", "company_rent", "other"];
 
 const field =
   "w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20";
@@ -22,11 +20,13 @@ const field =
  * `service` (slug) và `need` dùng khi đặt form trong trang dịch vụ.
  */
 export function ContactForm({
+  lang,
   service,
   need,
   compact = false,
   hotlineDisplay,
 }: {
+  lang: Lang;
   service?: string;
   need?: Need;
   compact?: boolean;
@@ -36,6 +36,7 @@ export function ContactForm({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const startedAt = useRef(0);
+  const f = t(lang).form;
   useEffect(() => {
     startedAt.current = Date.now();
   }, []);
@@ -44,10 +45,8 @@ export function ContactForm({
     return (
       <div role="status" className="flex flex-col items-center gap-3 rounded-2xl bg-muted/60 px-5 py-8 text-center">
         <CheckCircle2 className="size-10 text-primary" aria-hidden />
-        <p className="text-lg font-semibold">Đã gửi thông tin!</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Nhân viên Vinaduong sẽ gọi lại cho bạn sớm. Cần gấp, vui lòng gọi {hotlineDisplay}.
-        </p>
+        <p className="text-lg font-semibold">{f.sentTitle}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{f.sentText(hotlineDisplay)}</p>
       </div>
     );
   }
@@ -61,6 +60,7 @@ export function ContactForm({
         const fd = new FormData(e.currentTarget);
         const input = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]));
         input.startedAt = String(startedAt.current);
+        input.lang = lang;
         setError(null);
         start(async () => {
           try {
@@ -68,18 +68,18 @@ export function ContactForm({
             if (res.ok) setSent(true);
             else setError(res.error);
           } catch {
-            setError(`Chưa gửi được. Vui lòng thử lại hoặc gọi ${hotlineDisplay}.`);
+            setError(f.failed(hotlineDisplay));
           }
         });
       }}
     >
       <div className={cn("grid gap-3.5", !compact && "sm:grid-cols-2")}>
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium">Họ tên</span>
-          <input name="name" required autoComplete="name" maxLength={80} className={field} placeholder="Nguyễn Văn A" />
+          <span className="text-sm font-medium">{f.name}</span>
+          <input name="name" required autoComplete="name" maxLength={80} className={field} placeholder={f.namePlaceholder} />
         </label>
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium">Số điện thoại</span>
+          <span className="text-sm font-medium">{f.phone}</span>
           <input
             name="phone"
             required
@@ -88,7 +88,7 @@ export function ContactForm({
             autoComplete="tel"
             maxLength={20}
             className={field}
-            placeholder="09xx xxx xxx"
+            placeholder={f.phonePlaceholder}
           />
         </label>
       </div>
@@ -96,12 +96,12 @@ export function ContactForm({
         <input type="hidden" name="need" value={need} />
       ) : (
         <label className="block space-y-1.5">
-          <span className="text-sm font-medium">Bạn cần</span>
+          <span className="text-sm font-medium">{f.need}</span>
           <span className="relative block">
             <select name="need" defaultValue="driver_rent" className={cn(field, "appearance-none pr-10")}>
               {NEEDS.map((n) => (
-                <option key={n.value} value={n.value}>
-                  {n.label}
+                <option key={n} value={n}>
+                  {f.needs[n]}
                 </option>
               ))}
             </select>
@@ -111,14 +111,14 @@ export function ContactForm({
       )}
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">
-          Lời nhắn <span className="font-normal text-muted-foreground">(không bắt buộc)</span>
+          {f.message} <span className="font-normal text-muted-foreground">{f.optional}</span>
         </span>
         <textarea
           name="message"
           rows={compact ? 2 : 4}
           maxLength={1000}
           className={cn(field, "resize-y")}
-          placeholder="Loại xe, thời gian, số lượng... để chúng tôi tư vấn nhanh hơn"
+          placeholder={f.messagePlaceholder}
         />
       </label>
       {service && <input type="hidden" name="service" value={service} />}
@@ -136,14 +136,14 @@ export function ContactForm({
         className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-        {pending ? "Đang gửi..." : "Gửi thông tin, nhận tư vấn"}
+        {pending ? f.sending : f.submit}
       </button>
       <p className="text-center text-xs text-muted-foreground">
-        Thông tin chỉ dùng để liên hệ tư vấn. Xem{" "}
-        <a href="/privacy" className="underline underline-offset-2">
-          chính sách bảo mật
+        {f.privacyNote[0]}
+        <a href={pagePath(lang, "privacy")} className="underline underline-offset-2">
+          {f.privacyNote[1]}
         </a>
-        .
+        {f.privacyNote[2]}
       </p>
     </form>
   );

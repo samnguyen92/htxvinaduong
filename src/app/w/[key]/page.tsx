@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { appUrl, findChannelByKey, readConfig } from "@/lib/channels/store";
 import type { WebConfig } from "@/lib/channels/types";
+import { cannedMessages } from "@/lib/ai/messages";
 import { WidgetChat } from "./widget-chat";
 
 export const metadata = { title: "Chat", robots: { index: false } };
@@ -22,23 +23,29 @@ function originAllowed(cfg: WebConfig, origin: string | undefined) {
 
 export default async function WidgetPage(props: PageProps<"/w/[key]">) {
   const { key } = await props.params;
-  const { origin, preview } = await props.searchParams;
+  const { origin, preview, lang: langParam } = await props.searchParams;
+  const lang = langParam === "en" ? "en" : "vi";
   const channel = await findChannelByKey("web", key);
   if (!channel || !channel.enabled) notFound();
 
   const cfg = readConfig(channel) as WebConfig;
   const isPreview = preview === "1";
   if (!isPreview && !originAllowed(cfg, typeof origin === "string" ? origin : undefined)) {
-    return <p className="p-6 text-sm text-muted-foreground">Website này chưa được phép dùng khung chat.</p>;
+    return (
+      <p className="p-6 text-sm text-muted-foreground">
+        {lang === "en" ? "This website is not allowed to use the chat." : "Website này chưa được phép dùng khung chat."}
+      </p>
+    );
   }
   const bot = await db.query.bots.findFirst({ where: eq(schema.bots.id, channel.botId) });
 
   return (
     <WidgetChat
       channelKey={key}
-      title={cfg.title || "HTX Vận tải Vinaduong"}
+      lang={lang}
+      title={lang === "en" ? "Vinaduong Transport Cooperative" : cfg.title || "HTX Vận tải Vinaduong"}
       color={cfg.color || "#d71f26"}
-      welcome={bot?.welcomeMessage ?? null}
+      welcome={bot ? cannedMessages(bot, lang).welcome : null}
       embedded={!isPreview}
     />
   );
