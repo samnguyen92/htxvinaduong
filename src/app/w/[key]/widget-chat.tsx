@@ -65,6 +65,8 @@ export function WidgetChat({
   const [pending, setPending] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  /** Thời điểm khách gửi tin gần nhất: gửi tin thì tải tin mới dày lại. */
+  const [lastSent, setLastSent] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
   const api = `/api/widget/${encodeURIComponent(channelKey)}`;
   const tx = TEXT[lang];
@@ -77,17 +79,41 @@ export function WidgetChat({
     [api],
   );
 
+  // Khung chat nhúng: trang chủ báo đang mở hay đóng; đóng thì không tải tin mới.
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    if (!embedded) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent) return;
+      const d = e.data as { vd?: string; open?: boolean } | null;
+      if (d && d.vd === "visibility" && typeof d.open === "boolean") setOpen(d.open);
+    };
+    window.addEventListener("message", onMessage);
+    window.parent.postMessage("vd-ready", "*");
+    return () => window.removeEventListener("message", onMessage);
+  }, [embedded]);
+
   useEffect(() => {
     const id = getVisitorId();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc localStorage chỉ làm được sau khi mount
     setVisitor(id);
-    void refresh(id);
-    // Tải tin mới định kỳ để nhận câu trả lời của nhân viên.
-    const t = setInterval(() => {
-      if (document.visibilityState === "visible") void refresh(id);
-    }, 6000);
-    return () => clearInterval(t);
-  }, [refresh]);
+  }, []);
+
+  useEffect(() => {
+    if (!visitor || !open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh chỉ đặt state sau khi tải xong (bất đồng bộ)
+    void refresh(visitor);
+    // Tải tin mới định kỳ để nhận câu trả lời của nhân viên; thưa dần khi lâu không có tin mới.
+    let delay = 6000;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      if (document.visibilityState === "visible") void refresh(visitor);
+      delay = Math.min(delay * 1.5, 30_000);
+      timer = setTimeout(tick, delay);
+    };
+    timer = setTimeout(tick, delay);
+    return () => clearTimeout(timer);
+  }, [visitor, open, refresh, lastSent]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -111,6 +137,7 @@ export function WidgetChat({
         setInput(text);
       }
       await refresh(visitor);
+      setLastSent(Date.now());
     } catch {
       setError(tx.offline);
       setInput(text);
@@ -124,7 +151,7 @@ export function WidgetChat({
       <header className="flex items-center gap-3 px-4 py-3 text-white" style={{ background: color }}>
         <span className="grid size-9 place-items-center overflow-hidden rounded-full bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-256.png" alt="" className="size-8 object-contain" />
+          <img src="/brand/logo-144.webp" alt="" className="size-8 object-contain" />
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{title}</p>

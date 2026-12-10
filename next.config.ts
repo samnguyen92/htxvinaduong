@@ -6,6 +6,9 @@ import type { NextConfig } from "next";
 // Trên Vercel không cần đặt output.
 const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
+  // Không dùng Image Optimization của Vercel (gói Hobby giới hạn 5.000 lượt chuyển đổi/tháng):
+  // logo đã được làm sẵn bản WebP đúng cỡ trong public/brand, ảnh bài viết được thu nhỏ khi tải lên.
+  images: { unoptimized: true },
   serverExternalPackages: ["postgres", "bcryptjs", "unpdf", "mammoth"],
   experimental: {
     // Cho phép tải tài liệu / ảnh chụp đoạn chat qua Server Action.

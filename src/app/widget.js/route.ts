@@ -22,20 +22,36 @@ export function GET() {
   btn.setAttribute('aria-label', labels[lang]);
   btn.style.cssText = 'position:fixed;right:20px;bottom:20px;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;z-index:2147483646;box-shadow:0 6px 20px rgba(0,0,0,.25);background:'+color+';color:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s';
   btn.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-  var frame = document.createElement('iframe');
-  frame.title = 'Chat';
+  // Khung chat chỉ được tạo khi khách bấm nút lần đầu: khách không mở chat thì không tốn lượt gọi máy chủ.
+  var frame = null;
   function src(l){ return base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin) + (l === 'en' ? '&lang=en' : ''); }
-  frame.src = src(lang);
-  frame.style.cssText = 'position:fixed;right:20px;bottom:92px;width:370px;height:560px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);border:0;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
   var mb = parseInt(s.getAttribute('data-mobile-bottom') || '', 10);
   var mq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
-  function place(){ var b = (!isNaN(mb) && mq && mq.matches) ? mb : 20; btn.style.bottom = b + 'px'; frame.style.bottom = (b + 72) + 'px'; }
+  function bottom(){ return (!isNaN(mb) && mq && mq.matches) ? mb : 20; }
+  function place(){ var b = bottom(); btn.style.bottom = b + 'px'; if (frame) frame.style.bottom = (b + 72) + 'px'; }
+  function ensureFrame(){
+    if (frame) return frame;
+    frame = document.createElement('iframe');
+    frame.title = 'Chat';
+    frame.src = src(lang);
+    frame.style.cssText = 'position:fixed;right:20px;width:370px;height:560px;max-width:calc(100vw - 24px);max-height:calc(100vh - 110px);border:0;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);z-index:2147483647;display:none;background:#fff';
+    document.body.appendChild(frame);
+    place();
+    return frame;
+  }
+  // Báo cho khung chat biết đang mở hay đóng: đóng thì khung chat ngừng tải tin mới.
+  function notify(){ if (frame && frame.contentWindow) frame.contentWindow.postMessage({ vd: 'visibility', open: open }, base); }
   place(); if (mq && mq.addEventListener) mq.addEventListener('change', place);
   var open = false;
-  btn.onclick = function(){ open = !open; frame.style.display = open ? 'block' : 'none'; btn.style.transform = open ? 'scale(.92)' : ''; };
-  window.addEventListener('message', function(e){ if (e.origin === base && e.data === 'vd-close') { open = false; frame.style.display = 'none'; btn.style.transform=''; } });
-  window.__vdWidget = { setLang: function(l){ if (l === lang) return; lang = l; btn.setAttribute('aria-label', labels[l]); frame.src = src(l); } };
-  document.body.appendChild(frame); document.body.appendChild(btn);
+  function setOpen(v){ open = v; if (v) ensureFrame(); if (frame) frame.style.display = v ? 'block' : 'none'; btn.style.transform = v ? 'scale(.92)' : ''; notify(); }
+  btn.onclick = function(){ setOpen(!open); };
+  window.addEventListener('message', function(e){
+    if (e.origin !== base) return;
+    if (e.data === 'vd-close') setOpen(false);
+    if (e.data === 'vd-ready') notify();
+  });
+  window.__vdWidget = { setLang: function(l){ if (l === lang) return; lang = l; btn.setAttribute('aria-label', labels[l]); if (frame) frame.src = src(l); } };
+  document.body.appendChild(btn);
 })();`;
   return new Response(js, {
     headers: {

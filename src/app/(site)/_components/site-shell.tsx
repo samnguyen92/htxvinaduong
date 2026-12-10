@@ -34,7 +34,7 @@ function SiteFooter({ lang, info }: { lang: Lang; info: SiteInfo }) {
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-3 lg:col-span-2">
           <div className="flex items-center gap-2.5">
-            <Image src="/brand/logo-256.png" alt="" width={36} height={36} />
+            <Image src="/brand/logo-144.webp" alt="" width={36} height={36} />
             <span className="font-bold">{s.fullName}</span>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-muted-foreground">{s.description}</p>

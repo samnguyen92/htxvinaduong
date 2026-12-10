@@ -40,7 +40,7 @@ export default async function LoginPage() {
         <div className="w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
             <Image
-              src="/brand/logo-256.png"
+              src="/brand/logo-144.webp"
               alt="HTX Vận tải Vinaduong"
               width={96}
               height={89}

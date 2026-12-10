@@ -7,6 +7,7 @@ import { playAlert, unlockAudioOnFirstInteraction } from "@/lib/alert-sound";
 import { currentSubscription, pushSupported, registerServiceWorker, serialize } from "@/lib/push-client";
 import { savePushSubscription } from "@/app/(app)/settings/notifications/actions";
 import type { InboxCounts } from "./sidebar-nav";
+import { shouldPoll } from "@/lib/user-activity";
 
 /**
  * Số hội thoại cần xử lý, cập nhật mỗi 10 giây khi trang đang mở.
@@ -30,8 +31,10 @@ export function useInboxAlerts(pathname: string) {
 
   useEffect(() => {
     let alive = true;
-    const load = async () => {
-      if (document.visibilityState !== "visible") return;
+    let tick = 0;
+    const load = async (force = false) => {
+      tick += 1;
+      if (!force && !shouldPoll(tick)) return;
       try {
         const res = await fetch("/api/inbox/counts", { cache: "no-store" });
         if (res.ok && alive) setCounts(await res.json());
@@ -39,9 +42,12 @@ export function useInboxAlerts(pathname: string) {
         /* bỏ qua lỗi mạng tạm thời */
       }
     };
-    void load();
-    const t = setInterval(load, 10_000);
-    const onVisible = () => void load();
+    void load(true);
+    // Thông báo đẩy đã báo ngay khi có khách cần nhân viên, nên số đếm chỉ cần làm mới 30 giây một lần.
+    const t = setInterval(() => void load(), 30_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load(true);
+    };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       alive = false;

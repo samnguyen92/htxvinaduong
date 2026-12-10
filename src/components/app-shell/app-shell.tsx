@@ -18,7 +18,7 @@ function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-3 px-5">
       <span className="grid size-10 place-items-center overflow-hidden rounded-lg bg-white">
-        <Image src="/brand/logo-256.png" alt="" width={36} height={33} />
+        <Image src="/brand/logo-144.webp" alt="" width={36} height={33} />
       </span>
       <span className="leading-tight">
         <span className="block text-[11px] font-medium tracking-wide text-sidebar-foreground/55">

@@ -93,7 +93,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
           </div>
           <div className="hidden justify-center lg:flex">
             <div className="relative flex size-72 items-center justify-center rounded-full bg-white shadow-2xl ring-8 ring-white/10">
-              <Image src="/brand/logo.png" alt="Logo Vinaduong" width={220} height={220} priority />
+              <Image src="/brand/logo-440.webp" alt="Logo Vinaduong" width={220} height={220} priority />
             </div>
           </div>
         </Container>

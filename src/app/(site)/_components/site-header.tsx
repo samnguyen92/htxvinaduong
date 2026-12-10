@@ -43,7 +43,7 @@ export function SiteHeader({ lang, hotlineDisplay, telHref }: { lang: Lang; hotl
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href={pagePath(lang, "home")} className="flex items-center gap-2.5">
-          <Image src="/brand/logo-256.png" alt="" width={40} height={40} priority />
+          <Image src="/brand/logo-144.webp" alt="" width={40} height={40} priority />
           <span className="leading-tight">
             <span className="block text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
               {d.brandEyebrow}

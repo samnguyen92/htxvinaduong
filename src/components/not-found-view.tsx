@@ -5,7 +5,7 @@ import Image from "next/image";
 export function NotFoundView({ showLogo = false }: { showLogo?: boolean }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center px-4 py-20 text-center sm:py-28">
-      {showLogo && <Image src="/brand/logo-256.png" alt="Vinaduong" width={72} height={72} className="mb-6" />}
+      {showLogo && <Image src="/brand/logo-144.webp" alt="Vinaduong" width={72} height={72} className="mb-6" />}
       <p className="text-6xl font-bold tracking-tight text-primary">404</p>
       <h1 className="mt-4 text-2xl font-bold">Không tìm thấy trang</h1>
       <p className="mt-2 text-muted-foreground">
