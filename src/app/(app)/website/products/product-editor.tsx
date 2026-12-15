@@ -137,16 +137,13 @@ export function ProductEditor({ product, categories }: { product: EditorProduct;
           />
 
           <div className="grid gap-4 rounded-xl border bg-background p-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="price">Giá bán (đồng)</Label>
-              <Input id="price" inputMode="numeric" value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="Ví dụ 320000" />
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="price">Giá tham khảo (chỉ nội bộ)</Label>
+              <Input id="price" inputMode="numeric" value={form.price} onChange={(e) => update("price", e.target.value)} placeholder="Ví dụ 320000" className="sm:max-w-60" />
               <p className="text-xs text-muted-foreground">
-                {form.price.trim() ? (price ? `Hiện trên website: ${price}` : "Chỉ nhập số") : "Để trống: website hiện \"Liên hệ\""}
+                Website không hiện giá, khách bấm &quot;Xem thêm&quot; rồi chat với nhân viên. Giá này chỉ để nhân viên tra cứu
+                {form.price.trim() ? (price ? `: ${price}` : " (chỉ nhập số)") : ""}.
               </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="oldPrice">Giá cũ (không bắt buộc)</Label>
-              <Input id="oldPrice" inputMode="numeric" value={form.oldPrice} onChange={(e) => update("oldPrice", e.target.value)} placeholder="Hiện gạch ngang khi giảm giá" />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="summary">Mô tả ngắn</Label>

@@ -4,7 +4,7 @@ import { db, schema } from "@/db";
 import { processDocument } from "@/lib/ai/knowledge";
 import { getDefaultBot } from "@/lib/bots";
 import { appUrl } from "@/lib/channels/store";
-import { formatPrice, productPath } from "./catalog-shared";
+import { productPath } from "./catalog-shared";
 import { pagePath } from "./i18n";
 
 /** Đánh dấu tài liệu kiến thức được tạo tự động từ dịch vụ và sản phẩm của website. */
@@ -24,7 +24,6 @@ export async function buildCatalogText(): Promise<string> {
       .select({
         slug: schema.products.slug,
         name: schema.products.name,
-        price: schema.products.price,
         summary: schema.products.summary,
         description: schema.products.description,
         category: schema.productCategories.name,
@@ -36,7 +35,7 @@ export async function buildCatalogText(): Promise<string> {
   ]);
 
   const parts: string[] = [
-    "Danh sách dịch vụ và sản phẩm Hợp tác xã Vận tải Vinaduong đang giới thiệu trên website. Giá và phí cụ thể (nếu không ghi ở đây) do nhân viên báo khi khách liên hệ.",
+    "Danh sách dịch vụ và sản phẩm Hợp tác xã Vận tải Vinaduong đang giới thiệu trên website. Giá sản phẩm và phí dịch vụ do nhân viên báo khi khách liên hệ, bot không tự báo giá.",
   ];
   for (const s of services) {
     const c = s.content.vi;
@@ -52,7 +51,8 @@ export async function buildCatalogText(): Promise<string> {
     const lines = [
       `## Sản phẩm: ${p.name}`,
       p.category ? `Danh mục: ${p.category}` : "",
-      `Giá bán: ${formatPrice(p.price) ?? "liên hệ để được báo giá"}`,
+      // Website không công bố giá: bot mời khách chat với nhân viên để được báo giá.
+      "Giá: nhân viên báo giá khi khách liên hệ (không báo giá tự động). Khách có thể bấm \"Chat với nhân viên về sản phẩm này\" trên trang sản phẩm, gọi hotline hoặc để lại số điện thoại.",
       p.summary ?? "",
       p.description.replace(/!\[[^\]]*\]\([^)]*\)/g, "").trim(),
       `Trang sản phẩm: ${base}${productPath(p.slug)}`,

@@ -205,7 +205,7 @@ Mục **Website → Dịch vụ** quản lý các dịch vụ hiện ở trang D
 Mục **Website → Sản phẩm** quản lý trang Sản phẩm (chỉ có bản tiếng Việt). Cả quản trị viên và nhân viên đều sửa được.
 
 - **Danh mục** (cột bên phải): thêm, đổi tên, sắp xếp. Danh mục cũng là menu con "Sản phẩm" trên website. Xoá danh mục thì sản phẩm trong đó chuyển sang "Chưa phân loại".
-- **Sản phẩm**: tên, giá (chỉ nhập số, ví dụ 320000; để trống thì hiện "Liên hệ"), giá cũ nếu đang giảm giá, ảnh (nên dùng ảnh vuông, nền trắng), mô tả ngắn và mô tả chi tiết.
+- **Sản phẩm**: tên, ảnh (nên dùng ảnh vuông, nền trắng), mô tả ngắn, mô tả chi tiết và giá tham khảo. **Website không hiện giá**: thẻ sản phẩm có nút "Xem thêm", trang sản phẩm có nút "Chat với nhân viên về sản phẩm này" mở khung chat với câu soạn sẵn; khách bấm gửi là hội thoại chuyển cho nhân viên và nhóm Telegram nhận báo. Giá tham khảo chỉ để nhân viên tra cứu, bot cũng không tự báo giá.
 - Hết hàng thì tắt công tắc để ẩn, không cần xoá.
 - Khách bấm đăng ký tư vấn ở trang sản phẩm sẽ vào mục Khách tiềm năng với dòng "Sản phẩm quan tâm", và báo vào nhóm Telegram nhận "Đăng ký tư vấn trên website".
 

@@ -68,6 +68,7 @@ export function WidgetChat({
   /** Thời điểm khách gửi tin gần nhất: gửi tin thì tải tin mới dày lại. */
   const [lastSent, setLastSent] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const api = `/api/widget/${encodeURIComponent(channelKey)}`;
   const tx = TEXT[lang];
 
@@ -85,8 +86,13 @@ export function WidgetChat({
     if (!embedded) return;
     const onMessage = (e: MessageEvent) => {
       if (e.source !== window.parent) return;
-      const d = e.data as { vd?: string; open?: boolean } | null;
+      const d = e.data as { vd?: string; open?: boolean; text?: unknown } | null;
       if (d && d.vd === "visibility" && typeof d.open === "boolean") setOpen(d.open);
+      // Trang chủ mở chat kèm câu soạn sẵn (ví dụ nút "Chat với nhân viên" ở trang sản phẩm): khách chỉ cần bấm gửi.
+      if (d && d.vd === "prefill" && typeof d.text === "string") {
+        setInput(d.text.slice(0, 1000));
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
     };
     window.addEventListener("message", onMessage);
     window.parent.postMessage("vd-ready", "*");
@@ -220,6 +226,7 @@ export function WidgetChat({
         }}
       >
         <textarea
+          ref={inputRef}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -228,7 +235,7 @@ export function WidgetChat({
               void send();
             }
           }}
-          rows={1}
+          rows={input.length > 40 ? 3 : 1}
           maxLength={1000}
           placeholder={tx.placeholder}
           className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border px-3 py-2 outline-none focus:border-neutral-400"

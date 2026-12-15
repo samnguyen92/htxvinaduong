@@ -3,11 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, MessageCircle, Package, Phone } from "lucide-react";
+import { ChatAboutProduct } from "../../../_components/chat-about-product";
+import { getWebWidgetKey } from "../../../_components/chat-widget";
 import { Container, ContactCta, ProductCardView } from "../../../_components/parts";
 import { ContactForm } from "../../../_components/contact-form";
 import { Markdown } from "@/components/markdown";
 import { getPublishedProduct, relatedProducts } from "@/lib/site/catalog";
-import { formatPrice, PRODUCTS_PATH, productCategoryPath, productPath } from "@/lib/site/catalog-shared";
+import { PRODUCTS_PATH, productCategoryPath, productPath } from "@/lib/site/catalog-shared";
 import { getSiteInfo } from "@/lib/site/info";
 
 // Sản phẩm được tạo khi có người xem lần đầu rồi lưu cache; sửa sản phẩm sẽ làm mới ngay (revalidatePath).
@@ -22,8 +24,7 @@ const load = cache(getPublishedProduct);
 export async function generateMetadata(props: PageProps<"/san-pham/[slug]">): Promise<Metadata> {
   const p = await load((await props.params).slug);
   if (!p) return {};
-  const price = formatPrice(p.price);
-  const description = p.summary ?? `${p.name}${price ? ` – giá ${price}` : ""} tại Hợp tác xã Vận tải Vinaduong.`;
+  const description = p.summary ?? `${p.name} tại Hợp tác xã Vận tải Vinaduong. Chat với nhân viên để được tư vấn và báo giá.`;
   return {
     title: p.name,
     description,
@@ -35,8 +36,7 @@ export async function generateMetadata(props: PageProps<"/san-pham/[slug]">): Pr
 export default async function ProductPage(props: PageProps<"/san-pham/[slug]">) {
   const p = await load((await props.params).slug);
   if (!p) notFound();
-  const [related, info] = await Promise.all([relatedProducts(p), getSiteInfo("vi")]);
-  const price = formatPrice(p.price);
+  const [related, info, widgetKey] = await Promise.all([relatedProducts(p), getSiteInfo("vi"), getWebWidgetKey()]);
 
   return (
     <>
@@ -70,31 +70,37 @@ export default async function ProductPage(props: PageProps<"/san-pham/[slug]">) 
               <div>
                 {p.category && <p className="text-sm font-semibold tracking-wide text-primary uppercase">{p.category.name}</p>}
                 <h1 className="mt-1 text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{p.name}</h1>
-                <p className="mt-3 text-2xl font-bold text-red-600">
-                  {price ?? "Liên hệ"}
-                  {price && p.oldPrice && p.oldPrice > (p.price ?? 0) && (
-                    <span className="ml-3 text-base font-normal text-muted-foreground line-through">{formatPrice(p.oldPrice)}</span>
-                  )}
-                </p>
                 {p.summary && <p className="mt-3 leading-relaxed text-muted-foreground">{p.summary}</p>}
               </div>
-              <div className="flex flex-wrap gap-2">
-                <a
-                  href={info.telHref}
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
-                >
-                  <Phone className="size-4" /> Gọi đặt mua {info.hotlineDisplay}
-                </a>
-                {info.zaloUrl && (
+              <div className="space-y-3 rounded-2xl bg-muted/60 p-4">
+                <p className="text-sm text-muted-foreground">
+                  Giá và tình trạng hàng thay đổi theo từng thời điểm. Chat với nhân viên để được báo giá và tư vấn đúng loại cho xe của bạn.
+                </p>
+                <ChatAboutProduct
+                  productName={p.name}
+                  productPath={productPath(p.slug)}
+                  zaloUrl={info.zaloUrl}
+                  hasChat={Boolean(widgetKey)}
+                  className="w-full sm:w-auto"
+                />
+                <div className="flex flex-wrap gap-2">
                   <a
-                    href={info.zaloUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-semibold hover:bg-muted"
+                    href={info.telHref}
+                    className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-semibold hover:bg-muted"
                   >
-                    <MessageCircle className="size-4" /> Nhắn Zalo
+                    <Phone className="size-4" /> Gọi {info.hotlineDisplay}
                   </a>
-                )}
+                  {info.zaloUrl && (
+                    <a
+                      href={info.zaloUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm font-semibold hover:bg-muted"
+                    >
+                      <MessageCircle className="size-4" /> Nhắn Zalo
+                    </a>
+                  )}
+                </div>
               </div>
               {p.description.trim() && (
                 <div className="border-t pt-5">
@@ -104,10 +110,10 @@ export default async function ProductPage(props: PageProps<"/san-pham/[slug]">) 
             </div>
 
             <aside>
-              <div className="rounded-2xl border bg-card p-6 shadow-sm">
-                <h2 className="text-lg font-bold">Đăng ký tư vấn</h2>
+              <div id="dang-ky-tu-van" className="scroll-mt-24 rounded-2xl border bg-card p-6 shadow-sm">
+                <h2 className="text-lg font-bold">Hoặc để lại số điện thoại</h2>
                 <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">
-                  Để lại số điện thoại, nhân viên gọi lại báo giá, tình trạng hàng và hẹn lắp đặt.
+                  Nhân viên gọi lại báo giá, tình trạng hàng và hẹn lắp đặt.
                 </p>
                 <ContactForm lang="vi" compact product={p.slug} need="other" hotlineDisplay={info.hotlineDisplay} />
               </div>
