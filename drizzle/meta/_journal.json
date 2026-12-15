@@ -64,6 +64,13 @@
       "when": 1796935240344,
       "tag": "0008_bot_messages_en",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797323721345,
+      "tag": "0009_notify_groups",
+      "breakpoints": true
     }
   ]
 }

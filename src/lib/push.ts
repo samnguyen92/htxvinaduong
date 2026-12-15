@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { decrypt, encrypt } from "@/lib/crypto";
 import { appUrl } from "@/lib/channels/store";
 import { CHANNEL_LABELS } from "@/lib/channels/types";
+import { notifyGroupsForConversation } from "@/lib/notify-groups";
 
 /**
  * Thông báo đẩy (Web Push) cho nhân viên khi bot chuyển khách.
@@ -130,10 +131,17 @@ function short(text: string, max = 120) {
 }
 
 /**
- * Báo cho nhân viên về một hội thoại đang chờ người xử lý.
+ * Báo cho nhân viên về một hội thoại đang chờ người xử lý: thông báo đẩy trên thiết bị
+ * và tin vào các nhóm nhận báo (Telegram) có bộ lọc khớp.
+ * `waitFor`: lần phân tích hội thoại đang chạy, để nhóm lọc theo nhóm khách nhận đúng tin.
  * Không bao giờ ném lỗi: thông báo hỏng không được làm hỏng luồng trả lời khách.
  */
-export async function notifyConversation(conversationId: string, kind: NotifyKind, reason?: string) {
+export async function notifyConversation(
+  conversationId: string,
+  kind: NotifyKind,
+  reason?: string,
+  waitFor?: Promise<unknown>,
+) {
   try {
     const [row] = await db
       .select({ conv: schema.conversations, contactName: schema.contacts.name, channelType: schema.channels.type })
@@ -168,7 +176,8 @@ export async function notifyConversation(conversationId: string, kind: NotifyKin
     await sendPush(
       { title: `${TITLES[kind]} · ${via}`, body: lines.join("\n"), url: `/inbox?c=${conversationId}`, tag: `conv-${conversationId}` },
       to,
-    );
+    ).catch((e) => console.error("[push] Lỗi khi gửi thông báo đẩy:", e));
+    await notifyGroupsForConversation(conversationId, kind, reason, waitFor);
   } catch (e) {
     console.error("[push] Lỗi khi báo nhân viên:", e);
   }

@@ -3,8 +3,11 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin, requireUser } from "@/lib/auth";
+import { NOTIFY_EVENTS } from "@/lib/labels";
+import { createLinkCode, sendTestToGroup } from "@/lib/notify-groups";
 import { sendPush } from "@/lib/push";
+import { channelType, customerIntent } from "@/db/schema";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -61,4 +64,55 @@ export async function sendTestPush(): Promise<ActionResult> {
   );
   if (!r.sent) return { ok: false, error: "Chưa gửi được: chưa có thiết bị nào của bạn bật thông báo, hoặc thiết bị đã gỡ quyền." };
   return { ok: true, message: `Đã gửi tới ${r.sent} thiết bị${r.failed ? `, ${r.failed} thiết bị lỗi` : ""}` };
+}
+
+// ---------- Nhóm Telegram nhận báo (chỉ quản trị viên) ----------
+
+/** Tạo mã liên kết nhóm mới (dùng một lần, 30 phút). */
+export async function createGroupLinkCode(): Promise<ActionResult & { code?: string; expiresAt?: number }> {
+  await requireAdmin();
+  const telegramChannel = await db.query.channels.findFirst({
+    where: eq(schema.channels.type, "telegram"),
+    columns: { id: true },
+  });
+  if (!telegramChannel) return { ok: false, error: "Chưa kết nối bot Telegram trong Cài đặt → Kênh kết nối." };
+  const c = await createLinkCode();
+  return { ok: true, ...c };
+}
+
+const GroupPatch = z
+  .object({
+    enabled: z.boolean(),
+    hidePhone: z.boolean(),
+    events: z.array(z.enum(NOTIFY_EVENTS as [string, ...string[]])).min(1, "Chọn ít nhất một loại tin"),
+    intents: z.array(z.enum(customerIntent.enumValues)),
+    channelTypes: z.array(z.enum(channelType.enumValues)),
+  })
+  .partial();
+
+export async function updateNotifyGroup(id: string, patch: z.infer<typeof GroupPatch>): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = GroupPatch.safeParse(patch);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  const p = parsed.data;
+  const dedupe = <T,>(a?: T[]) => (a ? [...new Set(a)] : undefined);
+  const updated = await db
+    .update(schema.notifyGroups)
+    .set({ ...p, events: dedupe(p.events), intents: dedupe(p.intents), channelTypes: dedupe(p.channelTypes) })
+    .where(eq(schema.notifyGroups.id, id))
+    .returning({ id: schema.notifyGroups.id });
+  if (!updated.length) return { ok: false, error: "Không tìm thấy nhóm" };
+  return { ok: true };
+}
+
+export async function deleteNotifyGroup(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  await db.delete(schema.notifyGroups).where(eq(schema.notifyGroups.id, id));
+  return { ok: true, message: "Đã gỡ nhóm. Bot vẫn ở trong nhóm, có thể xoá bot khỏi nhóm trong Telegram." };
+}
+
+export async function testNotifyGroup(id: string): Promise<ActionResult> {
+  await requireAdmin();
+  const r = await sendTestToGroup(id);
+  return r.ok ? { ok: true, message: "Đã gửi tin thử vào nhóm" } : { ok: false, error: r.error };
 }

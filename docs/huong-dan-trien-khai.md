@@ -256,6 +256,8 @@ Mỗi nhân viên làm một lần trên từng thiết bị: **Cài đặt → 
 - **iPhone/iPad (iOS 16.4+):** mở trang bằng Safari → nút Chia sẻ → **Thêm vào MH chính**, mở biểu tượng Vinaduong vừa tạo, đăng nhập rồi mới bật. Thông báo không hoạt động khi mở trong tab Safari thường.
 - Thông báo đẩy cần **HTTPS** (Vercel và Hostinger đều có sẵn).
 
+**Nhóm Telegram nhận báo:** quản trị viên có thể cho bot Telegram nhắn vào một hoặc nhiều nhóm chat của nhân viên, mỗi nhóm lọc theo loại tin, nhóm khách và kênh (**Cài đặt → Thông báo → Nhóm Telegram nhận báo**, chi tiết trong Hướng dẫn sử dụng). Chỉ cần đã kết nối bot Telegram ở [8.2](#82-telegram); không cần cấu hình thêm trên máy chủ. Nếu bot đã có trước bản cập nhật này thì không phải đăng ký lại webhook.
+
 Để nhắc lại sau 5 phút chạy cả khi không ai mở trang quản trị, đặt cron `/api/cron/reminders` (xem [4B](#4b-tác-vụ-định-kỳ-trên-hostinger) hoặc [mục Vercel](#5-triển-khai-lên-vercel)).
 
 ## 8. Kết nối các kênh
@@ -273,6 +275,7 @@ Mọi kênh đều thiết lập tại **Cài đặt → Kênh kết nối**. M�
 1. Trong Telegram, nhắn [@BotFather](https://t.me/BotFather) lệnh `/newbot`, đặt tên, nhận **token**.
 2. Dán token, bấm **Lưu và kết nối**. Hệ thống tự đăng ký webhook.
 3. Bấm **Mở bot** và nhắn thử.
+4. (Tuỳ chọn) Thêm bot vào nhóm chat của nhân viên để nhận báo khi khách cần người: xem [7.1](#71-thông-báo-cho-nhân-viên). Bot chỉ đọc lệnh `/lienket`, không trả lời khách trong nhóm.
 
 ### 8.3. Zalo Official Account
 
@@ -342,6 +345,8 @@ Quay lại bản trước: Vercel → **Deployments** → chọn bản cũ → *
 | Facebook: chỉ admin nhắn được | Ứng dụng chưa Live / chưa duyệt `pages_messaging` | Gửi App Review |
 | Zalo: "Phiên kết nối đã hết hạn" | Bấm Kết nối hai lần / mở nhiều tab | Bấm **Kết nối với Zalo** lại một lần |
 | Zalo: thẻ báo lỗi token | Refresh token hết hạn (OA quá lâu không hoạt động, cron chưa chạy) | Bấm **Cấp quyền lại**; kiểm tra Cron Jobs |
+| Nhóm Telegram không nhận báo | Bot bị xoá khỏi nhóm, nhóm bị tắt, hoặc bộ lọc nhóm khách / kênh không khớp | Xem dòng lỗi đỏ dưới tên nhóm ở Cài đặt → Thông báo, bấm *Gửi thử*; kiểm tra các mục *Nhận báo khi*, *Nhóm khách*, *Kênh* |
+| Gửi `/lienket` trong nhóm mà bot không phản hồi | Lệnh thiếu `@tenbot` (Telegram không chuyển lệnh chung cho bot ở chế độ riêng tư) hoặc mã hết hạn | Chép đúng lệnh hiển thị trong trang (có `@tenbot`), tạo mã mới nếu đã quá 30 phút |
 | Nhân viên không nhận thông báo đẩy | Trình duyệt chặn quyền / iPhone chưa thêm vào Màn hình chính / máy bật chế độ Tập trung hoặc tiết kiệm pin | Mở Cài đặt → Thông báo xem trạng thái, bấm *Gửi thông báo thử*; cho phép thông báo trong cài đặt trình duyệt và hệ điều hành |
 | Tải tài liệu báo lỗi trên Vercel | File > 4,5 MB | Tách file hoặc dán văn bản |
 | Bot trả lời "hệ thống đang bận" và chuyển nhân viên | OpenRouter hết tiền / key sai / model không còn | Cài đặt → AI & Model → *Kiểm tra*; nạp tiền hoặc chọn model khác |

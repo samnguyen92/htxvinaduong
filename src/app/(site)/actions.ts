@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { getDefaultBot } from "@/lib/bots";
 import { isLang } from "@/lib/lang";
+import { escapeHtml } from "@/lib/channels/telegram";
+import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
 import { getServiceById } from "@/lib/site/content";
 import { t } from "./_components/dict";
 
@@ -81,5 +84,24 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
   });
   revalidatePath("/leads");
   revalidatePath("/dashboard");
+  // Báo vào các nhóm nhận "Đăng ký tư vấn trên website" sau khi đã trả lời khách.
+  after(() =>
+    sendGroupAlert({
+      event: "web_lead",
+      intent: d.need,
+      channelType: "web",
+      path: "/leads",
+      buttonText: "Mở Khách tiềm năng",
+      render: ({ hidePhone }) =>
+        [
+          "📝 <b>Đăng ký tư vấn mới</b> · Website",
+          `👤 ${escapeHtml(d.name)} · ${hidePhone ? maskPhone(phone) : phone}`,
+          `🏷 ${NEED_LABELS[d.need]}`,
+          ...(service ? [`📄 Từ trang: ${escapeHtml(service.title)}`] : []),
+          ...(d.message ? [`💬 “${escapeHtml(d.message)}”`] : []),
+          ...(lang === "en" ? ["🌐 Khách đăng ký từ website tiếng Anh"] : []),
+        ].join("\n"),
+    }),
+  );
   return { ok: true };
 }

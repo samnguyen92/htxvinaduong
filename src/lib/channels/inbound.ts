@@ -102,7 +102,13 @@ async function openConversation(channel: Channel, contactId: string) {
  * Bot VẪN trả lời khách cho tới khi một nhân viên bấm "Tiếp nhận" (hoặc nhắn cho khách).
  * Chỉ áp dụng cho hội thoại bot đang trả lời: đã chờ hoặc đã có người nhận thì bỏ qua.
  */
-export async function handOff(conversationId: string, reason: string, note = `Chuyển cho nhân viên: ${reason}`) {
+export async function handOff(
+  conversationId: string,
+  reason: string,
+  note = `Chuyển cho nhân viên: ${reason}`,
+  /** Lần phân tích hội thoại đang chạy: nhóm nhận báo lọc theo nhóm khách sẽ chờ kết quả. */
+  analysis?: Promise<unknown>,
+) {
   const now = new Date();
   const updated = await db
     .update(schema.conversations)
@@ -112,16 +118,21 @@ export async function handOff(conversationId: string, reason: string, note = `Ch
   if (!updated.length) return;
   await db.insert(schema.messages).values({ conversationId, role: "system", content: note });
   // Báo nhân viên sau khi phản hồi webhook, không làm chậm tin trả lời khách.
-  after(() => notifyConversation(conversationId, "handoff", reason));
+  after(() => notifyConversation(conversationId, "handoff", reason, analysis));
 }
 
-function scheduleAnalysis(conversationId: string) {
-  after(async () => {
-    try {
-      await analyzeConversation(conversationId);
-    } catch (e) {
-      console.error("[analyze] Lỗi phân tích hội thoại:", e);
-    }
+/** Phân tích hội thoại chạy nền. Trả về promise xong khi phân tích xong (không bao giờ lỗi). */
+function scheduleAnalysis(conversationId: string): Promise<void> {
+  return new Promise((resolve) => {
+    after(async () => {
+      try {
+        await analyzeConversation(conversationId);
+      } catch (e) {
+        console.error("[analyze] Lỗi phân tích hội thoại:", e);
+      } finally {
+        resolve();
+      }
+    });
   });
 }
 
@@ -166,7 +177,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
     .set({ lastMessageAt: sql`now()`, unreadCount: sql`${schema.conversations.unreadCount} + 1` })
     .where(eq(schema.conversations.id, conv.id));
 
-  if (!msg.isStart) scheduleAnalysis(conv.id);
+  const analysis = msg.isStart ? undefined : scheduleAnalysis(conv.id);
   if (!channel.enabled) return { conversationId: conv.id, skipped: "disabled" };
   // Nhân viên đã tiếp nhận hội thoại này: bot im lặng.
   if (conv.status === "human") {
@@ -211,6 +222,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
         conv.id,
         "bot gặp lỗi khi trả lời",
         `Bot gặp lỗi và đã chuyển cho nhân viên: ${e instanceof Error ? e.message : String(e)}`,
+        analysis,
       );
     }
   }
@@ -221,7 +233,7 @@ export async function processIncoming(channel: Channel, msg: IncomingMessage): P
     // Đang chờ nhân viên: bot vẫn trả lời, đồng thời báo nhân viên là khách nhắn thêm.
     if (!msg.isStart) after(() => notifyConversation(conv.id, "message"));
   } else if (handoffReason) {
-    await handOff(conv.id, handoffReason);
+    await handOff(conv.id, handoffReason, undefined, analysis);
   }
 
   try {

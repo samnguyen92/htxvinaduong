@@ -14,7 +14,7 @@ Chatbot chăm sóc khách hàng đa kênh cho **HTX Vận tải Vinaduong** (212
 |---|---|
 | **Trả lời tự động** | RAG trên tài liệu (PDF, DOCX, TXT, MD, CSV, link web, văn bản) và cặp hỏi – đáp (được ưu tiên). Hiểu câu hỏi tiếng Việt diễn đạt khác nhau. Tự nhận biết khi thiếu thông tin. |
 | **Phân loại khách** | Sau mỗi tin, AI xếp khách vào nhóm *Tài xế thuê xe / Chủ xe gia nhập / Công ty thuê xe / Khác* và trích tên, SĐT, nhu cầu thành **Khách tiềm năng**. |
-| **Chuyển nhân viên** | Tự chuyển khi khách đòi gặp người, phàn nàn, sẵn sàng chốt, hoặc bot lỗi. Bot **vẫn trả lời** cho tới khi một nhân viên bấm *Tiếp nhận* (hoặc nhắn cho khách), sau đó bot tạm dừng trên hội thoại đó. Nhân viên nhận **thông báo đẩy** trên điện thoại/máy tính (Web Push, nhắc lại sau 5 phút nếu chưa ai tiếp nhận) và âm báo khi đang mở trang. |
+| **Chuyển nhân viên** | Tự chuyển khi khách đòi gặp người, phàn nàn, sẵn sàng chốt, hoặc bot lỗi. Bot **vẫn trả lời** cho tới khi một nhân viên bấm *Tiếp nhận* (hoặc nhắn cho khách), sau đó bot tạm dừng trên hội thoại đó. Nhân viên nhận **thông báo đẩy** trên điện thoại/máy tính (Web Push, nhắc lại sau 5 phút nếu chưa ai tiếp nhận), âm báo khi đang mở trang, và tin báo vào **một hoặc nhiều nhóm Telegram** (mỗi nhóm lọc theo loại tin, nhóm khách, kênh; có thể che SĐT). Form đăng ký tư vấn trên website cũng báo vào nhóm. |
 | **Hộp thư** | Mọi kênh một chỗ, lọc theo trạng thái/kênh/nhóm, tìm kiếm, tiếp nhận, trả cho bot, sửa thông tin khách, *Sửa & dạy bot*. |
 | **Dạy bot** | Chat thử có hiển thị nguồn, sửa câu trả lời thành cặp hỏi – đáp, học từ ảnh chụp đoạn chat cũ (tự ẩn thông tin cá nhân), lịch sử chỉnh sửa. |
 | **Tổng quan** | Hội thoại theo ngày và kênh, nhóm khách, khách tiềm năng, tỉ lệ chuyển nhân viên, chi phí AI (USD/VND), danh sách câu hỏi bot chưa có dữ liệu. |
@@ -97,10 +97,11 @@ src/
     ai/                    openrouter, knowledge (chia đoạn, embedding), engine (RAG), analyze, usage
     channels/              telegram, facebook, zalo, web; inbound.ts xử lý tin đến; store.ts
     auth.ts session.ts crypto.ts   Đăng nhập, phiên, mã hoá
+    push.ts notify-groups.ts       Thông báo đẩy và tin báo vào nhóm Telegram (liên kết bằng lệnh /lienket)
     inbox.ts leads.ts stats.ts     Truy vấn cho Hộp thư, Khách tiềm năng, Tổng quan
   proxy.ts                 Trang quản trị: chuyển về /login khi chưa đăng nhập
 scripts/                   migrate, seed, env (đọc ENV_FILE), probe-retrieval, sim-webhooks
-drizzle/                   File migration SQL (0004 bật RLS cho Supabase)
+drizzle/                   File migration SQL (0004 bật RLS cho Supabase; bảng mới cũng bật RLS trong migration của nó)
 docs/                      Hướng dẫn triển khai và sử dụng
 vercel.json                Region Singapore + Cron hằng ngày
 ```
@@ -194,7 +195,7 @@ Chi tiết từng bước: **[docs/huong-dan-trien-khai.md](docs/huong-dan-trien
 
 | Kênh | Webhook | Ghi chú |
 |---|---|---|
-| Telegram | `/api/webhooks/telegram/<key>` | Tự đăng ký webhook khi lưu token, xác thực bằng `secret_token` |
+| Telegram | `/api/webhooks/telegram/<key>` | Tự đăng ký webhook khi lưu token, xác thực bằng `secret_token`. Trong nhóm chỉ đọc lệnh `/lienket` để liên kết nhóm nhận báo |
 | Facebook | `/api/webhooks/facebook/<key>` | Verify token + chữ ký `X-Hub-Signature-256`. Cần App Review quyền `pages_messaging` để khách ngoài nhắn được |
 | Zalo OA | `/api/webhooks/zalo/<key>` | OAuth v4 + PKCE, callback `/api/channels/zalo/callback`. Token tự làm mới (khi nhận tin và qua cron hằng ngày) |
 | Website | `/widget.js` + `/w/<key>` | Dán mã nhúng vào website; giới hạn domain được phép nhúng |

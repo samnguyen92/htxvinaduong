@@ -85,6 +85,28 @@ Bấm vào thông báo để mở đúng hội thoại. Hội thoại đã có n
 
 Khi đang mở trang quản trị, bạn còn nghe tiếng "ding-dong", thấy thông báo góc phải và số khách chờ trên tiêu đề tab. Tắt âm báo ở cùng trang Thông báo.
 
+### Nhóm Telegram nhận báo (quản trị viên thiết lập)
+
+Ngoài thông báo trên từng thiết bị, bot Telegram có thể **nhắn vào một hoặc nhiều nhóm chat của nhân viên**. Cả nhóm cùng thấy khách nào đang cần người, bấm nút **Mở hội thoại** để vào thẳng Hộp thư.
+
+**Liên kết một nhóm** (cần bot Telegram đã kết nối ở *Kênh kết nối*; dùng chính bot đang trả lời khách cũng được):
+1. **Cài đặt → Thông báo → Nhóm Telegram nhận báo → Liên kết nhóm mới.** Hệ thống hiện một lệnh dạng `/lienket@tenbot ABC123`.
+2. Trong Telegram, thêm bot vào nhóm nhân viên (Thêm thành viên → tìm tên bot).
+3. Gửi lệnh vừa chép vào nhóm. Bot trả lời "Đã liên kết nhóm…" và nhóm hiện trong danh sách. Mã dùng một lần, hết hạn sau 30 phút.
+   - Nhóm chia theo **chủ đề (topic)**: gửi lệnh trong đúng chủ đề muốn nhận báo. Mỗi chủ đề liên kết riêng được.
+
+**Chọn tin cho từng nhóm:**
+| Mục | Ý nghĩa |
+|---|---|
+| Nhận báo khi | *Khách cần nhân viên*, *Nhắc lại sau 5 phút chưa ai tiếp nhận*, *Khách nhắn thêm* (mặc định tắt để nhóm đỡ ồn), *Đăng ký tư vấn trên website* |
+| Nhóm khách | *Tất cả* hoặc chọn nhóm: ví dụ nhóm **Kinh doanh** chỉ nhận *Công ty thuê xe*, nhóm **Đội xe** chỉ nhận *Chủ xe gia nhập* |
+| Kênh khách nhắn | *Tất cả* hoặc chọn Zalo / Facebook / Telegram / Website (form đăng ký tư vấn tính là Website) |
+| Che số điện thoại khách | Hiện dạng `0912***678`, dùng cho nhóm có người ngoài |
+
+Mỗi thay đổi được lưu ngay. **Gửi thử** để kiểm tra nhóm; nhóm gửi lỗi (ví dụ bot bị xoá khỏi nhóm) hiện dòng chữ đỏ, thêm lại bot rồi liên kết lại. Tắt công tắc **Nhận báo** để tạm dừng một nhóm, **Gỡ** để bỏ hẳn.
+
+> Khi lọc theo nhóm khách, hệ thống chờ bot xếp nhóm khách xong (tối đa vài giây) rồi mới gửi. Khách chưa đủ thông tin để xếp nhóm thuộc mục *Chưa rõ*: nhóm chỉ chọn vài nhóm khách cụ thể sẽ không nhận những khách này, hãy để một nhóm nhận *Tất cả* để không bỏ sót.
+
 ---
 
 ## Khách tiềm năng
