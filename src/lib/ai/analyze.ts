@@ -55,9 +55,9 @@ const AnalysisSchema = z.object({
   summary: z.string().nullish(),
 });
 
-const ANALYZE_PROMPT = `Bạn phân tích đoạn chat giữa khách và HTX Vận tải Vinaduong (cho thuê xe, nhận xe vào hợp tác xã).
+const ANALYZE_PROMPT = `Bạn phân tích đoạn chat giữa khách và HTX Vận tải Vinaduong (cho thuê xe, nhận xe vào hợp tác xã, làm phù hiệu, đăng ký Grab, hỗ trợ vay mua xe, bảo hiểm, tập huấn tài xế, bán dầu nhớt / phụ kiện / thiết bị định vị).
 Xác định:
-- intent: "driver_rent" (tài xế/cá nhân muốn thuê xe để chạy dịch vụ hoặc tự lái), "owner_join" (chủ xe muốn đưa xe vào HTX), "company_rent" (doanh nghiệp/công ty muốn thuê xe), "other" (việc khác: hỏi đường, tuyển dụng, khiếu nại...), "unknown" (chưa đủ thông tin).
+- intent: "driver_rent" (tài xế/cá nhân muốn thuê xe để chạy dịch vụ hoặc tự lái), "owner_join" (chủ xe muốn đưa xe vào HTX, làm phù hiệu hoặc đăng ký chạy Grab), "company_rent" (doanh nghiệp/công ty muốn thuê xe), "other" (việc khác: vay vốn mua xe, bảo hiểm, tập huấn, mua sản phẩm, hỏi đường, tuyển dụng, khiếu nại...), "unknown" (chưa đủ thông tin).
 - name: tên khách nếu khách tự giới thiệu, ngược lại null.
 - phone: số điện thoại khách để lại (chỉ chữ số, giữ số 0 đầu), ngược lại null. KHÔNG lấy hotline của HTX (0901195816).
 - details: các thông tin nhu cầu khách đã nói, khoá tiếng Việt ngắn gọn, ví dụ {"Loại xe":"7 chỗ","Thời gian":"1 tháng","Số lượng":"5 xe","Khu vực":"Thủ Đức","Tên công ty":"..."}. Chỉ ghi điều khách thật sự nói; thông tin khách chưa nói thì BỎ khoá đó, không ghi "chưa cung cấp".

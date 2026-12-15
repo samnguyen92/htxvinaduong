@@ -9,7 +9,8 @@ import { getDefaultBot } from "@/lib/bots";
 import { isLang } from "@/lib/lang";
 import { escapeHtml } from "@/lib/channels/telegram";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
-import { getServiceById } from "@/lib/site/content";
+import { getServiceById } from "@/lib/site/catalog";
+import { formatPrice } from "@/lib/site/catalog-shared";
 import { t } from "./_components/dict";
 
 export type ContactResult = { ok: true } | { ok: false; error: string };
@@ -31,6 +32,7 @@ const ContactSchema = z.object({
   need: z.enum(["driver_rent", "owner_join", "company_rent", "other"]),
   message: z.string().trim().max(1000).optional().default(""),
   service: z.string().max(80).optional().default(""),
+  product: z.string().max(120).optional().default(""),
   /** Ô ẩn chống spam: người thật không điền. */
   website: z.string().max(0).optional().default(""),
   /** Thời điểm mở form (ms); gửi trong vòng 2 giây coi là bot. */
@@ -67,7 +69,18 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
     .limit(1);
   if (recent) return { ok: true };
 
-  const service = d.service ? getServiceById(d.service) : undefined;
+  const [service, product] = await Promise.all([
+    d.service ? getServiceById(d.service) : undefined,
+    d.product
+      ? db
+          .select({ name: schema.products.name, price: schema.products.price })
+          .from(schema.products)
+          .where(and(eq(schema.products.slug, d.product), eq(schema.products.published, true)))
+          .limit(1)
+          .then((r) => r[0])
+      : undefined,
+  ]);
+  const productLabel = product ? `${product.name}${product.price != null ? ` (${formatPrice(product.price)})` : ""}` : null;
   const bot = await getDefaultBot();
   await db.insert(schema.leads).values({
     botId: bot.id,
@@ -76,8 +89,9 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
     phone,
     data: {
       Nguồn: "Form trên website",
-      "Nhu cầu": NEED_LABELS[d.need],
+      "Nhu cầu": productLabel ? "Mua sản phẩm" : NEED_LABELS[d.need],
       ...(service ? { "Đăng ký từ trang": service.title } : {}),
+      ...(productLabel ? { "Sản phẩm quan tâm": productLabel } : {}),
       ...(d.message ? { "Lời nhắn": d.message } : {}),
       ...(lang === "en" ? { "Ngôn ngữ": "Tiếng Anh (đăng ký từ website tiếng Anh)" } : {}),
     },
@@ -96,7 +110,7 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
         [
           "📝 <b>Đăng ký tư vấn mới</b> · Website",
           `👤 ${escapeHtml(d.name)} · ${hidePhone ? maskPhone(phone) : phone}`,
-          `🏷 ${NEED_LABELS[d.need]}`,
+          productLabel ? `🛒 Sản phẩm: ${escapeHtml(productLabel)}` : `🏷 ${NEED_LABELS[d.need]}`,
           ...(service ? [`📄 Từ trang: ${escapeHtml(service.title)}`] : []),
           ...(d.message ? [`💬 “${escapeHtml(d.message)}”`] : []),
           ...(lang === "en" ? ["🌐 Khách đăng ký từ website tiếng Anh"] : []),

@@ -3,8 +3,9 @@ import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { appUrl } from "@/lib/channels/store";
 import { LANGS } from "@/lib/lang";
-import { getServices } from "@/lib/site/content";
-import { alternates, type PageKey } from "@/lib/site/i18n";
+import { getServices, listProducts } from "@/lib/site/catalog";
+import { PRODUCTS_PATH } from "@/lib/site/catalog-shared";
+import { alternates, serviceAlternates, type PageKey } from "@/lib/site/i18n";
 
 // Làm mới mỗi giờ; đăng/sửa tin cũng làm mới ngay (revalidatePath trong actions).
 export const revalidate = 3600;
@@ -31,7 +32,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     ...entry("home", "weekly", 1),
     ...entry("services", "monthly", 0.9),
-    ...getServices("vi").flatMap((s) => entry("service", "monthly", 0.9, s.id)),
+    ...(await getServices("vi")).flatMap((s): MetadataRoute.Sitemap => {
+      const a = serviceAlternates("vi", s.slugs);
+      const languages = { vi: abs(a.languages.vi), ...(a.languages.en ? { en: abs(a.languages.en) } : {}) };
+      return [
+        { url: languages.vi, changeFrequency: "monthly", priority: 0.9, alternates: { languages } },
+        ...(languages.en ? [{ url: languages.en, changeFrequency: "monthly" as const, priority: 0.7, alternates: { languages } }] : []),
+      ];
+    }),
+    { url: abs(PRODUCTS_PATH), changeFrequency: "weekly", priority: 0.8 },
+    ...(await listProducts()).map((p) => ({ url: abs(p.href), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...entry("news", "daily", 0.7),
     ...entry("about", "yearly", 0.6),
     ...entry("contact", "yearly", 0.6),

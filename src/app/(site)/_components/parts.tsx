@@ -1,7 +1,22 @@
 import Link from "next/link";
-import { ArrowRight, Building2, Handshake, MessageCircle, Phone, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Briefcase,
+  Building2,
+  Car,
+  GraduationCap,
+  HandCoins,
+  Handshake,
+  MessageCircle,
+  Package,
+  Phone,
+  ShieldCheck,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "cn";
-import type { Service, ServiceIcon } from "@/lib/site/content";
+import { formatPrice, type Service, type ServiceIcon } from "@/lib/site/catalog-shared";
 import { getSiteInfo } from "@/lib/site/info";
 import type { Lang } from "@/lib/lang";
 import { t } from "./dict";
@@ -21,6 +36,13 @@ const icons: Record<ServiceIcon, LucideIcon | typeof SteeringWheel> = {
   steering: SteeringWheel,
   handshake: Handshake,
   building: Building2,
+  car: Car,
+  badge: BadgeCheck,
+  loan: HandCoins,
+  shield: ShieldCheck,
+  training: GraduationCap,
+  wrench: Wrench,
+  briefcase: Briefcase,
 };
 
 export function ServiceGlyph({ icon, className }: { icon: ServiceIcon; className?: string }) {
@@ -150,6 +172,52 @@ export function PostCardView({
         </p>
         <h3 className="mt-2 line-clamp-2 text-lg leading-snug font-bold group-hover:text-primary">{post.title}</h3>
         {post.excerpt && <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>}
+      </div>
+    </Link>
+  );
+}
+
+/** Thẻ sản phẩm ở trang Sản phẩm, trang chủ và sản phẩm liên quan. */
+export function ProductCardView({
+  product,
+}: {
+  product: {
+    href: string;
+    name: string;
+    price: number | null;
+    oldPrice: number | null;
+    imageUrl: string | null;
+    category: { name: string } | null;
+  };
+}) {
+  const price = formatPrice(product.price);
+  return (
+    <Link
+      href={product.href}
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+    >
+      <div className="flex aspect-square items-center justify-center overflow-hidden bg-white p-4">
+        {product.imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- ảnh đã thu nhỏ khi tải lên
+          <img
+            src={product.imageUrl}
+            alt=""
+            loading="lazy"
+            className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        ) : (
+          <Package className="size-14 text-muted-foreground/40" aria-hidden />
+        )}
+      </div>
+      <div className="flex flex-1 flex-col border-t p-4 text-center">
+        {product.category && <p className="text-xs font-medium text-muted-foreground">{product.category.name}</p>}
+        <h3 className="mt-1 line-clamp-2 flex-1 leading-snug font-bold group-hover:text-primary">{product.name}</h3>
+        <p className="mt-2 text-[15px] font-bold text-red-600">
+          {price ?? "Liên hệ"}
+          {price && product.oldPrice && product.oldPrice > (product.price ?? 0) && (
+            <span className="ml-2 text-sm font-normal text-muted-foreground line-through">{formatPrice(product.oldPrice)}</span>
+          )}
+        </p>
       </div>
     </Link>
   );

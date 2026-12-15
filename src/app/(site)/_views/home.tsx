@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
-import { Container, ContactCta, PostCardView, SectionHeading, ServiceCard } from "../_components/parts";
+import { Container, ContactCta, PostCardView, ProductCardView, SectionHeading, ServiceCard } from "../_components/parts";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
-import { getReasons, getServices, siteText } from "@/lib/site/content";
+import { getReasons, siteText } from "@/lib/site/content";
+import { getServices, listProducts } from "@/lib/site/catalog";
+import { PRODUCTS_PATH } from "@/lib/site/catalog-shared";
 import { alternates, pagePath } from "@/lib/site/i18n";
 import { getSiteInfo } from "@/lib/site/info";
 import { latestPosts, type PostCard } from "@/lib/site/posts";
@@ -34,7 +36,13 @@ export function homeMetadata(lang: Lang): Metadata {
 export async function HomeView({ lang }: { lang: Lang }) {
   const d = t(lang);
   const s = siteText(lang);
-  const [posts, info] = await Promise.all([safeLatestPosts(), getSiteInfo(lang)]);
+  const [posts, info, services, products] = await Promise.all([
+    safeLatestPosts(),
+    getSiteInfo(lang),
+    getServices(lang),
+    // Sản phẩm chỉ có bản tiếng Việt.
+    lang === "vi" ? listProducts(undefined, 4) : [],
+  ]);
   const base = appUrl();
   // Dữ liệu có cấu trúc giúp Google hiện đúng tên, địa chỉ, số điện thoại của HTX.
   const jsonLd = {
@@ -103,13 +111,36 @@ export async function HomeView({ lang }: { lang: Lang }) {
       <section className="py-16 sm:py-20">
         <Container className="space-y-10">
           <SectionHeading eyebrow={d.servicesEyebrow} title={d.servicesTitle} text={d.servicesText} />
-          <div className="grid gap-5 md:grid-cols-3">
-            {getServices(lang).map((sv) => (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((sv) => (
               <ServiceCard key={sv.id} service={sv} lang={lang} />
             ))}
           </div>
         </Container>
       </section>
+
+      {/* Sản phẩm */}
+      {products.length > 0 && (
+        <section className="border-t py-16 sm:py-20">
+          <Container className="space-y-10">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading
+                eyebrow="Sản phẩm"
+                title="Sản phẩm cho xe của bạn"
+                text="Dầu nhớt, phụ kiện và thiết bị định vị hợp chuẩn, có tư vấn và lắp đặt tại hợp tác xã."
+              />
+              <Link href={PRODUCTS_PATH} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                Xem tất cả sản phẩm <ArrowRight className="size-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+              {products.map((p) => (
+                <ProductCardView key={p.id} product={p} />
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
 
       {/* Lý do chọn */}
       <section className="border-y bg-muted/50 py-16 sm:py-20">

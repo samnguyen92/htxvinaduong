@@ -5,8 +5,9 @@ import { Container, ContactCta, PageHero, ServiceCard, ServiceGlyph } from "../_
 import { ContactForm } from "../_components/contact-form";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
-import { getServices, type Service } from "@/lib/site/content";
-import { alternates, pagePath } from "@/lib/site/i18n";
+import { getServices } from "@/lib/site/catalog";
+import type { Service } from "@/lib/site/catalog-shared";
+import { alternates, pagePath, serviceAlternates } from "@/lib/site/i18n";
 import { getSiteInfo } from "@/lib/site/info";
 
 export function servicesMetadata(lang: Lang): Metadata {
@@ -14,14 +15,15 @@ export function servicesMetadata(lang: Lang): Metadata {
   return { title: d.servicesPageTitle, description: d.servicesPageDescription, alternates: alternates(lang, "services") };
 }
 
-export function ServicesView({ lang }: { lang: Lang }) {
+export async function ServicesView({ lang }: { lang: Lang }) {
   const d = t(lang);
+  const services = await getServices(lang);
   return (
     <>
       <PageHero eyebrow={d.servicesPageTitle} title={d.servicesHeroTitle} text={d.servicesHeroText} />
       <section className="py-16 sm:py-20">
-        <Container className="grid gap-5 md:grid-cols-3">
-          {getServices(lang).map((s) => (
+        <Container className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
             <ServiceCard key={s.id} service={s} lang={lang} />
           ))}
         </Container>
@@ -32,13 +34,13 @@ export function ServicesView({ lang }: { lang: Lang }) {
 }
 
 export function serviceMetadata(lang: Lang, service: Service): Metadata {
-  return { title: service.title, description: service.summary, alternates: alternates(lang, "service", service.id) };
+  return { title: service.title, description: service.summary, alternates: serviceAlternates(lang, service.slugs) };
 }
 
 export async function ServiceView({ lang, service }: { lang: Lang; service: Service }) {
   const d = t(lang);
-  const others = getServices(lang).filter((s) => s.id !== service.id);
-  const info = await getSiteInfo(lang);
+  const [all, info] = await Promise.all([getServices(lang), getSiteInfo(lang)]);
+  const others = all.filter((s) => s.id !== service.id);
 
   return (
     <>
@@ -67,33 +69,38 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
         <Container className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14">
           <div className="space-y-12">
             <div className="grid gap-8 md:grid-cols-2">
+              {service.benefits.length > 0 && (
               <div>
                 <h2 className="text-xl font-bold">{d.benefits}</h2>
                 <ul className="mt-4 space-y-3">
-                  {service.benefits.map((b) => (
-                    <li key={b} className="flex gap-3 text-[15px]">
+                  {service.benefits.map((b, i) => (
+                    <li key={`${i}-${b}`} className="flex gap-3 text-[15px]">
                       <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> {b}
                     </li>
                   ))}
                 </ul>
               </div>
+              )}
+              {service.requirements.length > 0 && (
               <div>
                 <h2 className="text-xl font-bold">{d.requirements}</h2>
                 <ul className="mt-4 space-y-3">
-                  {service.requirements.map((r) => (
-                    <li key={r} className="flex gap-3 text-[15px]">
+                  {service.requirements.map((r, i) => (
+                    <li key={`${i}-${r}`} className="flex gap-3 text-[15px]">
                       <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" /> {r}
                     </li>
                   ))}
                 </ul>
               </div>
+              )}
             </div>
 
+            {service.steps.length > 0 && (
             <div>
               <h2 className="text-xl font-bold">{d.process}</h2>
               <ol className="mt-5 grid gap-4 sm:grid-cols-2">
                 {service.steps.map((step, i) => (
-                  <li key={step.title} className="flex gap-4 rounded-2xl border p-5">
+                  <li key={`${i}-${step.title}`} className="flex gap-4 rounded-2xl border p-5">
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-black text-sm font-bold text-white">
                       {i + 1}
                     </span>
@@ -105,12 +112,14 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
                 ))}
               </ol>
             </div>
+            )}
 
+            {service.faqs.length > 0 && (
             <div>
               <h2 className="text-xl font-bold">{d.faq}</h2>
               <div className="mt-4 divide-y rounded-2xl border">
-                {service.faqs.map((f) => (
-                  <details key={f.q} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
+                {service.faqs.map((f, i) => (
+                  <details key={`${i}-${f.q}`} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
                       {f.q}
                       <span className="text-xl leading-none text-muted-foreground transition-transform group-open:rotate-45">+</span>
@@ -120,6 +129,7 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
                 ))}
               </div>
             </div>
+            )}
           </div>
 
           <aside>
@@ -150,16 +160,18 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
         </Container>
       </section>
 
+      {others.length > 0 && (
       <section className="border-t bg-muted/50 py-12 sm:py-16">
         <Container className="space-y-6">
           <h2 className="text-xl font-bold">{d.otherServices}</h2>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {others.map((s) => (
               <ServiceCard key={s.id} service={s} lang={lang} />
             ))}
           </div>
         </Container>
       </section>
+      )}
 
       <ContactCta lang={lang} />
     </>

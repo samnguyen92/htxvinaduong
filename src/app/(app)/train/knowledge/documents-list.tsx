@@ -115,7 +115,11 @@ export function DocumentsList({ docs }: { docs: Doc[] }) {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{d.title}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {d.sourceUrl ? `${d.sourceUrl} · ` : ""}
+                      {d.sourceUrl === "catalog:website"
+                        ? "Tự tạo từ Website → Dịch vụ / Sản phẩm · "
+                        : d.sourceUrl
+                          ? `${d.sourceUrl} · `
+                          : ""}
                       {nf.format(d.charCount)} ký tự · {dtf.format(new Date(d.createdAt))}
                     </p>
                     <div className="mt-1">

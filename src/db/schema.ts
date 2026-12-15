@@ -561,9 +561,85 @@ export const notifyMessages = pgTable(
   (t) => [index("notify_messages_conversation_idx").on(t.conversationId, t.createdAt)],
 );
 
+// ---------- Dịch vụ và sản phẩm trên website ----------
+
+/** Nội dung một dịch vụ theo một ngôn ngữ (lưu trong cột jsonb `content`). */
+export type ServiceContent = {
+  title: string;
+  audience: string;
+  summary: string;
+  intro: string;
+  benefits: string[];
+  requirements: string[];
+  steps: { title: string; text: string }[];
+  faqs: { q: string; a: string }[];
+};
+
+/**
+ * Dịch vụ hiện ở mục "Dịch vụ và tư vấn" của website. Admin sửa trong Website → Dịch vụ.
+ * `slug` (tiếng Việt) cũng là mã dịch vụ lưu trong form đăng ký.
+ * Bản tiếng Anh không bắt buộc: thiếu thì dịch vụ không hiện ở website /en.
+ */
+export const siteServices = pgTable(
+  "site_services",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    slugEn: text("slug_en").unique(),
+    /** Nhóm khách khi tạo khách tiềm năng từ form đăng ký của dịch vụ. */
+    intent: customerIntent("intent").notNull().default("other"),
+    icon: text("icon").notNull().default("briefcase"),
+    content: jsonb("content").$type<{ vi: ServiceContent; en: ServiceContent | null }>().notNull(),
+    published: boolean("published").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("site_services_order_idx").on(t.published, t.sortOrder)],
+);
+
+/** Danh mục sản phẩm (Dầu nhớt, Phụ kiện xe, Thiết bị định vị...). */
+export const productCategories = pgTable("product_categories", {
+  id: id(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** Sản phẩm bán tại hợp tác xã. Website chỉ hiển thị và nhận đăng ký tư vấn, không thanh toán online. */
+export const products = pgTable(
+  "products",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    categoryId: uuid("category_id").references(() => productCategories.id, { onDelete: "set null" }),
+    /** Giá bán (đồng). Để trống = "Liên hệ". */
+    price: integer("price"),
+    /** Giá trước khi giảm (đồng), hiện gạch ngang. */
+    oldPrice: integer("old_price"),
+    summary: text("summary"),
+    /** Mô tả chi tiết, Markdown. */
+    description: text("description").notNull().default(""),
+    imageId: uuid("image_id").references(() => media.id, { onDelete: "set null" }),
+    published: boolean("published").notNull().default(true),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("products_category_idx").on(t.categoryId, t.published, t.sortOrder)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
 export type UserRole = (typeof userRole.enumValues)[number];
 export type PostCategory = (typeof postCategory.enumValues)[number];
 export type PostStatus = (typeof postStatus.enumValues)[number];
+export type CustomerIntent = (typeof customerIntent.enumValues)[number];
+export type SiteService = typeof siteServices.$inferSelect;
+export type Product = typeof products.$inferSelect;
+export type ProductCategory = typeof productCategories.$inferSelect;

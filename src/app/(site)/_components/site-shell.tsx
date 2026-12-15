@@ -2,7 +2,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { Lang } from "@/lib/lang";
-import { getNavItems, getServices, siteText } from "@/lib/site/content";
+import { siteText } from "@/lib/site/content";
+import { getServiceSlugPairs, getServices } from "@/lib/site/catalog";
+import { PRODUCTS_PATH } from "@/lib/site/catalog-shared";
+import { getSiteMenu, type MenuItem } from "@/lib/site/menu";
+import type { Service } from "@/lib/site/catalog-shared";
 import { pagePath } from "@/lib/site/i18n";
 import { getSiteInfo, type SiteInfo } from "@/lib/site/info";
 import { SiteHeader } from "./site-header";
@@ -13,20 +17,26 @@ import { t } from "./dict";
 
 /** Khung chung của website (đầu trang, chân trang, nút chat) cho từng ngôn ngữ. */
 export async function SiteShell({ lang, children }: { lang: Lang; children: React.ReactNode }) {
-  const [info, widgetKey] = await Promise.all([getSiteInfo(lang), getWebWidgetKey()]);
+  const [info, widgetKey, menu, servicePairs, services] = await Promise.all([
+    getSiteInfo(lang),
+    getWebWidgetKey(),
+    getSiteMenu(lang),
+    getServiceSlugPairs(),
+    getServices(lang),
+  ]);
   return (
     <div className="flex min-h-svh flex-col">
       <HtmlLang lang={lang} />
-      <SiteHeader lang={lang} hotlineDisplay={info.hotlineDisplay} telHref={info.telHref} />
+      <SiteHeader lang={lang} hotlineDisplay={info.hotlineDisplay} telHref={info.telHref} menu={menu} services={servicePairs} />
       <main className="flex-1">{children}</main>
-      <SiteFooter lang={lang} info={info} />
+      <SiteFooter lang={lang} info={info} menu={menu} services={services} />
       <MobileActionBar lang={lang} info={info} hasChat={Boolean(widgetKey)} />
       {widgetKey && <SiteChatWidget widgetKey={widgetKey} lang={lang} />}
     </div>
   );
 }
 
-function SiteFooter({ lang, info }: { lang: Lang; info: SiteInfo }) {
+function SiteFooter({ lang, info, menu, services }: { lang: Lang; info: SiteInfo; menu: MenuItem[]; services: Service[] }) {
   const d = t(lang);
   const s = siteText(lang);
   return (
@@ -61,13 +71,20 @@ function SiteFooter({ lang, info }: { lang: Lang; info: SiteInfo }) {
         <div className="space-y-3 text-sm">
           <h2 className="font-semibold">{d.footerServices}</h2>
           <ul className="space-y-2 text-muted-foreground">
-            {getServices(lang).map((sv) => (
+            {services.map((sv) => (
               <li key={sv.id}>
                 <Link href={sv.href} className="hover:text-foreground">
                   {sv.title}
                 </Link>
               </li>
             ))}
+            {lang === "vi" && (
+              <li>
+                <Link href={PRODUCTS_PATH} className="hover:text-foreground">
+                  Sản phẩm cho xe
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
         <div className="space-y-3 text-sm">
@@ -104,7 +121,7 @@ function SiteFooter({ lang, info }: { lang: Lang; info: SiteInfo }) {
             © {new Date().getFullYear()} {s.fullName}
           </p>
           <nav aria-label={d.secondaryLinks} className="flex flex-wrap gap-x-4 gap-y-1">
-            {getNavItems(lang)
+            {menu
               .slice(1)
               .map((item) => (
                 <Link key={item.href} href={item.href} className="hover:text-foreground">

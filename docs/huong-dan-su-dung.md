@@ -190,6 +190,27 @@ Soạn nội dung:
 - Ảnh được tự thu nhỏ (tối đa 1600px) trước khi tải lên. Nên dùng ảnh ngang cho ảnh bìa.
 - **Đường dẫn** được tạo tự động từ tiêu đề (không dấu). Không nên đổi đường dẫn của bài đã đăng vì link cũ đã chia sẻ sẽ không mở được.
 
+### Dịch vụ (chỉ quản trị viên)
+
+Mục **Website → Dịch vụ** quản lý các dịch vụ hiện ở trang Dịch vụ và tư vấn, menu thả xuống, trang chủ và chân trang.
+
+- Bấm tên dịch vụ để sửa: tên, dòng "Dành cho", mô tả ngắn, giới thiệu, quyền lợi và giấy tờ cần chuẩn bị (mỗi dòng một ý), các bước và câu hỏi thường gặp.
+- Thẻ **English** là bản tiếng Anh. Dịch vụ chưa bật bản tiếng Anh thì không hiện ở website /en.
+- **Nhóm khách khi đăng ký**: khách gửi form ở trang dịch vụ này được xếp vào nhóm đó trong mục Khách tiềm năng. Tên dịch vụ cũng được ghi kèm khách.
+- Công tắc trong danh sách để ẩn hoặc hiện dịch vụ, mũi tên để đổi thứ tự.
+- Website cập nhật ngay sau khi lưu.
+
+### Sản phẩm
+
+Mục **Website → Sản phẩm** quản lý trang Sản phẩm (chỉ có bản tiếng Việt). Cả quản trị viên và nhân viên đều sửa được.
+
+- **Danh mục** (cột bên phải): thêm, đổi tên, sắp xếp. Danh mục cũng là menu con "Sản phẩm" trên website. Xoá danh mục thì sản phẩm trong đó chuyển sang "Chưa phân loại".
+- **Sản phẩm**: tên, giá (chỉ nhập số, ví dụ 320000; để trống thì hiện "Liên hệ"), giá cũ nếu đang giảm giá, ảnh (nên dùng ảnh vuông, nền trắng), mô tả ngắn và mô tả chi tiết.
+- Hết hàng thì tắt công tắc để ẩn, không cần xoá.
+- Khách bấm đăng ký tư vấn ở trang sản phẩm sẽ vào mục Khách tiềm năng với dòng "Sản phẩm quan tâm", và báo vào nhóm Telegram nhận "Đăng ký tư vấn trên website".
+
+Sau mỗi lần lưu dịch vụ hoặc sản phẩm, bot tự cập nhật tài liệu **"Dịch vụ và sản phẩm trên website (tự cập nhật)"** trong mục Dạy bot → Tài liệu, nên trả lời được giá và thủ tục mới. Đừng xoá tài liệu này; nếu lỡ xoá, lưu lại một dịch vụ bất kỳ là nó được tạo lại.
+
 ### Thông tin chung (chỉ quản trị viên)
 
 Mục **Website → Thông tin chung** sửa hotline, địa chỉ, link Zalo, fanpage, email, giờ làm việc và mã số thuế hiện trên website. Bấm **Lưu thông tin** là mọi trang website cập nhật ngay. Để trống link Zalo thì website ẩn nút "Nhắn Zalo". Ô **Địa chỉ (tiếng Anh)** và **Giờ làm việc (tiếng Anh)** dùng cho bản tiếng Anh của website; để trống thì hiện bản tiếng Việt.

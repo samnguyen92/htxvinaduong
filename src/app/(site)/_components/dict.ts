@@ -29,7 +29,7 @@ const vi = {
   servicesEyebrow: "Dịch vụ",
   servicesTitle: "Chúng tôi có thể giúp gì cho bạn?",
   servicesText:
-    "Dù bạn là tài xế cần xe, chủ xe muốn kinh doanh đúng quy định hay doanh nghiệp cần xe đưa đón, Vinaduong đều có giải pháp phù hợp.",
+    "Từ thuê xe, gia nhập hợp tác xã, đăng ký Grab, làm phù hiệu đến vay vốn mua xe, bảo hiểm và tập huấn: Vinaduong lo thủ tục để bạn yên tâm chạy xe.",
   whyEyebrow: "Vì sao chọn Vinaduong",
   whyTitle: "Minh bạch, đúng quy định và luôn có người hỗ trợ",
   whyText:
@@ -78,10 +78,11 @@ const vi = {
   becomeMember: "Muốn trở thành thành viên?",
   // Dịch vụ
   servicesPageTitle: "Dịch vụ",
-  servicesPageDescription: "Thuê xe cho tài xế, nhận xe gia nhập hợp tác xã và cho doanh nghiệp thuê xe tại TP.HCM.",
+  servicesPageDescription:
+    "Thuê xe, gia nhập hợp tác xã, đăng ký Grab, làm phù hiệu, vay vốn mua xe, bảo hiểm và tập huấn cho tài xế tại TP.HCM.",
   servicesHeroTitle: "Dịch vụ của Vinaduong",
   servicesHeroText:
-    "Ba nhóm dịch vụ dành cho tài xế, chủ xe và doanh nghiệp. Chọn dịch vụ phù hợp để xem điều kiện, thủ tục và câu hỏi thường gặp.",
+    "Dịch vụ và tư vấn cho tài xế, chủ xe và doanh nghiệp vận tải. Chọn dịch vụ phù hợp để xem điều kiện, thủ tục và câu hỏi thường gặp.",
   allServices: "Tất cả dịch vụ",
   benefits: "Quyền lợi",
   requirements: "Cần chuẩn bị",
@@ -180,7 +181,7 @@ const en: Dict = {
   servicesEyebrow: "Services",
   servicesTitle: "How can we help you?",
   servicesText:
-    "Whether you are a driver looking for a car, a car owner who wants to operate legally or a business that needs vehicles, Vinaduong has a solution for you.",
+    "From car rental and cooperative membership to ride-hailing registration, transport badges, car loans, insurance and training: Vinaduong handles the paperwork so you can keep driving.",
   whyEyebrow: "Why Vinaduong",
   whyTitle: "Transparent, compliant and always someone to help",
   whyText:
@@ -227,10 +228,10 @@ const en: Dict = {
   becomeMember: "Want to become a member?",
   servicesPageTitle: "Services",
   servicesPageDescription:
-    "Car rental for drivers, cooperative membership for car owners and vehicle rental for businesses in Ho Chi Minh City.",
+    "Car rental, cooperative membership, ride-hailing registration, transport badges, car loans, insurance and driver training in Ho Chi Minh City.",
   servicesHeroTitle: "Vinaduong services",
   servicesHeroText:
-    "Three services for drivers, car owners and businesses. Pick one to see the requirements, process and common questions.",
+    "Services and advice for drivers, car owners and transport businesses. Pick one to see the requirements, process and common questions.",
   allServices: "All services",
   benefits: "What you get",
   requirements: "What you need",

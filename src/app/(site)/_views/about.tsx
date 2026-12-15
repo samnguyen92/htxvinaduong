@@ -3,7 +3,8 @@ import { Handshake, ShieldCheck, Users } from "lucide-react";
 import { Container, ContactCta, PageHero, SectionHeading } from "../_components/parts";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
-import { getServices, siteText } from "@/lib/site/content";
+import { siteText } from "@/lib/site/content";
+import { getServices } from "@/lib/site/catalog";
 import { alternates } from "@/lib/site/i18n";
 import { getSiteInfo } from "@/lib/site/info";
 
@@ -18,7 +19,7 @@ const icons = [ShieldCheck, Handshake, Users];
 export async function AboutView({ lang }: { lang: Lang }) {
   const d = t(lang);
   const s = siteText(lang);
-  const info = await getSiteInfo(lang);
+  const [info, services] = await Promise.all([getSiteInfo(lang), getServices(lang)]);
   return (
     <>
       <PageHero eyebrow={d.aboutTitle} title={s.fullName} text={d.aboutHero} />
@@ -57,7 +58,7 @@ export async function AboutView({ lang }: { lang: Lang }) {
           <div className="space-y-4">
             <SectionHeading eyebrow={d.fieldsEyebrow} title={d.fieldsTitle} />
             <ul className="space-y-3 text-[15px]">
-              {getServices(lang).map((sv) => (
+              {services.map((sv) => (
                 <li key={sv.id} className="flex gap-3">
                   <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                   <span>

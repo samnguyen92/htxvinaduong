@@ -17,17 +17,19 @@ const field =
 
 /**
  * Form đăng ký tư vấn: gửi xong tạo khách tiềm năng, nhân viên gọi lại.
- * `service` (slug) và `need` dùng khi đặt form trong trang dịch vụ.
+ * `service` (slug) và `need` dùng khi đặt form trong trang dịch vụ; `product` (slug) trong trang sản phẩm.
  */
 export function ContactForm({
   lang,
   service,
+  product,
   need,
   compact = false,
   hotlineDisplay,
 }: {
   lang: Lang;
   service?: string;
+  product?: string;
   need?: Need;
   compact?: boolean;
   hotlineDisplay: string;
@@ -122,6 +124,7 @@ export function ContactForm({
         />
       </label>
       {service && <input type="hidden" name="service" value={service} />}
+      {product && <input type="hidden" name="product" value={product} />}
       {/* Ô bẫy chống spam, người dùng không nhìn thấy. */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
