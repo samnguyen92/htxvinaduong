@@ -44,7 +44,7 @@ export function GET() {
   function notify(){ if (frame && frame.contentWindow) frame.contentWindow.postMessage({ vd: 'visibility', open: open }, base); }
   place(); if (mq && mq.addEventListener) mq.addEventListener('change', place);
   var open = false;
-  function setOpen(v){ open = v; if (v) ensureFrame(); if (frame) frame.style.display = v ? 'block' : 'none'; btn.style.transform = v ? 'scale(.92)' : ''; notify(); }
+  function setOpen(v){ if (v && !open && typeof window.gtag === 'function') { try { window.gtag('event', 'open_chat'); } catch (e) {} } open = v; if (v) ensureFrame(); if (frame) frame.style.display = v ? 'block' : 'none'; btn.style.transform = v ? 'scale(.92)' : ''; notify(); }
   btn.onclick = function(){ setOpen(!open); };
   // Câu soạn sẵn chờ khung chat tải xong (open(text) gọi trước khi khung chat sẵn sàng).
   var ready = false, prefill = null;

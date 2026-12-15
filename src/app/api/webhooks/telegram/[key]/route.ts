@@ -5,6 +5,7 @@ import * as telegram from "@/lib/channels/telegram";
 import type { TelegramConfig } from "@/lib/channels/types";
 import { handleGroupLink } from "@/lib/notify-groups";
 import { handleCallback, handleStaffLinkStart } from "@/lib/telegram-staff";
+import { handleStatsCommand } from "@/lib/telegram-stats";
 
 // Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
 export const maxDuration = 60;
@@ -24,6 +25,12 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/te
     after(() =>
       handleGroupLink(channel, link).catch((e) => console.error("[telegram] Lỗi liên kết nhóm nhận báo:", e)),
     );
+    return Response.json({ ok: true });
+  }
+  // Hỏi thống kê trong nhóm nhận báo: /thongke hoặc nhắc tên bot.
+  const stats = body ? telegram.parseStatsCommand(body, cfg.botUsername) : null;
+  if (stats) {
+    after(() => handleStatsCommand(channel, stats).catch((e) => console.error("[telegram] Lỗi trả lời thống kê:", e)));
     return Response.json({ ok: true });
   }
   // Nhân viên bấm nút "Tiếp nhận" dưới tin báo trong nhóm.

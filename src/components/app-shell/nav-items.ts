@@ -4,6 +4,8 @@ import {
   Bot,
   BriefcaseBusiness,
   Cable,
+  ChartColumn,
+  ChartLine,
   Globe,
   LayoutDashboard,
   ListChecks,
@@ -44,6 +46,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Website",
     items: [
+      { href: "/website/stats", label: "Thống kê", icon: ChartColumn },
       { href: "/website/services", label: "Dịch vụ", icon: BriefcaseBusiness, adminOnly: true },
       { href: "/website/products", label: "Sản phẩm", icon: Package },
       { href: "/website/posts", label: "Tin tức", icon: Newspaper },
@@ -55,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/settings/ai", label: "AI & Model", icon: Sparkles, adminOnly: true },
       { href: "/settings/channels", label: "Kênh kết nối", icon: Cable, adminOnly: true },
+      { href: "/settings/google", label: "Google Analytics", icon: ChartLine, adminOnly: true },
       { href: "/settings/users", label: "Người dùng", icon: Users, adminOnly: true },
       { href: "/settings/notifications", label: "Thông báo", icon: Bell },
     ],
