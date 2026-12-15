@@ -2,12 +2,14 @@ import {
   Bell,
   BookOpen,
   Bot,
+  BriefcaseBusiness,
   Cable,
   Globe,
   LayoutDashboard,
   ListChecks,
   MessagesSquare,
   Newspaper,
+  Package,
   Sparkles,
   UserRoundPlus,
   Users,
@@ -42,6 +44,8 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Website",
     items: [
+      { href: "/website/services", label: "Dịch vụ", icon: BriefcaseBusiness, adminOnly: true },
+      { href: "/website/products", label: "Sản phẩm", icon: Package },
       { href: "/website/posts", label: "Tin tức", icon: Newspaper },
       { href: "/website/settings", label: "Thông tin chung", icon: Globe, adminOnly: true },
     ],

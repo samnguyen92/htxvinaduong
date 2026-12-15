@@ -12,16 +12,12 @@ const BASE: Record<Lang, Record<Exclude<PageKey, "service" | "post">, string>> =
   en: { home: "/en", about: "/en/about", services: "/en/services", news: "/en/news", contact: "/en/contact", privacy: "/en/privacy" },
 };
 
-/** Đường dẫn dịch vụ theo từng ngôn ngữ, khoá là đường dẫn tiếng Việt. */
-export const SERVICE_SLUGS: Record<string, Record<Lang, string>> = {
-  "thue-xe-cho-tai-xe": { vi: "thue-xe-cho-tai-xe", en: "car-rental-for-drivers" },
-  "gia-nhap-hop-tac-xa": { vi: "gia-nhap-hop-tac-xa", en: "join-the-cooperative" },
-  "cho-doanh-nghiep-thue-xe": { vi: "cho-doanh-nghiep-thue-xe", en: "car-rental-for-businesses" },
-};
-
-/** Đường dẫn một trang. `slug` là đường dẫn tiếng Việt của dịch vụ / bài viết. */
+/**
+ * Đường dẫn một trang. Với dịch vụ, `slug` là đường dẫn theo đúng ngôn ngữ `lang`
+ * (dịch vụ lưu cả hai trong CSDL); với bài viết là đường dẫn tiếng Việt.
+ */
 export function pagePath(lang: Lang, page: PageKey, slug?: string): string {
-  if (page === "service") return `${BASE[lang].services}/${slug ? (SERVICE_SLUGS[slug]?.[lang] ?? slug) : ""}`;
+  if (page === "service") return `${BASE[lang].services}/${slug ?? ""}`;
   // Tin tức chỉ viết bằng tiếng Việt: bản tiếng Anh dẫn về danh sách tin.
   if (page === "post") return lang === "vi" && slug ? `/tin-tuc/${slug}` : BASE[lang].news;
   return BASE[lang][page];
@@ -43,8 +39,21 @@ export function langFromPath(pathname: string): Lang {
   return pathname === "/en" || pathname.startsWith("/en/") ? "en" : "vi";
 }
 
-/** Trang tương ứng ở ngôn ngữ kia, dùng cho nút đổi ngôn ngữ. */
-export function switchLangPath(pathname: string): string {
+/** hreflang cho trang một dịch vụ; dịch vụ chưa có bản tiếng Anh thì chỉ khai báo tiếng Việt. */
+export function serviceAlternates(lang: Lang, slugs: { vi: string; en: string | null }) {
+  const vi = pagePath("vi", "service", slugs.vi);
+  const en = slugs.en ? pagePath("en", "service", slugs.en) : null;
+  return {
+    canonical: lang === "en" && en ? en : vi,
+    languages: en ? { vi, en, "x-default": vi } : { vi, "x-default": vi },
+  };
+}
+
+/**
+ * Trang tương ứng ở ngôn ngữ kia, dùng cho nút đổi ngôn ngữ.
+ * `services`: cặp đường dẫn vi / en của các dịch vụ (lấy từ CSDL, truyền từ máy chủ xuống).
+ */
+export function switchLangPath(pathname: string, services: { vi: string; en: string | null }[] = []): string {
   const from = langFromPath(pathname);
   const to: Lang = from === "vi" ? "en" : "vi";
   const path = pathname.replace(/\/+$/, "") || "/";
@@ -54,8 +63,9 @@ export function switchLangPath(pathname: string): string {
   if (path === BASE[from].services) return BASE[to].services;
   if (path.startsWith(`${BASE[from].services}/`)) {
     const slug = path.slice(BASE[from].services.length + 1);
-    const vi = Object.keys(SERVICE_SLUGS).find((k) => SERVICE_SLUGS[k]![from] === slug);
-    return vi ? pagePath(to, "service", vi) : BASE[to].services;
+    const pair = services.find((p) => p[from] === slug);
+    const target = pair?.[to];
+    return target ? pagePath(to, "service", target) : BASE[to].services;
   }
   if (path.startsWith(`${BASE.vi.news}/`)) return BASE[to].news;
   return BASE[to].home;
