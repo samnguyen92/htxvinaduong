@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "cn";
-import { formatPrice, type Service, type ServiceIcon } from "@/lib/site/catalog-shared";
+import type { Service, ServiceIcon } from "@/lib/site/catalog-shared";
 import { getSiteInfo } from "@/lib/site/info";
 import type { Lang } from "@/lib/lang";
 import { t } from "./dict";
@@ -177,20 +177,12 @@ export function PostCardView({
   );
 }
 
-/** Thẻ sản phẩm ở trang Sản phẩm, trang chủ và sản phẩm liên quan. */
+/** Thẻ sản phẩm ở trang Sản phẩm, trang chủ và sản phẩm liên quan. Không hiện giá: khách bấm "Xem thêm" rồi chat với nhân viên. */
 export function ProductCardView({
   product,
 }: {
-  product: {
-    href: string;
-    name: string;
-    price: number | null;
-    oldPrice: number | null;
-    imageUrl: string | null;
-    category: { name: string } | null;
-  };
+  product: { href: string; name: string; imageUrl: string | null; category: { name: string } | null };
 }) {
-  const price = formatPrice(product.price);
   return (
     <Link
       href={product.href}
@@ -212,12 +204,9 @@ export function ProductCardView({
       <div className="flex flex-1 flex-col border-t p-4 text-center">
         {product.category && <p className="text-xs font-medium text-muted-foreground">{product.category.name}</p>}
         <h3 className="mt-1 line-clamp-2 flex-1 leading-snug font-bold group-hover:text-primary">{product.name}</h3>
-        <p className="mt-2 text-[15px] font-bold text-red-600">
-          {price ?? "Liên hệ"}
-          {price && product.oldPrice && product.oldPrice > (product.price ?? 0) && (
-            <span className="ml-2 text-sm font-normal text-muted-foreground line-through">{formatPrice(product.oldPrice)}</span>
-          )}
-        </p>
+        <span className="mt-3 inline-flex items-center justify-center gap-1.5 self-center rounded-full border border-primary/30 px-4 py-1.5 text-sm font-semibold text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+          Xem thêm <ArrowRight className="size-4" />
+        </span>
       </div>
     </Link>
   );

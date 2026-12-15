@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/lang";
 
 declare global {
   interface Window {
-    __vdWidget?: { setLang?: (lang: Lang) => void };
+    __vdWidget?: { setLang?: (lang: Lang) => void; open?: (text?: string) => void };
   }
 }
 

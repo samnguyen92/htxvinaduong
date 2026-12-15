@@ -5,6 +5,7 @@ import { appUrl } from "@/lib/channels/store";
  * Tạo nút chat nổi góc phải và iframe trỏ về /w/[key].
  * Tuỳ chọn: data-color="#d71f26", data-mobile-bottom="6" (khoảng cách đáy trên điện thoại, px),
  * data-lang="en" (giao diện tiếng Anh; mặc định tiếng Việt). Bot vẫn tự trả lời theo ngôn ngữ khách viết.
+ * Trang nhúng có thể gọi window.__vdWidget.open("câu soạn sẵn") để mở chat với câu hỏi điền sẵn.
  */
 export function GET() {
   const base = appUrl();
@@ -45,12 +46,19 @@ export function GET() {
   var open = false;
   function setOpen(v){ open = v; if (v) ensureFrame(); if (frame) frame.style.display = v ? 'block' : 'none'; btn.style.transform = v ? 'scale(.92)' : ''; notify(); }
   btn.onclick = function(){ setOpen(!open); };
+  // Câu soạn sẵn chờ khung chat tải xong (open(text) gọi trước khi khung chat sẵn sàng).
+  var ready = false, prefill = null;
+  function sendPrefill(){ if (ready && prefill && frame && frame.contentWindow) { frame.contentWindow.postMessage({ vd: 'prefill', text: prefill }, base); prefill = null; } }
   window.addEventListener('message', function(e){
     if (e.origin !== base) return;
     if (e.data === 'vd-close') setOpen(false);
-    if (e.data === 'vd-ready') notify();
+    if (e.data === 'vd-ready') { ready = true; notify(); sendPrefill(); }
   });
-  window.__vdWidget = { setLang: function(l){ if (l === lang) return; lang = l; btn.setAttribute('aria-label', labels[l]); if (frame) frame.src = src(l); } };
+  window.__vdWidget = {
+    setLang: function(l){ if (l === lang) return; lang = l; ready = false; btn.setAttribute('aria-label', labels[l]); if (frame) frame.src = src(l); },
+    // Mở khung chat, điền sẵn câu hỏi (khách bấm gửi). Ví dụ: window.__vdWidget.open('Cho tôi gặp nhân viên...')
+    open: function(text){ if (typeof text === 'string' && text) prefill = text.slice(0, 1000); setOpen(true); sendPrefill(); }
+  };
   document.body.appendChild(btn);
 })();`;
   return new Response(js, {

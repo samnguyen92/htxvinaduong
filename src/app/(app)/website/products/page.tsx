@@ -65,7 +65,8 @@ export default async function ProductsAdminPage(props: PageProps<"/website/produ
             <a href="/san-pham" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline underline-offset-2">
               Sản phẩm
             </a>{" "}
-            và trang chủ. Khách bấm đăng ký tư vấn sẽ vào mục Khách tiềm năng. Bot tự cập nhật giá sau mỗi lần lưu.
+            và trang chủ (không hiện giá). Khách bấm &quot;Xem thêm&quot; để chat với nhân viên hoặc để lại số điện thoại. Bot tự cập nhật
+            sau mỗi lần lưu.
           </>
         }
         actions={
@@ -114,7 +115,7 @@ export default async function ProductsAdminPage(props: PageProps<"/website/produ
                       {p.name}
                     </Link>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {p.category ?? "Chưa phân loại"} · <span className="font-medium text-foreground">{formatPrice(p.price) ?? "Liên hệ"}</span>
+                      {p.category ?? "Chưa phân loại"} · {p.price != null ? `Giá nội bộ ${formatPrice(p.price)}` : "Chưa có giá nội bộ"}
                     </p>
                   </div>
                   {p.published && (
