@@ -4,6 +4,8 @@ Tài liệu này hướng dẫn đưa hệ thống **Vinaduong CSKH** lên Inter
 
 Có hai lựa chọn máy chủ, **cả hai đều tự lấy code từ GitHub** (`samnguyen92/htxvinaduong`, nhánh `main`) và tự triển khai lại mỗi khi có commit mới:
 
+> **Hiện tại HTX chạy trên Vercel** (làm [Bước 5](#5-triển-khai-lên-vercel), bỏ qua Bước 4). Khi website đưa lên Google chính thức và cần chạy lâu dài, chuyển sang Hostinger (hoặc VPS) theo [Bước 12](#12-chuyển-từ-vercel-sang-hostinger-hoặc-vps). **Gắn tên miền riêng ngay từ bây giờ** (ví dụ `vinaduong.vn`): Google ghi nhớ website theo tên miền chứ không theo nơi chạy, nên sau này đổi máy chủ chỉ cần trỏ lại tên miền, không mất thứ hạng tìm kiếm, không phải cài lại webhook các kênh.
+
 | | **Hostinger Business Web Hosting** | **Vercel** |
 |---|---|---|
 | Kiểu chạy | Một máy chủ Node.js chạy liên tục | Serverless (hàm chạy theo yêu cầu) |
@@ -23,13 +25,14 @@ Cơ sở dữ liệu dùng **Supabase** cho cả hai lựa chọn.
 1. [Chuẩn bị](#1-chuẩn-bị)
 2. [Tạo cơ sở dữ liệu trên Supabase](#2-tạo-cơ-sở-dữ-liệu-trên-supabase)
 3. [Tạo bảng và tài khoản quản trị](#3-tạo-bảng-và-tài-khoản-quản-trị)
-4. [Triển khai lên Hostinger](#4-triển-khai-lên-hostinger) **hoặc** [Triển khai lên Vercel](#5-triển-khai-lên-vercel)
+4. [Triển khai lên Hostinger](#4-triển-khai-lên-hostinger) **hoặc** [Triển khai lên Vercel](#5-triển-khai-lên-vercel) (đang dùng)
 6. [Kiểm tra sau triển khai](#6-kiểm-tra-sau-triển-khai)
 7. [Cấu hình trong ứng dụng](#7-cấu-hình-trong-ứng-dụng)
 8. [Kết nối các kênh](#8-kết-nối-các-kênh)
 9. [Cập nhật phiên bản mới](#9-cập-nhật-phiên-bản-mới)
 10. [Sao lưu và bảo mật](#10-sao-lưu-và-bảo-mật)
 11. [Xử lý sự cố](#11-xử-lý-sự-cố)
+12. [Chuyển từ Vercel sang Hostinger (hoặc VPS)](#12-chuyển-từ-vercel-sang-hostinger-hoặc-vps)
 
 ---
 
@@ -37,8 +40,8 @@ Cơ sở dữ liệu dùng **Supabase** cho cả hai lựa chọn.
 
 - Quyền truy cập repo GitHub `samnguyen92/htxvinaduong`.
 - Tài khoản [Supabase](https://supabase.com) (gói Free là đủ để bắt đầu).
-- Tài khoản Hostinger (gói Business) **hoặc** [Vercel](https://vercel.com).
-- Một tên miền hoặc tên miền phụ cho hệ thống, ví dụ `cskh.vinaduong.vn`. Zalo bắt buộc xác thực tên miền; Facebook và Telegram bắt buộc HTTPS.
+- Tài khoản [Vercel](https://vercel.com) (đăng nhập bằng GitHub) **hoặc** Hostinger (gói Business).
+- Một tên miền cho hệ thống, ví dụ `vinaduong.vn` (website và trang quản trị dùng chung tên miền). Zalo bắt buộc xác thực tên miền; Facebook và Telegram bắt buộc HTTPS. **Không nên chạy chính thức trên địa chỉ `*.vercel.app`**: đổi địa chỉ sau này buộc phải cài lại webhook mọi kênh và Google phải lập chỉ mục lại từ đầu.
 - Trên máy tính cá nhân: Node.js 22 trở lên và bản sao của repo (dùng để chạy lệnh tạo bảng ở Bước 3).
 - API key [OpenRouter](https://openrouter.ai/keys) đã nạp tiền (khoảng 5 USD dùng được rất lâu với ~100 tin/ngày).
 
@@ -134,7 +137,7 @@ Kết quả mong đợi: `✓ Đã chạy migration` rồi thông báo đã tạ
    | `SESSION_PASSWORD` | khoá đã tạo |
    | `ENCRYPTION_KEY` | khoá đã tạo |
    | `CRON_SECRET` | khoá đã tạo |
-   | `APP_URL` | `https://cskh.vinaduong.vn` (tên miền thật, không có `/` ở cuối) |
+   | `APP_URL` | `https://vinaduong.vn` (tên miền thật, không có `/` ở cuối) |
    | `ZALO_SITE_VERIFICATION` | để trống, điền ở [Bước 8.3](#83-zalo-official-account) |
    | `USD_VND_RATE` | (tuỳ chọn) `26000` |
 
@@ -155,14 +158,14 @@ Cách đặt lịch:
 1. hPanel → **Advanced** → **Cron Jobs**.
 2. Chọn **Custom** và nhập lệnh (thay tên miền và khoá):
    ```bash
-   curl -s "https://cskh.vinaduong.vn/api/cron/maintenance?key=<CRON_SECRET>"
+   curl -s "https://vinaduong.vn/api/cron/maintenance?key=<CRON_SECRET>"
    ```
 3. Lịch chạy: mỗi ngày một lần, ví dụ 3 giờ sáng (biểu thức `0 3 * * *`).
 4. Lưu, đợi tới giờ chạy rồi bấm **View Output**: kết quả đúng có dạng `{"ok":true,"report":[...]}`.
 
 **Nhắc nhân viên khi khách chờ lâu.** Thêm một cron job nữa chạy **mỗi 5 phút** (biểu thức `*/5 * * * *`):
 ```bash
-curl -s "https://cskh.vinaduong.vn/api/cron/reminders?key=<CRON_SECRET>"
+curl -s "https://vinaduong.vn/api/cron/reminders?key=<CRON_SECRET>"
 ```
 Kết quả đúng có dạng `{"ok":true,"reminded":0}`. Xem thêm [Bước 7.1](#71-thông-báo-cho-nhân-viên).
 
@@ -172,9 +175,13 @@ Kết quả đúng có dạng `{"ok":true,"reminded":0}`. Xem thêm [Bước 7.1
 
 ## 5. Triển khai lên Vercel
 
+Đây là cách HTX đang dùng. Gói **Hobby** miễn phí, nhưng điều khoản của Vercel chỉ cho gói này dùng **phi thương mại**: dùng tạm khi đang xây dựng thì được, chạy kinh doanh lâu dài thì nâng gói Pro hoặc chuyển sang Hostinger ([Bước 12](#12-chuyển-từ-vercel-sang-hostinger-hoặc-vps)).
+
+### 5A. Tạo dự án
+
 1. Vào [vercel.com/new](https://vercel.com/new) → **Import Git Repository** → chọn `samnguyen92/htxvinaduong`.
 2. **Framework Preset:** Next.js (tự nhận). Giữ nguyên Build Command và Output Directory mặc định.
-3. Mở **Environment Variables**, thêm cho môi trường *Production*:
+3. Mở **Environment Variables**, thêm biến và **chỉ tick môi trường *Production*** (không tick Preview/Development: bản Preview của mỗi lần push sẽ không đụng tới CSDL thật):
 
    | Biến | Giá trị |
    |---|---|
@@ -182,27 +189,36 @@ Kết quả đúng có dạng `{"ok":true,"reminded":0}`. Xem thêm [Bước 7.1
    | `SESSION_PASSWORD` | khoá đã tạo |
    | `ENCRYPTION_KEY` | khoá đã tạo |
    | `CRON_SECRET` | khoá đã tạo (Vercel tự gửi kèm khi chạy Cron) |
-   | `APP_URL` | `https://cskh.vinaduong.vn`. Nếu chưa có tên miền riêng có thể bỏ trống: hệ thống tự dùng tên miền production `*.vercel.app` của dự án. |
+   | `APP_URL` | `https://vinaduong.vn` (tên miền riêng, **không** có dấu `/` ở cuối). Lần deploy đầu khi chưa gắn tên miền có thể bỏ trống: hệ thống tạm dùng địa chỉ `*.vercel.app`. |
    | `ZALO_SITE_VERIFICATION` | để trống, điền ở Bước 8.3 |
-4. Bấm **Deploy**.
-5. Gắn tên miền: **Project → Settings → Domains → Add**, làm theo hướng dẫn DNS. Cập nhật `APP_URL` cho khớp rồi **Redeploy**.
+4. Bấm **Deploy**, đợi khoảng 2–3 phút. Mở `https://<dự-án>.vercel.app/api/health` để kiểm tra ([Bước 6](#6-kiểm-tra-sau-triển-khai)).
 
-Các thiết lập đã có sẵn trong repo, không cần làm tay:
-- `vercel.json` đặt vùng chạy **Singapore** (`sin1`), gần Supabase Singapore để truy vấn nhanh.
-- `vercel.json` khai báo **Cron** gọi `/api/cron/maintenance` mỗi ngày lúc 03:00 giờ Việt Nam (20:00 UTC). Xem tại **Project → Settings → Cron Jobs**.
-- Các webhook và trang gọi AI đã đặt `maxDuration = 60` giây.
+### 5B. Gắn tên miền riêng (làm ngay)
 
-**Nhắc nhân viên khi khách chờ lâu (tuỳ chọn).** Gói Hobby của Vercel chỉ cho cron chạy mỗi ngày một lần, nên không đưa lịch 5 phút vào `vercel.json` (deploy sẽ lỗi). Dùng dịch vụ miễn phí [cron-job.org](https://cron-job.org):
-1. Tạo tài khoản, bấm **Create cronjob**.
-2. **URL:** `https://<tên-miền>/api/cron/reminders?key=<CRON_SECRET>`; **Schedule:** Every 5 minutes.
-3. Lưu, bấm **Test run**: kết quả đúng có dạng `{"ok":true,"reminded":0}`.
+1. **Project → Settings → Domains → Add**, nhập `vinaduong.vn`. Vercel gợi ý thêm `www.vinaduong.vn` chuyển hướng về tên miền chính: đồng ý.
+2. Vào nơi quản lý DNS của tên miền (nhà đăng ký tên miền, hoặc hPanel nếu tên miền ở Hostinger), thêm bản ghi đúng như Vercel hiển thị (thường là bản ghi `A` cho tên miền chính và `CNAME` cho `www`). Đợi Vercel báo **Valid Configuration** và có SSL (vài phút đến vài giờ).
+3. **Settings → Environment Variables:** sửa `APP_URL` thành `https://vinaduong.vn` → **Deployments → ⋯ → Redeploy**.
+4. Từ đây mọi đường dẫn webhook, sitemap, Google… đều dùng tên miền riêng. Nếu đã lỡ kết nối kênh khi còn dùng `*.vercel.app`: vào **Cài đặt → Kênh kết nối**, bấm *Kiểm tra kết nối* ở thẻ Telegram (tự đăng ký lại), cập nhật lại URL webhook bên Zalo và Facebook theo đường dẫn mới hiển thị trong thẻ.
 
-Không đặt cron này thì việc nhắc lại vẫn chạy mỗi khi có người đang mở trang quản trị, chỉ không chạy lúc không ai mở.
+> Nếu website cũ của HTX đang chạy ở tên miền này (ví dụ WordPress), trỏ DNS sang Vercel là thay website cũ. Có thể dùng tên miền phụ (ví dụ `moi.vinaduong.vn`) để chạy thử trước, nhưng nhớ đổi sang tên miền chính **trước khi** khai báo với Google Search Console.
 
-Lưu ý riêng cho Vercel:
+### 5C. Tác vụ định kỳ
+
+- **Dọn dẹp hằng ngày** (giữ Zalo đăng nhập, xoá dữ liệu tạm, giữ Supabase không bị tạm dừng): đã khai báo sẵn trong `vercel.json`, chạy 03:00 giờ Việt Nam. Xem tại **Project → Settings → Cron Jobs**.
+- **Nhắc nhân viên khi khách chờ lâu (mỗi 5 phút):** gói Hobby chỉ cho cron chạy mỗi ngày một lần, nên dùng dịch vụ miễn phí [cron-job.org](https://cron-job.org):
+  1. Tạo tài khoản, bấm **Create cronjob**.
+  2. **URL:** `https://vinaduong.vn/api/cron/reminders?key=<CRON_SECRET>`; **Schedule:** Every 5 minutes.
+  3. Lưu, bấm **Test run**: kết quả đúng có dạng `{"ok":true,"reminded":0}`.
+
+  Không đặt cron này thì việc nhắc lại chỉ chạy khi có người đang mở trang quản trị.
+
+### 5D. Lưu ý riêng cho Vercel
+
+- Các thiết lập đã có sẵn trong repo, không cần làm tay: vùng chạy **Singapore** (`sin1`, gần Supabase Singapore), cron hằng ngày, thời gian chạy tối đa 60 giây cho webhook và trang gọi AI.
 - **Tải tài liệu/ảnh tối đa 4,5 MB mỗi lần** (giới hạn cứng của Vercel). File PDF lớn hơn hãy tách nhỏ hoặc dán nội dung dạng văn bản.
-- Bộ nhớ đệm (danh sách model, giới hạn tần suất widget) nằm trong từng phiên bản hàm nên có thể bị đặt lại; không ảnh hưởng chức năng.
-- Mỗi Pull Request có bản Preview riêng **dùng chung CSDL production** nếu bạn cấp biến môi trường cho Preview. Khuyến nghị chỉ khai báo biến cho *Production*.
+- Bộ nhớ đệm (danh sách model, số liệu Google Analytics nhớ 10 phút, giới hạn tần suất widget) nằm trong từng phiên bản hàm nên có thể bị đặt lại; không ảnh hưởng chức năng.
+- Mỗi lần push có một bản **Preview** riêng (địa chỉ ngẫu nhiên, Vercel tự chặn Google lập chỉ mục). Vì chỉ khai báo biến cho *Production* nên bản Preview không đăng nhập được: đó là bình thường.
+- Theo dõi mức dùng ở **Usage** của Vercel; gói Hobby có hạn mức băng thông và số lần chạy hàm mỗi tháng, website nhỏ dùng còn rất xa.
 
 ---
 
@@ -240,7 +256,7 @@ Website công khai (trang chủ của tên miền):
 6. **Website → Thông tin chung:** nhập hotline, địa chỉ, link Zalo OA, fanpage, mã số thuế.
 7. **Cài đặt → Kênh kết nối → Chat trên website:** lưu kênh để website hiện nút chat của bot.
 8. **Website → Tin tức:** đăng vài tin đầu tiên.
-9. Khai báo website với Google: vào [Google Search Console](https://search.google.com/search-console), thêm tên miền, rồi gửi sitemap `https://<tên-miền>/sitemap.xml`.
+9. Khai báo website với Google và bật thống kê: xem [7.2](#72-google-search-console-và-google-analytics). Làm sau khi đã gắn tên miền riêng.
 10. Kiểm tra ảnh chia sẻ: dán link website vào [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) hoặc gửi thử link qua Zalo.
 
 Chi tiết từng màn hình xem [Hướng dẫn sử dụng](huong-dan-su-dung.md).
@@ -258,7 +274,32 @@ Mỗi nhân viên làm một lần trên từng thiết bị: **Cài đặt → 
 
 **Nhóm Telegram nhận báo:** quản trị viên có thể cho bot Telegram nhắn vào một hoặc nhiều nhóm chat của nhân viên, mỗi nhóm lọc theo loại tin, nhóm khách và kênh (**Cài đặt → Thông báo → Nhóm Telegram nhận báo**, chi tiết trong Hướng dẫn sử dụng). Chỉ cần đã kết nối bot Telegram ở [8.2](#82-telegram); không cần cấu hình thêm trên máy chủ. Nút **✋ Tiếp nhận** trong nhóm cần webhook nhận thêm lượt bấm nút (`callback_query`): bot kết nối từ bản cũ được tự đăng ký lại khi quản trị viên bấm *Liên kết nhóm mới*, khi nhân viên bấm *Liên kết Telegram*, hoặc khi bấm *Kiểm tra kết nối* ở thẻ Telegram (tin khách chưa giao không bị mất).
 
-Để nhắc lại sau 5 phút chạy cả khi không ai mở trang quản trị, đặt cron `/api/cron/reminders` (xem [4B](#4b-tác-vụ-định-kỳ-trên-hostinger) hoặc [mục Vercel](#5-triển-khai-lên-vercel)).
+Để nhắc lại sau 5 phút chạy cả khi không ai mở trang quản trị, đặt cron `/api/cron/reminders` (xem [4B](#4b-tác-vụ-định-kỳ-trên-hostinger) hoặc [5C](#5c-tác-vụ-định-kỳ)).
+
+### 7.2. Google Search Console và Google Analytics
+
+Làm **sau khi website đã chạy trên tên miền chính thức** ([5B](#5b-gắn-tên-miền-riêng-làm-ngay)). Google lập chỉ mục theo tên miền, nên sau này chuyển từ Vercel sang Hostinger không phải làm lại bước này.
+
+**Đưa website lên Google (Search Console):**
+1. Vào [search.google.com/search-console](https://search.google.com/search-console) → **Thêm thuộc tính** → chọn loại **Miền** (Domain), nhập `vinaduong.vn`.
+2. Google đưa một bản ghi `TXT`: thêm vào DNS của tên miền (cùng chỗ đã trỏ về Vercel), đợi vài phút rồi bấm **Xác minh**.
+3. Mục **Sơ đồ trang web** (Sitemaps): gửi `https://vinaduong.vn/sitemap.xml`. Sitemap tự cập nhật khi đăng tin, thêm dịch vụ, sản phẩm.
+4. (Tuỳ chọn) **Kiểm tra URL** → dán link trang chủ → **Yêu cầu lập chỉ mục** để Google ghé sớm hơn. Thường mất vài ngày đến vài tuần để trang hiện trên Google.
+
+**Đo lượt truy cập (Google Analytics 4):**
+1. Vào [analytics.google.com](https://analytics.google.com) → tạo **Tài khoản** và **Thuộc tính** (múi giờ Việt Nam, tiền tệ VND) → tạo **Luồng dữ liệu Web** với địa chỉ `https://vinaduong.vn`.
+2. Trong trang quản trị: **Cài đặt → Google Analytics**, dán **Mã đo lường** (G-…) và **Property ID**, bấm **Lưu**. Website tự gắn mã theo dõi (không cần sửa code), kèm sự kiện bấm gọi / bấm Zalo / mở khung chat.
+
+**Xem số liệu trong trang quản trị và Telegram** (cần tài khoản dịch vụ Google, làm một lần):
+1. Vào [console.cloud.google.com](https://console.cloud.google.com) → tạo dự án → **APIs & Services → Library**: bật *Google Analytics Data API* và *Google Search Console API*.
+2. **IAM & Admin → Service Accounts → Create service account** (không cần vai trò) → mở tài khoản vừa tạo → **Keys → Add key → JSON**: tải về tệp `.json`.
+3. Cấp quyền cho email của tài khoản dịch vụ (dạng `…@….iam.gserviceaccount.com`):
+   - Google Analytics → Quản trị → *Quản lý quyền truy cập thuộc tính* → thêm email, vai trò **Người xem**.
+   - Search Console → Cài đặt → *Người dùng và quyền* → thêm email, quyền **Bị hạn chế**.
+4. **Cài đặt → Google Analytics:** nhập trang web Search Console (`sc-domain:vinaduong.vn`), chọn tệp JSON, **Lưu** → **Kiểm tra kết nối**. Khoá được mã hoá trong CSDL; giữ tệp JSON ở nơi an toàn hoặc xoá đi sau khi lưu.
+5. Xem tại **Website → Thống kê**, hoặc gõ `/thongke` trong nhóm Telegram nhận báo (xem Hướng dẫn sử dụng).
+
+> Số liệu Search Console thường trễ 2–3 ngày. GA4 chỉ đếm từ lúc gắn mã; dữ liệu của website cũ (nếu có GA riêng) không chuyển sang.
 
 ## 8. Kết nối các kênh
 
@@ -350,4 +391,33 @@ Quay lại bản trước: Vercel → **Deployments** → chọn bản cũ → *
 | Gửi `/lienket` trong nhóm mà bot không phản hồi | Lệnh thiếu `@tenbot` (Telegram không chuyển lệnh chung cho bot ở chế độ riêng tư) hoặc mã hết hạn | Chép đúng lệnh hiển thị trong trang (có `@tenbot`), tạo mã mới nếu đã quá 30 phút |
 | Nhân viên không nhận thông báo đẩy | Trình duyệt chặn quyền / iPhone chưa thêm vào Màn hình chính / máy bật chế độ Tập trung hoặc tiết kiệm pin | Mở Cài đặt → Thông báo xem trạng thái, bấm *Gửi thông báo thử*; cho phép thông báo trong cài đặt trình duyệt và hệ điều hành |
 | Tải tài liệu báo lỗi trên Vercel | File > 4,5 MB | Tách file hoặc dán văn bản |
+| Thống kê website báo "chưa được cấp quyền xem" | Chưa thêm email tài khoản dịch vụ vào GA4 / Search Console, hoặc chưa bật API trong Google Cloud | Làm lại bước 1 và 3 ở [7.2](#72-google-search-console-và-google-analytics), bấm *Kiểm tra kết nối* |
+| Search Console báo "không tìm thấy" | Nhập sai loại thuộc tính | Thuộc tính loại Miền: `sc-domain:vinaduong.vn`; loại Tiền tố URL: `https://vinaduong.vn/` (có `/` cuối) |
+| Gõ `/thongke` trong nhóm mà bot im lặng | Nhóm có nhiều bot, Telegram không chuyển lệnh chung cho bot ở chế độ riêng tư | Gõ `/thongke@tenbot`, chọn lệnh từ menu `/`, hoặc nhắc tên bot kèm câu hỏi |
+| Website không có trên Google sau vài tuần | Chưa gửi sitemap / đang chạy ở `*.vercel.app` | Gắn tên miền riêng, gửi sitemap, *Yêu cầu lập chỉ mục* trong Search Console |
 | Bot trả lời "hệ thống đang bận" và chuyển nhân viên | OpenRouter hết tiền / key sai / model không còn | Cài đặt → AI & Model → *Kiểm tra*; nạp tiền hoặc chọn model khác |
+
+---
+
+## 12. Chuyển từ Vercel sang Hostinger (hoặc VPS)
+
+Làm khi muốn chạy lâu dài, đúng điều khoản thương mại, hoặc cần tải tệp lớn hơn 4,5 MB. Nếu website đã chạy trên **tên miền riêng** thì việc chuyển chỉ là đổi nơi tên miền trỏ tới: Google, Zalo, Facebook, Telegram vẫn dùng đúng địa chỉ cũ. Dữ liệu nằm trên Supabase nên không phải chuyển dữ liệu.
+
+**Trước khi chuyển (website vẫn chạy trên Vercel):**
+1. Tạo ứng dụng Node.js trên Hostinger theo [4A](#4a-tạo-ứng-dụng-nodejs-từ-github), nhập **đúng các biến môi trường đang dùng trên Vercel**: cùng `DATABASE_URL`, `SESSION_PASSWORD`, `CRON_SECRET`, `ZALO_SITE_VERIFICATION`, và đặc biệt **cùng `ENCRYPTION_KEY`** (khác khoá là mất token các kênh, OpenRouter key và khoá Google). `APP_URL` vẫn là tên miền chính, ví dụ `https://vinaduong.vn`.
+2. Mở địa chỉ tạm Hostinger cấp, vào `/api/health` phải trả về `"ok": true`. **Không** bấm lưu kênh hay kết nối Zalo trên địa chỉ tạm.
+3. Đặt sẵn 2 cron trong hPanel theo [4B](#4b-tác-vụ-định-kỳ-trên-hostinger).
+
+**Chuyển (nên làm lúc vắng khách, ví dụ buổi tối):**
+
+4. Trên Hostinger: gắn tên miền `vinaduong.vn` vào ứng dụng (Domains).
+5. Ở nơi quản lý DNS: sửa bản ghi `A`/`CNAME` của tên miền từ Vercel sang địa chỉ Hostinger đưa ra. **Giữ nguyên** bản ghi `TXT` của Google Search Console và các bản ghi email. Đợi SSL của Hostinger hoạt động (thường dưới 1 giờ; DNS lan truyền có thể tới 24 giờ, trong lúc đó Vercel vẫn phục vụ một phần khách nên không bị gián đoạn).
+6. Kiểm tra `https://vinaduong.vn/api/health`, đăng nhập trang quản trị, **Cài đặt → Kênh kết nối** bấm *Kiểm tra kết nối* ở từng thẻ, nhắn thử mỗi kênh.
+
+**Sau khi chuyển xong (đợi 1–2 ngày cho DNS ổn định):**
+
+7. Xoá cron trên cron-job.org (Hostinger đã có cron riêng).
+8. Vercel: **Settings → Domains** gỡ tên miền; **Settings → Git** ngắt kết nối repo (hoặc xoá dự án) để không còn hai nơi cùng chạy trên một CSDL.
+9. Google: không phải làm gì. Search Console và Analytics tiếp tục ghi nhận vì tên miền không đổi; vào Search Console xem mục Sitemaps vẫn "Thành công".
+
+**Nếu chọn VPS thay vì gói Hostinger Business:** cần tự cài Node.js 22, trình quản lý tiến trình (PM2 hoặc systemd), máy chủ web có SSL (Caddy hoặc Nginx) và `crontab` cho 2 tác vụ định kỳ. Để VPS **tự cập nhật khi có code mới trên GitHub** mà không cần cron đi kiểm tra: dùng GitHub Actions build bản `standalone` (`npm run build:standalone`) rồi chép lên VPS qua SSH và khởi động lại, hoặc cài bảng điều khiển Coolify/Dokploy trên VPS (kết nối GitHub, tự triển khai). Các bước còn lại (biến môi trường, DNS, kiểm tra kênh) giống như trên.
