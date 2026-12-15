@@ -80,7 +80,7 @@ export function renderStats(r: WebsiteReport) {
     lines.push(`• Chuyển nhân viên: ${nf.format(c.handoffs)} lần · Nhân viên trả lời: ${nf.format(c.staffReplies)} tin`);
     lines.push(`• Khách tiềm năng: <b>${nf.format(c.leads)}</b> (đăng ký trên website: ${nf.format(c.webFormLeads)})`);
   } else {
-    lines.push(`• Lỗi: ${esc(r.chat.error)}`);
+    lines.push(`• Lỗi: ${esc(r.chat.status === "error" ? r.chat.error : r.chat.reason)}`);
   }
   return lines.join("\n");
 }
