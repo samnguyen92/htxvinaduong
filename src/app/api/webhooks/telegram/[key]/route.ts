@@ -4,6 +4,7 @@ import { findChannelByKey, readConfig } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
 import type { TelegramConfig } from "@/lib/channels/types";
 import { handleGroupLink } from "@/lib/notify-groups";
+import { handleCallback, handleStaffLinkStart } from "@/lib/telegram-staff";
 
 // Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
 export const maxDuration = 60;
@@ -22,6 +23,20 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/te
   if (link) {
     after(() =>
       handleGroupLink(channel, link).catch((e) => console.error("[telegram] Lỗi liên kết nhóm nhận báo:", e)),
+    );
+    return Response.json({ ok: true });
+  }
+  // Nhân viên bấm nút "Tiếp nhận" dưới tin báo trong nhóm.
+  const callback = body ? telegram.parseCallbackQuery(body) : null;
+  if (callback) {
+    after(() => handleCallback(channel, callback).catch((e) => console.error("[telegram] Lỗi xử lý nút bấm:", e)));
+    return Response.json({ ok: true });
+  }
+  // Nhân viên mở đường dẫn liên kết tài khoản (không tạo hội thoại khách).
+  const staffLink = body ? telegram.parseStaffLinkStart(body) : null;
+  if (staffLink) {
+    after(() =>
+      handleStaffLinkStart(channel, staffLink).catch((e) => console.error("[telegram] Lỗi liên kết tài khoản nhân viên:", e)),
     );
     return Response.json({ ok: true });
   }

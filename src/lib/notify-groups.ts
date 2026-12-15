@@ -1,9 +1,9 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Channel } from "@/db/schema";
-import { appUrl, readConfig } from "@/lib/channels/store";
+import { appUrl, readConfig, webhookUrl } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
 import { CHANNEL_LABELS, type ChannelType, type TelegramConfig } from "@/lib/channels/types";
 import { INTENT_LABELS, type Intent, type NotifyEvent } from "@/lib/labels";
@@ -87,7 +87,14 @@ export type GroupAlert = {
   /** Đường dẫn trong trang quản trị, ví dụ `/inbox?c=...`. */
   path: string;
   buttonText: string;
+  /** Hội thoại của tin báo: tin được lưu lại để sửa khi có người tiếp nhận. */
+  conversationId?: string;
+  /** Hiện nút "Tiếp nhận" (hội thoại chưa có nhân viên nhận). */
+  takeable?: boolean;
 };
+
+/** Dữ liệu nút "Tiếp nhận" (callback_data của Telegram, tối đa 64 byte). */
+export const TAKE_PREFIX = "take:";
 
 export function maskPhone(phone: string) {
   return phone.length > 6 ? `${phone.slice(0, 4)}***${phone.slice(-3)}` : "***";
@@ -107,13 +114,20 @@ export function matches(group: Pick<NotifyGroup, "enabled" | "events" | "intents
   );
 }
 
-async function sendToGroup(group: NotifyGroup, channel: Channel, html: string, button?: { text: string; url: string }) {
+async function sendToGroup(
+  group: NotifyGroup,
+  channel: Channel,
+  html: string,
+  buttons: telegram.InlineButton[] = [],
+  conversationId?: string,
+) {
   const cfg = readConfig(channel) as TelegramConfig;
   let chatId = group.chatId;
-  const msg = { html, threadId: group.threadId || undefined, button };
+  const msg = { html, threadId: group.threadId || undefined, buttons: buttons.length ? buttons : undefined };
   try {
+    let sent: { messageId: number };
     try {
-      await telegram.sendRich(cfg, chatId, msg);
+      sent = await telegram.sendRich(cfg, chatId, msg);
     } catch (e) {
       // Nhóm thường được nâng cấp thành siêu nhóm thì đổi chat id: cập nhật rồi gửi lại.
       if (!(e instanceof telegram.TelegramError) || !e.migrateToChatId) throw e;
@@ -123,12 +137,18 @@ async function sendToGroup(group: NotifyGroup, channel: Channel, html: string, b
         .set({ chatId })
         .where(eq(schema.notifyGroups.id, group.id))
         .catch(() => {});
-      await telegram.sendRich(cfg, chatId, msg);
+      sent = await telegram.sendRich(cfg, chatId, msg);
     }
     await db
       .update(schema.notifyGroups)
       .set({ lastSentAt: new Date(), lastError: null })
       .where(eq(schema.notifyGroups.id, group.id));
+    if (conversationId) {
+      await db
+        .insert(schema.notifyMessages)
+        .values({ groupId: group.id, conversationId, chatId, messageId: sent.messageId, html })
+        .catch((e) => console.error("[notify-groups] Không lưu được tin đã gửi:", e));
+    }
     return { ok: true as const };
   } catch (e) {
     const raw = e instanceof Error ? e.message : String(e);
@@ -148,9 +168,9 @@ async function sendToGroup(group: NotifyGroup, channel: Channel, html: string, b
 }
 
 /** Nút mở trang quản trị. Telegram chỉ nhận nút https, khi chạy trên máy thì ghi đường dẫn vào tin. */
-function link(path: string, text: string) {
+function link(path: string, text: string): { buttons: telegram.InlineButton[]; suffix: string } {
   const url = `${appUrl()}${path}`;
-  return url.startsWith("https://") ? { button: { text, url }, suffix: "" } : { button: undefined, suffix: `\n🔗 ${url}` };
+  return url.startsWith("https://") ? { buttons: [{ text, url }], suffix: "" } : { buttons: [], suffix: `\n🔗 ${url}` };
 }
 
 async function loadGroups() {
@@ -165,10 +185,14 @@ async function loadGroups() {
 export async function sendGroupAlert(alert: GroupAlert) {
   try {
     const targets = (await loadGroups()).filter(({ group }) => matches(group, alert));
-    const { button, suffix } = link(alert.path, alert.buttonText);
+    const { buttons, suffix } = link(alert.path, alert.buttonText);
+    const all: telegram.InlineButton[] =
+      alert.takeable && alert.conversationId
+        ? [{ text: "✋ Tiếp nhận", data: `${TAKE_PREFIX}${alert.conversationId}` }, ...buttons]
+        : buttons;
     await Promise.all(
       targets.map(({ group, channel }) =>
-        sendToGroup(group, channel, alert.render({ hidePhone: group.hidePhone }) + suffix, button),
+        sendToGroup(group, channel, alert.render({ hidePhone: group.hidePhone }) + suffix, all, alert.conversationId),
       ),
     );
     return targets.length;
@@ -253,6 +277,8 @@ export async function notifyGroupsForConversation(
       channelType,
       path: `/inbox?c=${conversationId}`,
       buttonText: "Mở hội thoại",
+      conversationId,
+      takeable: conv.status === "waiting" || conv.status === "bot",
       render: ({ hidePhone }) => {
         const lines = [`${HEADINGS[kind]} · ${CHANNEL_LABELS[channelType]}`];
         lines.push(`👤 ${e(name)}${phone ? ` · ${hidePhone ? maskPhone(phone) : phone}` : ""}`);
@@ -278,11 +304,89 @@ export async function sendTestToGroup(groupId: string) {
     .innerJoin(schema.channels, eq(schema.channels.id, schema.notifyGroups.channelId))
     .where(eq(schema.notifyGroups.id, groupId));
   if (!row) return { ok: false as const, error: "Không tìm thấy nhóm" };
-  const { button, suffix } = link("/inbox", "Mở hộp thư");
+  const { buttons, suffix } = link("/inbox", "Mở hộp thư");
   return sendToGroup(
     row.group,
     row.channel,
     `✅ <b>Tin thử từ Vinaduong CSKH</b>\nNhóm <b>${telegram.escapeHtml(row.group.title)}</b> đang nhận báo bình thường.${suffix}`,
-    button,
+    buttons,
   );
+}
+
+// ---------- Cập nhật tin đã gửi khi hội thoại đổi trạng thái ----------
+
+/** Chỉ sửa tin gửi trong khoảng này (tin cũ hơn không còn ai xem). */
+const SYNC_WINDOW_MS = 3 * 24 * 3600_000;
+
+/**
+ * Sửa các tin báo đã gửi vào nhóm về một hội thoại cho khớp trạng thái hiện tại:
+ * đã có người tiếp nhận / để bot xử lý / đã đóng thì gỡ nút "Tiếp nhận" và ghi rõ ai làm.
+ * `actorName`: người vừa đổi trạng thái (để ghi "để bot xử lý" / "đóng" bởi ai). Không ném lỗi.
+ */
+export async function syncGroupMessages(conversationId: string, actorName?: string) {
+  try {
+    const conv = await db.query.conversations.findFirst({
+      where: eq(schema.conversations.id, conversationId),
+      columns: { status: true, assignedTo: true },
+    });
+    if (!conv || conv.status === "waiting") return;
+    const assignee =
+      conv.status === "human" && conv.assignedTo
+        ? await db.query.users.findFirst({ where: eq(schema.users.id, conv.assignedTo), columns: { name: true } })
+        : undefined;
+    const state = conv.status === "human" ? `human:${conv.assignedTo ?? ""}` : conv.status;
+    const time = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh" });
+    const by = actorName ? ` (${telegram.escapeHtml(actorName)})` : "";
+    const line =
+      conv.status === "human"
+        ? `✅ <b>${telegram.escapeHtml(assignee?.name ?? actorName ?? "Nhân viên")}</b> đã tiếp nhận lúc ${time}`
+        : conv.status === "bot"
+          ? `🤖 Đã để bot tiếp tục xử lý lúc ${time}${by}`
+          : `☑️ Hội thoại đã đóng lúc ${time}${by}`;
+
+    const rows = await db
+      .select({ msg: schema.notifyMessages, channel: schema.channels })
+      .from(schema.notifyMessages)
+      .innerJoin(schema.notifyGroups, eq(schema.notifyGroups.id, schema.notifyMessages.groupId))
+      .innerJoin(schema.channels, eq(schema.channels.id, schema.notifyGroups.channelId))
+      .where(
+        and(
+          eq(schema.notifyMessages.conversationId, conversationId),
+          ne(schema.notifyMessages.state, state),
+          gt(schema.notifyMessages.createdAt, new Date(Date.now() - SYNC_WINDOW_MS)),
+        ),
+      );
+    if (!rows.length) return;
+    const { buttons } = link(`/inbox?c=${conversationId}`, "Mở hội thoại");
+    await Promise.all(
+      rows.map(async ({ msg, channel }) => {
+        try {
+          const cfg = readConfig(channel) as TelegramConfig;
+          await telegram.editRich(cfg, msg.chatId, msg.messageId, `${msg.html}\n\n${line}`, buttons);
+          await db.update(schema.notifyMessages).set({ state }).where(eq(schema.notifyMessages.id, msg.id));
+        } catch (e) {
+          console.error("[notify-groups] Không sửa được tin trong nhóm:", e instanceof Error ? e.message : e);
+        }
+      }),
+    );
+  } catch (e) {
+    console.error("[notify-groups] Lỗi khi cập nhật tin trong nhóm:", e);
+  }
+}
+
+// ---------- Webhook ----------
+
+/** Đảm bảo webhook của bot nhận cả lượt bấm nút (bot kết nối từ bản cũ chỉ nhận tin nhắn). Không ném lỗi. */
+export async function ensureTelegramWebhook(channel: Channel) {
+  try {
+    const cfg = readConfig(channel) as TelegramConfig;
+    const expected = webhookUrl("telegram", channel.webhookKey);
+    const info = await telegram.getWebhookInfo(cfg.botToken);
+    // Chỉ sửa loại cập nhật; địa chỉ sai thì để mục Kênh kết nối xử lý (tránh trỏ webhook về máy dev).
+    if (info.url === expected && !telegram.webhookUpToDate(info, expected)) {
+      await telegram.setWebhook(cfg, expected, false);
+    }
+  } catch (e) {
+    console.error("[notify-groups] Không kiểm tra được webhook Telegram:", e instanceof Error ? e.message : e);
+  }
 }

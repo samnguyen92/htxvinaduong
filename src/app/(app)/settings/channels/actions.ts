@@ -224,8 +224,9 @@ export async function testChannel(channelId: string): Promise<ActionResult> {
         if (problem) throw new Error(problem);
         const expected = webhookUrl("telegram", channel.webhookKey);
         let info = await telegram.getWebhookInfo(cfg.botToken);
-        if (info.url !== expected) {
-          await telegram.setWebhook(cfg, expected);
+        if (!telegram.webhookUpToDate(info, expected)) {
+          // Đăng ký lại (sai địa chỉ, hoặc bot kết nối từ bản cũ chưa nhận lượt bấm nút): giữ tin khách chưa giao.
+          await telegram.setWebhook(cfg, expected, false);
           info = await telegram.getWebhookInfo(cfg.botToken);
         }
         if (info.last_error_message) throw new Error(`Telegram báo lỗi webhook: ${info.last_error_message}`);
