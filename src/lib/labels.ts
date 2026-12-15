@@ -37,3 +37,13 @@ export const LEAD_STATUS_COLORS: Record<LeadStatus, string> = {
   won: "bg-emerald-600/10 text-emerald-700",
   lost: "bg-neutral-500/10 text-neutral-600",
 };
+
+/** Sự kiện một nhóm chat (Telegram) có thể nhận báo. */
+export const NOTIFY_EVENT_LABELS = {
+  handoff: "Khách cần nhân viên",
+  reminder: "Nhắc lại sau 5 phút chưa ai tiếp nhận",
+  message: "Khách nhắn thêm (khi đang chờ / đang xử lý)",
+  web_lead: "Đăng ký tư vấn trên website",
+} as const;
+export type NotifyEvent = keyof typeof NOTIFY_EVENT_LABELS;
+export const NOTIFY_EVENTS = Object.keys(NOTIFY_EVENT_LABELS) as NotifyEvent[];

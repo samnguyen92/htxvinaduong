@@ -500,6 +500,39 @@ export const pushSubscriptions = pgTable(
   (t) => [index("push_subscriptions_user_idx").on(t.userId)],
 );
 
+/**
+ * Nhóm chat (hiện là nhóm Telegram) nhận tin báo khi khách cần nhân viên, khách đăng ký tư vấn...
+ * Bộ lọc dạng mảng: mảng rỗng = nhận tất cả.
+ */
+export const notifyGroups = pgTable(
+  "notify_groups",
+  {
+    id: id(),
+    /** Bot Telegram (kênh) dùng để gửi vào nhóm. */
+    channelId: uuid("channel_id")
+      .notNull()
+      .references(() => channels.id, { onDelete: "cascade" }),
+    chatId: text("chat_id").notNull(),
+    /** Chủ đề (topic) trong nhóm dạng diễn đàn; chuỗi rỗng = gửi vào nhóm chung. */
+    threadId: text("thread_id").notNull().default(""),
+    title: text("title").notNull(),
+    enabled: boolean("enabled").notNull().default(true),
+    /** Sự kiện nhận báo: handoff | reminder | message | web_lead. */
+    events: text("events").array().notNull().default(["handoff", "reminder", "web_lead"]),
+    /** Nhóm khách (customer_intent) được báo; rỗng = mọi nhóm. */
+    intents: text("intents").array().notNull().default([]),
+    /** Kênh khách nhắn (channel_type) được báo; rỗng = mọi kênh. */
+    channelTypes: text("channel_types").array().notNull().default([]),
+    /** Che số điện thoại khách trong tin báo. */
+    hidePhone: boolean("hide_phone").notNull().default(false),
+    lastSentAt: timestamp("last_sent_at", { withTimezone: true }),
+    lastError: text("last_error"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("notify_groups_chat_uq").on(t.channelId, t.chatId, t.threadId)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;

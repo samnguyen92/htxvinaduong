@@ -3,6 +3,7 @@ import { processIncoming } from "@/lib/channels/inbound";
 import { findChannelByKey, readConfig } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
 import type { TelegramConfig } from "@/lib/channels/types";
+import { handleGroupLink } from "@/lib/notify-groups";
 
 // Trả lời ngay cho nền tảng, phần gọi AI chạy trong after() và cần đủ thời gian.
 export const maxDuration = 60;
@@ -16,6 +17,14 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/te
   if (!telegram.verifyRequest(cfg, request.headers)) return new Response("Forbidden", { status: 403 });
 
   const body = await request.json().catch(() => null);
+  // Lệnh /lienket trong nhóm: liên kết nhóm nhận báo cho nhân viên (bot không trả lời khách trong nhóm).
+  const link = body ? telegram.parseGroupLinkCommand(body, cfg.botUsername) : null;
+  if (link) {
+    after(() =>
+      handleGroupLink(channel, link).catch((e) => console.error("[telegram] Lỗi liên kết nhóm nhận báo:", e)),
+    );
+    return Response.json({ ok: true });
+  }
   const messages = body ? telegram.parseUpdate(body) : [];
   // Trả 200 ngay; xử lý sau để Telegram không gửi lại.
   after(async () => {
