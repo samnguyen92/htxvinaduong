@@ -207,9 +207,17 @@ export async function sendHandoffReminders() {
       ),
     )
     .limit(20);
+  let reminded = 0;
   for (const { id } of due) {
-    await db.update(c).set({ remindedAt: new Date() }).where(eq(c.id, id));
+    // Cron và nhiều trang quản trị có thể gọi cùng lúc: chỉ lượt đánh dấu được mới gửi, tránh nhắc trùng.
+    const claimed = await db
+      .update(c)
+      .set({ remindedAt: new Date() })
+      .where(and(eq(c.id, id), eq(c.status, "waiting"), isNull(c.remindedAt)))
+      .returning({ id: c.id });
+    if (!claimed.length) continue;
     await notifyConversation(id, "reminder");
+    reminded++;
   }
-  return due.length;
+  return reminded;
 }
