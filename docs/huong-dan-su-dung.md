@@ -114,6 +114,16 @@ Mỗi thay đổi được lưu ngay. **Gửi thử** để kiểm tra nhóm; nh
 
 > Khi lọc theo nhóm khách, hệ thống chờ bot xếp nhóm khách xong (tối đa vài giây) rồi mới gửi. Khách chưa đủ thông tin để xếp nhóm thuộc mục *Chưa rõ*: nhóm chỉ chọn vài nhóm khách cụ thể sẽ không nhận những khách này, hãy để một nhóm nhận *Tất cả* để không bỏ sót.
 
+
+### Hỏi thống kê trong nhóm Telegram
+
+Trong nhóm đã liên kết, gõ **/thongke** để xem số liệu hôm nay: người truy cập website, lượt xem, nguồn truy cập, trang xem nhiều, lượt tìm thấy trên Google, hội thoại mới theo kênh, số lần chuyển nhân viên và khách tiềm năng.
+
+- `/thongke homqua`: hôm qua; `/thongke 7`, `/thongke 30`, `/thongke 90`: số ngày gần nhất.
+- Hoặc nhắc tên bot kèm câu hỏi, ví dụ *@tenbot hôm qua có bao nhiêu người vào web?*: bot gửi bảng số liệu của khoảng thời gian trong câu hỏi.
+- Nhóm chưa liên kết sẽ không xem được số liệu.
+- Số liệu website cần kết nối Google Analytics (xem **Cài đặt → Google Analytics**); chưa kết nối thì bot chỉ gửi số liệu tin nhắn.
+
 ---
 
 ## Khách tiềm năng
@@ -172,6 +182,10 @@ Câu trả lời mẫu đã được duyệt, **ưu tiên cao nhất**. Bot tr�
 ---
 
 ## Website
+
+### Thống kê
+
+Lượt truy cập website (Google Analytics), lượt tìm thấy trên Google (Search Console) và số khách nhắn tin / đăng ký, chọn 7, 30 hoặc 90 ngày. Gồm: người truy cập, người mới, lượt xem trang, thời gian trung bình, số người đang xem; nguồn truy cập, trang xem nhiều, thiết bị, khu vực; số lần khách bấm gọi, bấm Zalo, mở khung chat; từ khoá khách tìm trên Google. Số liệu Google được làm mới mỗi 10 phút; Search Console thường trễ 2–3 ngày.
 
 ### Tin tức
 
@@ -242,6 +256,10 @@ Website tự hiện nút chat của bot ở góc phải khi kênh **Chat trên w
 ### Kênh kết nối
 
 Mỗi kênh một thẻ có hướng dẫn từng bước, nút **Kiểm tra kết nối** và công tắc **Bot trả lời** (tắt để tạm ngưng bot trên kênh đó, tin nhắn vẫn được lưu vào Hộp thư). Chi tiết lấy key từng nền tảng: [Hướng dẫn triển khai → Kết nối các kênh](huong-dan-trien-khai.md#8-kết-nối-các-kênh).
+
+### Google Analytics
+
+Nhập **mã đo lường GA4** (G-…) để website tự gắn mã theo dõi; nhập **Property ID**, **trang web trong Search Console** và **tệp khoá JSON của tài khoản dịch vụ** để trang Thống kê và lệnh /thongke đọc được số liệu. Trang cài đặt có hướng dẫn từng bước và nút **Kiểm tra kết nối**. Khoá được mã hoá khi lưu.
 
 ### Người dùng
 

@@ -70,8 +70,10 @@ export async function handleGroupLink(channel: Channel, cmd: telegram.GroupLinkC
     });
   await reply(
     `✅ Đã liên kết nhóm <b>${telegram.escapeHtml(cmd.title)}</b> với Vinaduong CSKH.\n` +
-      "Nhóm sẽ nhận báo khi khách cần nhân viên. Quản trị viên chọn loại tin nhận trong <b>Cài đặt → Thông báo</b>.",
+      "Nhóm sẽ nhận báo khi khách cần nhân viên. Quản trị viên chọn loại tin nhận trong <b>Cài đặt → Thông báo</b>.\n" +
+      "Gõ /thongke để xem số liệu website và tin nhắn hôm nay.",
   );
+  await telegram.setGroupCommands(cfg).catch(() => {});
 }
 
 // ---------- Gửi vào nhóm ----------
@@ -386,6 +388,8 @@ export async function ensureTelegramWebhook(channel: Channel) {
     if (info.url === expected && !telegram.webhookUpToDate(info, expected)) {
       await telegram.setWebhook(cfg, expected, false);
     }
+    // Menu lệnh trong nhóm (/thongke, /lienket) cho các nhóm đã liên kết từ trước.
+    await telegram.setGroupCommands(cfg);
   } catch (e) {
     console.error("[notify-groups] Không kiểm tra được webhook Telegram:", e instanceof Error ? e.message : e);
   }

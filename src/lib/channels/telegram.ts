@@ -220,6 +220,41 @@ export function parseGroupLinkCommand(body: unknown, botUsername?: string): Grou
   };
 }
 
+/** Hỏi thống kê trong nhóm: lệnh `/thongke [kỳ]` hoặc tin nhắc tên bot (`@tenbot hôm qua bao nhiêu khách?`). */
+export type StatsCommand = { chatId: string; threadId: string; text: string };
+
+export function parseStatsCommand(body: unknown, botUsername?: string): StatsCommand | null {
+  const m = (body as Update).message;
+  if (!m || (m.chat.type !== "group" && m.chat.type !== "supergroup")) return null;
+  const raw = (m.text ?? "").trim();
+  let text: string | null = null;
+  const cmd = raw.match(/^\/(?:thongke|stats)(?:@(\w+))?(?:\s+([\s\S]*))?$/i);
+  if (cmd) {
+    if (cmd[1] && botUsername && cmd[1].toLowerCase() !== botUsername.toLowerCase()) return null;
+    text = cmd[2] ?? "";
+  } else if (botUsername && !raw.startsWith("/")) {
+    const mention = `@${botUsername}`.toLowerCase();
+    if (raw.toLowerCase().includes(mention)) text = raw.replace(new RegExp(`@${botUsername}\\b`, "gi"), " ").trim();
+  }
+  if (text == null) return null;
+  return {
+    chatId: String(m.chat.id),
+    threadId: m.is_topic_message && m.message_thread_id ? String(m.message_thread_id) : "",
+    text,
+  };
+}
+
+/** Menu lệnh hiện khi gõ "/" trong nhóm. */
+export async function setGroupCommands(cfg: TelegramConfig) {
+  await call(cfg.botToken, "setMyCommands", {
+    scope: { type: "all_group_chats" },
+    commands: [
+      { command: "thongke", description: "Thống kê website và tin nhắn (vd: /thongke homqua, /thongke 7)" },
+      { command: "lienket", description: "Liên kết nhóm nhận báo (kèm mã)" },
+    ],
+  });
+}
+
 /** Tên hiển thị của người dùng Telegram. */
 function displayName(u?: { first_name?: string; last_name?: string; username?: string }) {
   return [u?.first_name, u?.last_name].filter(Boolean).join(" ") || (u?.username ? `@${u.username}` : "");
