@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireUser } from "@/lib/auth";
 import { sendToChannel } from "@/lib/channels/inbound";
+import { syncGroupMessages } from "@/lib/notify-groups";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -53,6 +55,8 @@ export async function sendStaffReply(conversationId: string, text: string): Prom
       updatedAt: new Date(),
     })
     .where(eq(schema.conversations.id, conv.id));
+  // Tin báo trong nhóm Telegram: ghi ai đã nhận, gỡ nút Tiếp nhận.
+  if (conv.status !== "human") after(() => syncGroupMessages(conv.id, user.name));
   return { ok: true };
 }
 
@@ -82,6 +86,7 @@ export async function setConversationStatus(
     })
     .where(eq(schema.conversations.id, conv.id));
   await note(conv.id, text, user.id);
+  after(() => syncGroupMessages(conv.id, user.name));
   revalidatePath("/inbox");
   return {
     ok: true,

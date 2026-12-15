@@ -47,18 +47,33 @@ export async function getMe(token: string) {
   return call<{ id: number; username: string; first_name: string }>(token, "getMe");
 }
 
-/** Đăng ký URL webhook với Telegram. */
-export async function setWebhook(cfg: TelegramConfig, url: string) {
+/** Loại cập nhật bot cần nhận: tin nhắn và lượt bấm nút (Tiếp nhận) trong nhóm nhận báo. */
+export const ALLOWED_UPDATES = ["message", "callback_query"];
+
+/**
+ * Đăng ký URL webhook với Telegram.
+ * `dropPending`: bỏ các tin chưa giao (khi kết nối bot mới). Khi chỉ đăng ký lại thì giữ để không mất tin khách.
+ */
+export async function setWebhook(cfg: TelegramConfig, url: string, dropPending = true) {
   await call(cfg.botToken, "setWebhook", {
     url,
     secret_token: cfg.secretToken,
-    allowed_updates: ["message"],
-    drop_pending_updates: true,
+    allowed_updates: ALLOWED_UPDATES,
+    drop_pending_updates: dropPending,
   });
 }
 
 export async function getWebhookInfo(token: string) {
-  return call<{ url: string; pending_update_count: number; last_error_message?: string }>(token, "getWebhookInfo");
+  return call<{ url: string; pending_update_count: number; last_error_message?: string; allowed_updates?: string[] }>(
+    token,
+    "getWebhookInfo",
+  );
+}
+
+/** Webhook đã trỏ đúng địa chỉ và nhận đủ loại cập nhật chưa (bot kết nối từ bản cũ chỉ nhận "message"). */
+export function webhookUpToDate(info: { url: string; allowed_updates?: string[] }, expectedUrl: string) {
+  // Không có allowed_updates nghĩa là nhận mặc định mọi loại, trong đó có callback_query.
+  return info.url === expectedUrl && (!info.allowed_updates || ALLOWED_UPDATES.every((u) => info.allowed_updates!.includes(u)));
 }
 
 export async function deleteWebhook(token: string) {
@@ -69,25 +84,67 @@ export async function sendText(cfg: TelegramConfig, chatId: string, text: string
   await call(cfg.botToken, "sendMessage", { chat_id: chatId, text });
 }
 
+/** Nút bên dưới tin: mở đường dẫn (Telegram chỉ nhận https) hoặc gửi lại dữ liệu cho bot khi bấm. */
+export type InlineButton = { text: string; url: string } | { text: string; data: string };
+
 export type RichMessage = {
   /** Văn bản dạng HTML của Telegram (đã escape phần nội dung do khách nhập). */
   html: string;
   /** Chủ đề (topic) trong nhóm dạng diễn đàn. */
   threadId?: string;
-  /** Nút mở đường dẫn bên dưới tin (Telegram chỉ nhận https). */
-  button?: { text: string; url: string };
+  /** Một hàng nút bên dưới tin. */
+  buttons?: InlineButton[];
 };
 
-/** Gửi tin có định dạng vào một chat (dùng cho nhóm nhận báo của nhân viên). */
+function keyboard(buttons?: InlineButton[]) {
+  // Mảng rỗng: gỡ hết nút (khi sửa tin).
+  if (!buttons) return {};
+  return {
+    reply_markup: {
+      inline_keyboard: buttons.length
+        ? [buttons.map((b) => ("url" in b ? { text: b.text, url: b.url } : { text: b.text, callback_data: b.data }))]
+        : [],
+    },
+  };
+}
+
+/** Gửi tin có định dạng vào một chat (dùng cho nhóm nhận báo của nhân viên). Trả về id tin vừa gửi. */
 export async function sendRich(cfg: TelegramConfig, chatId: string, msg: RichMessage) {
-  await call(cfg.botToken, "sendMessage", {
+  const r = await call<{ message_id: number }>(cfg.botToken, "sendMessage", {
     chat_id: chatId,
     text: msg.html,
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
     ...(msg.threadId ? { message_thread_id: Number(msg.threadId) } : {}),
-    ...(msg.button ? { reply_markup: { inline_keyboard: [[{ text: msg.button.text, url: msg.button.url }]] } } : {}),
+    ...keyboard(msg.buttons),
   });
+  return { messageId: r.message_id };
+}
+
+/** Sửa nội dung và nút của một tin bot đã gửi. Bỏ qua lỗi "không có gì thay đổi". */
+export async function editRich(cfg: TelegramConfig, chatId: string, messageId: number, html: string, buttons: InlineButton[]) {
+  try {
+    await call(cfg.botToken, "editMessageText", {
+      chat_id: chatId,
+      message_id: messageId,
+      text: html,
+      parse_mode: "HTML",
+      link_preview_options: { is_disabled: true },
+      ...keyboard(buttons),
+    });
+  } catch (e) {
+    if (e instanceof TelegramError && /message is not modified/i.test(e.message)) return;
+    throw e;
+  }
+}
+
+/** Trả lời lượt bấm nút: hiện chữ ngắn (hoặc hộp thoại) cho đúng người bấm. */
+export async function answerCallback(cfg: TelegramConfig, callbackQueryId: string, text: string, showAlert = false) {
+  await call(cfg.botToken, "answerCallbackQuery", {
+    callback_query_id: callbackQueryId,
+    text: text.slice(0, 200),
+    show_alert: showAlert,
+  }).catch(() => {});
 }
 
 /** Escape ký tự đặc biệt khi chèn nội dung vào tin dạng HTML của Telegram. */
@@ -108,12 +165,18 @@ export function verifyRequest(cfg: TelegramConfig, headers: Headers) {
 
 type Update = {
   update_id: number;
+  callback_query?: {
+    id: string;
+    from: { id: number; first_name?: string; last_name?: string; username?: string };
+    data?: string;
+    message?: { message_id: number; chat: { id: number } };
+  };
   message?: {
     message_id: number;
     chat: { id: number; type: string; title?: string };
     message_thread_id?: number;
     is_topic_message?: boolean;
-    from?: { first_name?: string; last_name?: string; username?: string };
+    from?: { id?: number; first_name?: string; last_name?: string; username?: string };
     text?: string;
     caption?: string;
   };
@@ -154,5 +217,47 @@ export function parseGroupLinkCommand(body: unknown, botUsername?: string): Grou
     threadId: m.is_topic_message && m.message_thread_id ? String(m.message_thread_id) : "",
     title: m.chat.title || "Nhóm Telegram",
     code: match[2] ?? "",
+  };
+}
+
+/** Tên hiển thị của người dùng Telegram. */
+function displayName(u?: { first_name?: string; last_name?: string; username?: string }) {
+  return [u?.first_name, u?.last_name].filter(Boolean).join(" ") || (u?.username ? `@${u.username}` : "");
+}
+
+/** Nhân viên mở đường dẫn liên kết (t.me/bot?start=lk_MÃ): liên kết tài khoản Telegram với tài khoản quản trị. */
+export type StaffLinkStart = { chatId: string; telegramUserId: string; name: string; token: string };
+
+export const STAFF_LINK_PREFIX = "lk_";
+
+export function parseStaffLinkStart(body: unknown): StaffLinkStart | null {
+  const m = (body as Update).message;
+  if (!m || m.chat.type !== "private" || !m.from) return null;
+  const match = (m.text ?? "").trim().match(new RegExp(`^/start\\s+${STAFF_LINK_PREFIX}([A-Za-z0-9_-]{8,60})$`));
+  if (!match) return null;
+  if (m.from.id == null) return null;
+  return { chatId: String(m.chat.id), telegramUserId: String(m.from.id), name: displayName(m.from), token: match[1]! };
+}
+
+/** Lượt bấm nút dưới tin bot gửi. */
+export type CallbackQuery = {
+  id: string;
+  telegramUserId: string;
+  name: string;
+  data: string;
+  chatId?: string;
+  messageId?: number;
+};
+
+export function parseCallbackQuery(body: unknown): CallbackQuery | null {
+  const q = (body as Update).callback_query;
+  if (!q?.id || !q.data) return null;
+  return {
+    id: q.id,
+    telegramUserId: String(q.from.id),
+    name: displayName(q.from),
+    data: q.data,
+    chatId: q.message ? String(q.message.chat.id) : undefined,
+    messageId: q.message?.message_id,
   };
 }

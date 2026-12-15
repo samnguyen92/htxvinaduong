@@ -109,6 +109,9 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(),
   role: userRole("role").notNull().default("staff"),
   active: boolean("active").notNull().default(true),
+  /** Tài khoản Telegram đã liên kết (id người dùng Telegram), để bấm "Tiếp nhận" ngay trong nhóm nhận báo. */
+  telegramUserId: text("telegram_user_id").unique(),
+  telegramName: text("telegram_name"),
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -531,6 +534,31 @@ export const notifyGroups = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("notify_groups_chat_uq").on(t.channelId, t.chatId, t.threadId)],
+);
+
+/**
+ * Tin báo về một hội thoại đã gửi vào nhóm, để sửa lại khi có người tiếp nhận / để bot xử lý / đóng
+ * (gỡ nút Tiếp nhận, ghi ai đã nhận).
+ */
+export const notifyMessages = pgTable(
+  "notify_messages",
+  {
+    id: id(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => notifyGroups.id, { onDelete: "cascade" }),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => conversations.id, { onDelete: "cascade" }),
+    chatId: text("chat_id").notNull(),
+    messageId: integer("message_id").notNull(),
+    /** Nội dung HTML gốc của tin, để sửa lại mà vẫn giữ nguyên phần đầu. */
+    html: text("html").notNull(),
+    /** Trạng thái đã thể hiện trên tin: open | human:<userId> | bot | closed. */
+    state: text("state").notNull().default("open"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notify_messages_conversation_idx").on(t.conversationId, t.createdAt)],
 );
 
 export type User = typeof users.$inferSelect;

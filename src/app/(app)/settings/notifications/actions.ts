@@ -5,7 +5,10 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { NOTIFY_EVENTS } from "@/lib/labels";
-import { createLinkCode, sendTestToGroup } from "@/lib/notify-groups";
+import { readConfig } from "@/lib/channels/store";
+import type { TelegramConfig } from "@/lib/channels/types";
+import { createLinkCode, ensureTelegramWebhook, sendTestToGroup } from "@/lib/notify-groups";
+import { createStaffLink, unlinkStaffTelegram } from "@/lib/telegram-staff";
 import { sendPush } from "@/lib/push";
 import { channelType, customerIntent } from "@/db/schema";
 
@@ -71,11 +74,10 @@ export async function sendTestPush(): Promise<ActionResult> {
 /** Tạo mã liên kết nhóm mới (dùng một lần, 30 phút). */
 export async function createGroupLinkCode(): Promise<ActionResult & { code?: string; expiresAt?: number }> {
   await requireAdmin();
-  const telegramChannel = await db.query.channels.findFirst({
-    where: eq(schema.channels.type, "telegram"),
-    columns: { id: true },
-  });
+  const telegramChannel = await db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") });
   if (!telegramChannel) return { ok: false, error: "Chưa kết nối bot Telegram trong Cài đặt → Kênh kết nối." };
+  // Bot kết nối từ bản cũ chưa nhận lượt bấm nút "Tiếp nhận": đăng ký lại webhook.
+  await ensureTelegramWebhook(telegramChannel);
   const c = await createLinkCode();
   return { ok: true, ...c };
 }
@@ -115,4 +117,23 @@ export async function testNotifyGroup(id: string): Promise<ActionResult> {
   await requireAdmin();
   const r = await sendTestToGroup(id);
   return r.ok ? { ok: true, message: "Đã gửi tin thử vào nhóm" } : { ok: false, error: r.error };
+}
+
+// ---------- Liên kết Telegram của từng nhân viên ----------
+
+/** Tạo đường dẫn mở bot Telegram để liên kết tài khoản của người đang đăng nhập. */
+export async function createTelegramLink(): Promise<ActionResult & { url?: string; expiresAt?: number }> {
+  const user = await requireUser();
+  const channel = await db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") });
+  const botUsername = channel ? (readConfig(channel) as TelegramConfig).botUsername : undefined;
+  if (!channel || !botUsername) return { ok: false, error: "Hệ thống chưa kết nối bot Telegram. Nhờ quản trị viên kết nối trong Kênh kết nối." };
+  await ensureTelegramWebhook(channel);
+  const link = await createStaffLink(user.id, botUsername);
+  return { ok: true, ...link };
+}
+
+export async function unlinkTelegram(): Promise<ActionResult> {
+  const user = await requireUser();
+  await unlinkStaffTelegram(user.id);
+  return { ok: true, message: "Đã huỷ liên kết Telegram" };
 }

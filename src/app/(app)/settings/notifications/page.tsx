@@ -8,13 +8,39 @@ import { vapidPublicKey } from "@/lib/push";
 import { PageHeader } from "@/components/page-header";
 import { NotificationSettings } from "./notification-settings";
 import { NotifyGroups, type GroupView } from "./notify-groups";
+import { TelegramAccount } from "./telegram-account";
+import { pendingStaffLink } from "@/lib/telegram-staff";
+
+/** Liên kết Telegram của người đang đăng nhập (để bấm Tiếp nhận trong nhóm). */
+async function loadTelegramAccount(userId: string) {
+  const [channel, me, pending] = await Promise.all([
+    db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") }),
+    db.query.users.findFirst({
+      where: eq(schema.users.id, userId),
+      columns: { telegramUserId: true, telegramName: true },
+    }),
+    pendingStaffLink(userId),
+  ]);
+  const botUsername = channel ? ((readConfig(channel) as TelegramConfig).botUsername ?? null) : null;
+  return {
+    botUsername,
+    linked: !!me?.telegramUserId,
+    telegramName: me?.telegramName ?? null,
+    pendingUntil: me?.telegramUserId ? null : pending,
+  };
+}
 
 /** Dữ liệu cho mục Nhóm Telegram nhận báo (chỉ quản trị viên). */
 async function loadGroupSettings() {
-  const [channel, groups, link] = await Promise.all([
+  const [channel, groups, link, staff] = await Promise.all([
     db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") }),
     db.query.notifyGroups.findMany({ orderBy: asc(schema.notifyGroups.createdAt) }),
     getLinkCode(),
+    db.query.users.findMany({
+      where: eq(schema.users.active, true),
+      orderBy: asc(schema.users.name),
+      columns: { name: true, telegramUserId: true },
+    }),
   ]);
   const botUsername = channel ? ((readConfig(channel) as TelegramConfig).botUsername ?? null) : null;
   const views: GroupView[] = groups.map((g) => ({
@@ -29,14 +55,20 @@ async function loadGroupSettings() {
     lastSentAt: g.lastSentAt?.toISOString() ?? null,
     lastError: g.lastError,
   }));
-  return { hasTelegram: !!channel, botUsername, groups: views, link };
+  return {
+    hasTelegram: !!channel,
+    botUsername,
+    groups: views,
+    link,
+    staff: staff.map((u) => ({ name: u.name, linked: !!u.telegramUserId })),
+  };
 }
 
 export const metadata = { title: "Thông báo" };
 
 export default async function NotificationsPage() {
   const user = await requireUser();
-  const [publicKey, devices, groupSettings] = await Promise.all([
+  const [publicKey, devices, groupSettings, telegramAccount] = await Promise.all([
     vapidPublicKey(),
     db.query.pushSubscriptions.findMany({
       where: eq(schema.pushSubscriptions.userId, user.id),
@@ -44,6 +76,7 @@ export default async function NotificationsPage() {
       columns: { id: true, endpoint: true, device: true, createdAt: true, lastSuccessAt: true },
     }),
     user.role === "admin" ? loadGroupSettings() : null,
+    loadTelegramAccount(user.id),
   ]);
 
   return (
@@ -62,6 +95,7 @@ export default async function NotificationsPage() {
           lastSuccessAt: d.lastSuccessAt?.toISOString() ?? null,
         }))}
       />
+      {telegramAccount.botUsername && <TelegramAccount {...telegramAccount} botUsername={telegramAccount.botUsername} />}
       {groupSettings && <NotifyGroups {...groupSettings} />}
     </>
   );

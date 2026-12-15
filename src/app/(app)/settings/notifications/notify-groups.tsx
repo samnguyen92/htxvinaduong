@@ -32,6 +32,8 @@ type Props = {
   botUsername: string | null;
   groups: GroupView[];
   link: { code: string; expiresAt: number } | null;
+  /** Nhân viên đang hoạt động và đã liên kết Telegram chưa (để bấm Tiếp nhận trong nhóm). */
+  staff: { name: string; linked: boolean }[];
 };
 
 function fmt(iso: string) {
@@ -205,7 +207,7 @@ function GroupItem({ group }: { group: GroupView }) {
   );
 }
 
-export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLink }: Props) {
+export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLink, staff }: Props) {
   const router = useRouter();
   const [link, setLink] = useState(initialLink);
   const [busy, start] = useTransition();
@@ -280,6 +282,22 @@ export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLi
                     <GroupItem key={g.id} group={g} />
                   ))}
                 </ul>
+              )}
+
+              {groups.length > 0 && (
+                <div className="grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
+                  <p>
+                    Dưới mỗi tin báo có nút <b>✋ Tiếp nhận</b>. Nhân viên bấm được sau khi liên kết Telegram ở mục{" "}
+                    <b>Telegram của bạn</b> phía trên (mỗi người tự làm một lần).
+                  </p>
+                  <p className="flex flex-wrap gap-1.5">
+                    {staff.map((u) => (
+                      <Badge key={u.name} variant={u.linked ? "secondary" : "outline"} className={u.linked ? "" : "opacity-60"}>
+                        {u.linked ? "✓" : "○"} {u.name}
+                      </Badge>
+                    ))}
+                  </p>
+                </div>
               )}
 
               {link ? (

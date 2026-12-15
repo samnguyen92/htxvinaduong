@@ -103,6 +103,13 @@ Ngoài thông báo trên từng thiết bị, bot Telegram có thể **nhắn v�
 | Kênh khách nhắn | *Tất cả* hoặc chọn Zalo / Facebook / Telegram / Website (form đăng ký tư vấn tính là Website) |
 | Che số điện thoại khách | Hiện dạng `0912***678`, dùng cho nhóm có người ngoài |
 
+**Tiếp nhận ngay trong Telegram:** dưới mỗi tin báo khách cần nhân viên có nút **✋ Tiếp nhận**.
+- Mỗi nhân viên liên kết Telegram **một lần**: **Cài đặt → Thông báo → Telegram của bạn → Liên kết Telegram**. Telegram mở cuộc trò chuyện với bot, bấm **Start** (Bắt đầu), bot trả lời "Đã liên kết…" là xong.
+- Bấm **Tiếp nhận**: hội thoại chuyển sang *Nhân viên đang xử lý*, bot dừng trả lời khách đó. Tin trong nhóm đổi thành "✅ *Tên bạn* đã tiếp nhận lúc …" và mất nút, người khác bấm sau sẽ thấy ai đã nhận trước.
+- Trả lời khách vẫn làm trong **Hộp thư** (bấm *Mở hội thoại*).
+- Thao tác trong Hộp thư cũng cập nhật tin trong nhóm: *Tiếp nhận* hoặc nhắn cho khách (ghi ai nhận), *Để bot xử lý* / *Trả cho bot*, *Đóng*.
+- Người chưa liên kết Telegram bấm nút sẽ thấy hướng dẫn liên kết. Quản trị viên xem ai đã liên kết ở cuối mục Nhóm Telegram nhận báo.
+
 Mỗi thay đổi được lưu ngay. **Gửi thử** để kiểm tra nhóm; nhóm gửi lỗi (ví dụ bot bị xoá khỏi nhóm) hiện dòng chữ đỏ, thêm lại bot rồi liên kết lại. Tắt công tắc **Nhận báo** để tạm dừng một nhóm, **Gỡ** để bỏ hẳn.
 
 > Khi lọc theo nhóm khách, hệ thống chờ bot xếp nhóm khách xong (tối đa vài giây) rồi mới gửi. Khách chưa đủ thông tin để xếp nhóm thuộc mục *Chưa rõ*: nhóm chỉ chọn vài nhóm khách cụ thể sẽ không nhận những khách này, hãy để một nhóm nhận *Tất cả* để không bỏ sót.
