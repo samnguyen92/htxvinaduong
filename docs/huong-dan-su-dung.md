@@ -122,6 +122,7 @@ Trong nhóm đã liên kết, gõ **/thongke** để xem số liệu hôm nay: n
 - `/thongke homqua`: hôm qua; `/thongke 7`, `/thongke 30`, `/thongke 90`: số ngày gần nhất.
 - Hoặc nhắc tên bot kèm câu hỏi, ví dụ *@tenbot hôm qua có bao nhiêu người vào web?*: bot gửi bảng số liệu của khoảng thời gian trong câu hỏi.
 - Nhóm chưa liên kết sẽ không xem được số liệu.
+- Nếu nhóm có nhiều bot mà gõ `/thongke` không thấy trả lời, gõ `/thongke@tenbot` (hoặc chọn lệnh từ menu khi gõ `/`).
 - Số liệu website cần kết nối Google Analytics (xem **Cài đặt → Google Analytics**); chưa kết nối thì bot chỉ gửi số liệu tin nhắn.
 
 ---
