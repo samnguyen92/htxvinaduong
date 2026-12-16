@@ -9,6 +9,7 @@ type ChannelType = keyof typeof CHANNEL_LABELS;
 
 const CHANNEL_STYLE: Record<ChannelType, { short: string; className: string }> = {
   zalo: { short: "Zalo", className: "bg-[#0068ff] text-white" },
+  zalo_bot: { short: "Zalo Bot", className: "bg-[#0068ff] text-white" },
   facebook: { short: "Messenger", className: "bg-[#0866ff] text-white" },
   telegram: { short: "Telegram", className: "bg-[#229ed9] text-white" },
   web: { short: "Website", className: "bg-neutral-800 text-white" },

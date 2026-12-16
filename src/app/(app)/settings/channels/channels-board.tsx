@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  Bot,
   Check,
   CheckCircle2,
   Copy,
@@ -32,6 +33,7 @@ import {
   saveTelegram,
   saveWeb,
   saveZalo,
+  saveZaloBot,
   setChannelEnabled,
   startZaloAuth,
   testChannel,
@@ -48,6 +50,7 @@ type Base = {
 };
 export type ChannelView =
   | (Base & { type: "telegram"; botUsername: string | null })
+  | (Base & { type: "zalo_bot"; botName: string | null })
   | (Base & { type: "facebook"; pageName: string | null; verifyToken: string; hasAppSecret: boolean })
   | (Base & { type: "zalo"; appId: string; oaName: string | null; authorized: boolean; hasOaSecret: boolean })
   | (Base & { type: "web"; key: string; title: string; color: string; allowedOrigins: string[] });
@@ -92,6 +95,7 @@ export function ChannelsBoard({
         </div>
       )}
       <ZaloCard channel={channels.zalo} appUrl={appUrl} />
+      <ZaloBotCard channel={channels.zalo_bot} />
       <FacebookCard channel={channels.facebook} />
       <TelegramCard channel={channels.telegram} />
       <WebCard channel={channels.web} appUrl={appUrl} />
@@ -489,6 +493,67 @@ function TelegramCard({ channel }: { channel?: Extract<ChannelView, { type: "tel
             autoComplete="off"
             required
             placeholder={channel ? "Dán token mới để đổi bot" : "123456789:AA…"}
+          />
+        </div>
+        <Button type="submit" disabled={pending}>
+          {pending && <Loader2 className="animate-spin" />} {channel ? "Cập nhật" : "Lưu và kết nối"}
+        </Button>
+        <div className="basis-full">
+          <FormError state={state} />
+        </div>
+      </form>
+    </ChannelShell>
+  );
+}
+
+// ---------- Zalo Bot ----------
+
+function ZaloBotCard({ channel }: { channel?: Extract<ChannelView, { type: "zalo_bot" }> }) {
+  const [state, action, pending] = useSaveForm(saveZaloBot);
+  return (
+    <ChannelShell
+      icon={<Bot className="size-5" />}
+      iconClass="bg-[#0068ff]"
+      title="Zalo Bot"
+      description={
+        channel?.botName
+          ? `Đang kết nối ${channel.botName}.`
+          : "Bot Zalo tạo bằng tài khoản Zalo cá nhân (Zalo Bot Creator), không cần Official Account. Bot tự trả lời, chỉ báo nhân viên khi khách cần gặp người."
+      }
+      channel={channel}
+    >
+      <Guide title="Hướng dẫn tạo Zalo Bot" defaultOpen={!channel}>
+        <li>
+          Trên điện thoại, mở <ExtLink href="https://zalo.me/s/botcreator/">Zalo Bot Creator</ExtLink> (hoặc trong Zalo tìm
+          “Zalo Bot Manager” → <b>Tạo bot</b>).
+        </li>
+        <li>
+          Đặt tên bot (bắt buộc bắt đầu bằng chữ <b>Bot</b>, ví dụ <code>Bot Vinaduong</code>), ảnh đại diện, mô tả rồi bấm{" "}
+          <b>Tạo Bot</b>.
+        </li>
+        <li>
+          Zalo gửi <b>Bot Token</b> (dạng <code>123456789:abc…</code>) vào tin nhắn Zalo của bạn. Dán vào ô dưới đây và bấm
+          Lưu, hệ thống tự đăng ký webhook.
+        </li>
+        <li>
+          Gửi đường dẫn hoặc mã QR của bot (trong trang thông tin bot của Zalo Bot Creator) cho khách, hoặc gắn lên website.
+          Khách nhắn cho bot là bot trả lời ngay.
+        </li>
+        <li>
+          Gói miễn phí (Basic) giới hạn <b>50 người dùng mỗi bot</b> và <b>3.000 tin nhắn mỗi tháng</b>. Khi cần nhiều hơn,
+          nâng gói trong Zalo Bot Creator hoặc chuyển sang Zalo OA.
+        </li>
+      </Guide>
+      <form onSubmit={action} className="flex flex-wrap items-end gap-3">
+        <div className="grid min-w-64 flex-1 gap-1.5">
+          <Label htmlFor="zb-token">Bot token</Label>
+          <Input
+            id="zb-token"
+            name="botToken"
+            type="password"
+            autoComplete="off"
+            required
+            placeholder={channel ? "Dán token mới để đổi bot" : "123456789:abc…"}
           />
         </div>
         <Button type="submit" disabled={pending}>

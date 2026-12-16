@@ -27,6 +27,15 @@ export type TelegramConfig = {
   botUsername?: string;
 };
 
+export type ZaloBotConfig = {
+  botToken: string;
+  /** Chuỗi ngẫu nhiên Zalo gửi kèm header X-Bot-Api-Secret-Token để xác thực webhook. */
+  secretToken: string;
+  /** Tên tài khoản bot (account_name trong getMe). */
+  botName?: string;
+  botId?: string;
+};
+
 export type FacebookConfig = {
   pageId: string;
   pageName?: string;
@@ -60,6 +69,7 @@ export type WebConfig = {
 
 export type ChannelConfigMap = {
   telegram: TelegramConfig;
+  zalo_bot: ZaloBotConfig;
   facebook: FacebookConfig;
   zalo: ZaloConfig;
   web: WebConfig;
@@ -69,6 +79,7 @@ export const CHANNEL_LABELS: Record<ChannelType, string> = {
   zalo: "Zalo OA",
   facebook: "Facebook Messenger",
   telegram: "Telegram",
+  zalo_bot: "Zalo Bot",
   web: "Chat trên website",
 };
 
@@ -77,5 +88,6 @@ export const MAX_MESSAGE_LENGTH: Record<ChannelType, number> = {
   telegram: 4000,
   facebook: 1900,
   zalo: 1900,
+  zalo_bot: 1900,
   web: 10000,
 };

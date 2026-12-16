@@ -3,7 +3,7 @@ import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
 import { getDefaultBot } from "@/lib/bots";
 import { appUrl, readConfig, webhookUrl } from "@/lib/channels/store";
-import type { FacebookConfig, TelegramConfig, WebConfig, ZaloConfig } from "@/lib/channels/types";
+import type { FacebookConfig, TelegramConfig, WebConfig, ZaloBotConfig, ZaloConfig } from "@/lib/channels/types";
 import { PageHeader } from "@/components/page-header";
 import { ChannelsBoard, type Views } from "./channels-board";
 
@@ -32,6 +32,11 @@ export default async function Page(props: PageProps<"/settings/channels">) {
       case "telegram": {
         const cfg = readConfig(c) as TelegramConfig;
         views.telegram = { ...base, type: "telegram", botUsername: cfg.botUsername ?? null };
+        break;
+      }
+      case "zalo_bot": {
+        const cfg = readConfig(c) as ZaloBotConfig;
+        views.zalo_bot = { ...base, type: "zalo_bot", botName: cfg.botName ?? null };
         break;
       }
       case "facebook": {
@@ -77,7 +82,7 @@ export default async function Page(props: PageProps<"/settings/channels">) {
     <>
       <PageHeader
         title="Kênh kết nối"
-        description="Kết nối bot với Zalo OA, Facebook Messenger, Telegram và website. Làm theo hướng dẫn trong từng thẻ."
+        description="Kết nối bot với Zalo OA, Zalo Bot, Facebook Messenger, Telegram và website. Làm theo hướng dẫn trong từng thẻ."
       />
       <ChannelsBoard
         channels={views}

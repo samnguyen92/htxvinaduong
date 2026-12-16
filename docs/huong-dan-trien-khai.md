@@ -1,6 +1,6 @@
 # Hướng dẫn triển khai
 
-Tài liệu này hướng dẫn đưa hệ thống **Vinaduong CSKH** lên Internet để Zalo, Facebook và Telegram gửi được tin nhắn về, từ con số 0 tới lúc bot trả lời khách thật.
+Tài liệu này hướng dẫn đưa hệ thống **Vinaduong CSKH** lên Internet để Zalo OA, Zalo Bot, Facebook và Telegram gửi được tin nhắn về, từ con số 0 tới lúc bot trả lời khách thật.
 
 Có hai lựa chọn máy chủ, **cả hai đều tự lấy code từ GitHub** (`samnguyen92/htxvinaduong`, nhánh `main`) và tự triển khai lại mỗi khi có commit mới:
 
@@ -198,7 +198,7 @@ Kết quả đúng có dạng `{"ok":true,"reminded":0}`. Xem thêm [Bước 7.1
 1. **Project → Settings → Domains → Add**, nhập `vinaduong.vn`. Vercel gợi ý thêm `www.vinaduong.vn` chuyển hướng về tên miền chính: đồng ý.
 2. Vào nơi quản lý DNS của tên miền (nhà đăng ký tên miền, hoặc hPanel nếu tên miền ở Hostinger), thêm bản ghi đúng như Vercel hiển thị (thường là bản ghi `A` cho tên miền chính và `CNAME` cho `www`). Đợi Vercel báo **Valid Configuration** và có SSL (vài phút đến vài giờ).
 3. **Settings → Environment Variables:** sửa `APP_URL` thành `https://vinaduong.vn` → **Deployments → ⋯ → Redeploy**.
-4. Từ đây mọi đường dẫn webhook, sitemap, Google… đều dùng tên miền riêng. Nếu đã lỡ kết nối kênh khi còn dùng `*.vercel.app`: vào **Cài đặt → Kênh kết nối**, bấm *Kiểm tra kết nối* ở thẻ Telegram (tự đăng ký lại), cập nhật lại URL webhook bên Zalo và Facebook theo đường dẫn mới hiển thị trong thẻ.
+4. Từ đây mọi đường dẫn webhook, sitemap, Google… đều dùng tên miền riêng. Nếu đã lỡ kết nối kênh khi còn dùng `*.vercel.app`: vào **Cài đặt → Kênh kết nối**, bấm *Kiểm tra kết nối* ở thẻ Telegram và Zalo Bot (tự đăng ký lại), cập nhật lại URL webhook bên Zalo và Facebook theo đường dẫn mới hiển thị trong thẻ.
 
 > Nếu website cũ của HTX đang chạy ở tên miền này (ví dụ WordPress), trỏ DNS sang Vercel là thay website cũ. Có thể dùng tên miền phụ (ví dụ `moi.vinaduong.vn`) để chạy thử trước, nhưng nhớ đổi sang tên miền chính **trước khi** khai báo với Google Search Console.
 
@@ -343,6 +343,18 @@ Cần là quản trị viên Fanpage.
 5. Quay lại Meta, phần **Định cấu hình Webhook**: dán Callback URL + Verify token → **Xác minh và lưu**; bật trường `messages` và `messaging_postbacks`.
 6. Trong chế độ phát triển, chỉ người có vai trò trong ứng dụng nhắn thử được. Để khách thật nhắn được: gửi **App Review** xin quyền `pages_messaging`, sau đó chuyển ứng dụng sang **Live**.
 
+### 8.5. Zalo Bot (Zalo Bot Creator)
+
+Bot Zalo tạo bằng **tài khoản Zalo cá nhân**, không cần Zalo OA, không cần xác thực tên miền hay giấy phép kinh doanh. Cách làm giống Telegram: chỉ cần token. Bot tự trả lời khách; khi khách cần gặp người (hoặc bot không trả lời được), hội thoại chuyển sang trạng thái chờ nhân viên và hệ thống báo nhân viên như mọi kênh khác (thông báo đẩy, nhóm Telegram nhận báo). Nhân viên trả lời ngay trong **Hộp thư**, tin được gửi qua Zalo Bot tới khách.
+
+1. Trên điện thoại, mở [Zalo Bot Creator](https://zalo.me/s/botcreator/) (hoặc trong Zalo tìm *Zalo Bot Manager* → **Tạo bot**).
+2. Đặt tên bot, **bắt buộc bắt đầu bằng chữ "Bot"** (ví dụ `Bot Vinaduong`), chọn ảnh đại diện, mô tả → **Tạo Bot**.
+3. Zalo gửi **Bot Token** (dạng `123456789:abc…`) vào tin nhắn Zalo của bạn.
+4. Trong hệ thống: **Cài đặt → Kênh kết nối → Zalo Bot**, dán token, bấm **Lưu và kết nối**. Hệ thống tự đăng ký webhook và Zalo gọi thử ngay; nếu Zalo không gọi được, thẻ báo rõ lý do.
+5. Lấy đường dẫn / mã QR của bot trong trang thông tin bot ở Zalo Bot Creator, gửi cho khách hoặc gắn lên website (Website → Thông tin chung → link Zalo). Dùng một tài khoản Zalo khác nhắn thử.
+
+**Giới hạn gói miễn phí (Basic):** tối đa **50 người dùng** mỗi bot và **3.000 tin nhắn mỗi tháng** (tính cả tin bot và nhân viên gửi). Hết lượt tin, thẻ Zalo Bot báo lỗi "đã dùng hết số tin nhắn miễn phí trong tháng". Phù hợp để bắt đầu hoặc chăm sóc nhóm khách quen; khi đông khách hãy nâng gói trong Zalo Bot Creator hoặc dùng [Zalo OA](#83-zalo-official-account). Bot chỉ trả lời tin nhắn riêng, không trả lời trong nhóm Zalo, và chỉ nhắn được cho khách đã nhắn bot trước.
+
 ---
 
 ## 9. Cập nhật phiên bản mới
@@ -385,6 +397,9 @@ Quay lại bản trước: Vercel → **Deployments** → chọn bản cũ → *
 | Facebook không xác minh được webhook | Verify token sai / chưa lưu kênh trong hệ thống trước | Lưu kênh trước, sao chép đúng Callback URL + Verify token |
 | Facebook: chỉ admin nhắn được | Ứng dụng chưa Live / chưa duyệt `pages_messaging` | Gửi App Review |
 | Zalo: "Phiên kết nối đã hết hạn" | Bấm Kết nối hai lần / mở nhiều tab | Bấm **Kết nối với Zalo** lại một lần |
+| Zalo Bot: "Bot token Zalo không hợp lệ" | Token đã được đặt lại trong Zalo Bot Creator | Lấy token mới (Zalo Bot Creator → Cài đặt), dán vào thẻ Zalo Bot, bấm **Cập nhật** |
+| Zalo Bot: "Zalo gọi thử webhook không thành công" | `APP_URL` sai / chưa HTTPS, tên miền chuyển hướng (ví dụ có và không có `www`), tường lửa chặn | Sửa `APP_URL` đúng địa chỉ cuối cùng (không chuyển hướng), redeploy, bấm *Kiểm tra kết nối* |
+| Zalo Bot: "đã dùng hết số tin nhắn miễn phí trong tháng" | Gói Basic chỉ có 3.000 tin/tháng | Chờ sang tháng, nâng gói trong Zalo Bot Creator hoặc chuyển khách sang Zalo OA |
 | Zalo: thẻ báo lỗi token | Refresh token hết hạn (OA quá lâu không hoạt động, cron chưa chạy) | Bấm **Cấp quyền lại**; kiểm tra Cron Jobs |
 | Nhóm Telegram không nhận báo | Bot bị xoá khỏi nhóm, nhóm bị tắt, hoặc bộ lọc nhóm khách / kênh không khớp | Xem dòng lỗi đỏ dưới tên nhóm ở Cài đặt → Thông báo, bấm *Gửi thử*; kiểm tra các mục *Nhận báo khi*, *Nhóm khách*, *Kênh* |
 | Bấm *Tiếp nhận* trong nhóm mà nút cứ xoay, không có phản hồi | Webhook của bot chưa nhận lượt bấm nút (bot kết nối từ bản cũ) | Kênh kết nối → thẻ Telegram → *Kiểm tra kết nối* (tự đăng ký lại) |

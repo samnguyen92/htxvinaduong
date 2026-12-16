@@ -11,8 +11,16 @@ import { notifyConversation } from "@/lib/push";
 import * as facebook from "./facebook";
 import { readConfig, setStatus, splitMessage } from "./store";
 import * as telegram from "./telegram";
-import { MAX_MESSAGE_LENGTH, type FacebookConfig, type IncomingMessage, type TelegramConfig, type ZaloConfig } from "./types";
+import {
+  MAX_MESSAGE_LENGTH,
+  type FacebookConfig,
+  type IncomingMessage,
+  type TelegramConfig,
+  type ZaloBotConfig,
+  type ZaloConfig,
+} from "./types";
 import * as zalo from "./zalo";
+import * as zaloBot from "./zalo-bot";
 
 /** Gửi tin nhắn văn bản tới khách trên kênh tương ứng. Kênh web không cần gửi (widget tự tải tin mới). */
 export async function sendToChannel(channel: Channel, externalUserId: string, text: string) {
@@ -21,6 +29,11 @@ export async function sendToChannel(channel: Channel, externalUserId: string, te
     case "telegram": {
       const cfg = readConfig(channel) as TelegramConfig;
       for (const p of parts) await telegram.sendText(cfg, externalUserId, p);
+      break;
+    }
+    case "zalo_bot": {
+      const cfg = readConfig(channel) as ZaloBotConfig;
+      for (const p of parts) await zaloBot.sendText(cfg, externalUserId, p);
       break;
     }
     case "facebook": {
@@ -41,6 +54,7 @@ export async function sendToChannel(channel: Channel, externalUserId: string, te
 
 async function showTyping(channel: Channel, externalUserId: string) {
   if (channel.type === "telegram") await telegram.sendTyping(readConfig(channel) as TelegramConfig, externalUserId);
+  if (channel.type === "zalo_bot") await zaloBot.sendTyping(readConfig(channel) as ZaloBotConfig, externalUserId);
   if (channel.type === "facebook") await facebook.sendTyping(readConfig(channel) as FacebookConfig, externalUserId);
 }
 

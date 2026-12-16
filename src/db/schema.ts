@@ -34,6 +34,7 @@ export const channelType = pgEnum("channel_type", [
   "zalo",
   "facebook",
   "telegram",
+  "zalo_bot",
   "web",
 ]);
 export const channelStatus = pgEnum("channel_status", [

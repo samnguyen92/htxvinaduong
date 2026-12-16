@@ -7,7 +7,7 @@ import { resolveLang, type Lang } from "@/lib/lang";
 export const InboxFilter = z.object({
   /** needs = chờ tiếp nhận + nhân viên đang xử lý. */
   status: z.enum(["needs", "waiting", "human", "bot", "closed", "all"]).catch("all"),
-  channel: z.enum(["zalo", "facebook", "telegram", "web", "all"]).catch("all"),
+  channel: z.enum(["zalo", "zalo_bot", "facebook", "telegram", "web", "all"]).catch("all"),
   intent: z.enum(["driver_rent", "owner_join", "company_rent", "other", "unknown", "all"]).catch("all"),
   q: z.string().trim().max(100).catch(""),
 });
@@ -19,7 +19,7 @@ export type InboxItem = {
   intent: string;
   unreadCount: number;
   lastMessageAt: string;
-  channelType: "zalo" | "facebook" | "telegram" | "web" | null;
+  channelType: "zalo" | "zalo_bot" | "facebook" | "telegram" | "web" | null;
   contactName: string | null;
   contactPhone: string | null;
   contactExternalId: string | null;
