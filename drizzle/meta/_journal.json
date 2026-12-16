@@ -92,6 +92,13 @@
       "when": 1797343027920,
       "tag": "0012_product_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797425120571,
+      "tag": "0013_zalo_bot",
+      "breakpoints": true
     }
   ]
 }

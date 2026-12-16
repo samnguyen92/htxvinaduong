@@ -258,6 +258,8 @@ Website tự hiện nút chat của bot ở góc phải khi kênh **Chat trên w
 
 Mỗi kênh một thẻ có hướng dẫn từng bước, nút **Kiểm tra kết nối** và công tắc **Bot trả lời** (tắt để tạm ngưng bot trên kênh đó, tin nhắn vẫn được lưu vào Hộp thư). Chi tiết lấy key từng nền tảng: [Hướng dẫn triển khai → Kết nối các kênh](huong-dan-trien-khai.md#8-kết-nối-các-kênh).
 
+Có hai cách nhận tin Zalo: **Zalo OA** (trang doanh nghiệp, cần xác thực, không giới hạn người dùng) và **Zalo Bot** (tạo bằng Zalo cá nhân qua Zalo Bot Creator, chỉ cần token, gói miễn phí giới hạn 50 người dùng và 3.000 tin/tháng). Có thể dùng cả hai cùng lúc; Hộp thư ghi rõ khách đến từ kênh nào.
+
 ### Google Analytics
 
 Nhập **mã đo lường GA4** (G-…) để website tự gắn mã theo dõi; nhập **Property ID**, **trang web trong Search Console** và **tệp khoá JSON của tài khoản dịch vụ** để trang Thống kê và lệnh /thongke đọc được số liệu. Trang cài đặt có hướng dẫn từng bước và nút **Kiểm tra kết nối**. Khoá được mã hoá khi lưu.

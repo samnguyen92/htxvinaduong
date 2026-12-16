@@ -7,7 +7,7 @@ const TZ = "Asia/Ho_Chi_Minh";
 export const RANGES = [7, 30, 90] as const;
 export type RangeDays = (typeof RANGES)[number];
 
-type ChannelType = "zalo" | "facebook" | "telegram" | "web";
+type ChannelType = "zalo" | "zalo_bot" | "facebook" | "telegram" | "web";
 type Intent = "driver_rent" | "owner_join" | "company_rent" | "other" | "unknown";
 
 async function rows<T>(query: ReturnType<typeof sql>): Promise<T[]> {
@@ -149,7 +149,7 @@ export async function getDashboardStats(botId: string, days: RangeDays) {
       costTest: n(k.cost_test),
     },
     daily: dates.map((d) => {
-      const row = { date: d, zalo: 0, facebook: 0, telegram: 0, web: 0 };
+      const row = { date: d, zalo: 0, zalo_bot: 0, facebook: 0, telegram: 0, web: 0 };
       for (const r of daily) if (r.d === d) row[r.type] = r.n;
       return row;
     }),

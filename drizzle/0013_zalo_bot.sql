@@ -1,0 +1,1 @@
+ALTER TYPE "public"."channel_type" ADD VALUE 'zalo_bot' BEFORE 'web';

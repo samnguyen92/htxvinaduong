@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -8,10 +9,18 @@ import type { Channel } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { getDefaultBot } from "@/lib/bots";
 import { appUrl, randomKey, readConfig, sealConfig, setStatus, updateConfig, webhookUrl } from "@/lib/channels/store";
-import type { ChannelConfigMap, ChannelType, FacebookConfig, TelegramConfig, ZaloConfig } from "@/lib/channels/types";
+import type {
+  ChannelConfigMap,
+  ChannelType,
+  FacebookConfig,
+  TelegramConfig,
+  ZaloBotConfig,
+  ZaloConfig,
+} from "@/lib/channels/types";
 import * as telegram from "@/lib/channels/telegram";
 import * as facebook from "@/lib/channels/facebook";
 import * as zalo from "@/lib/channels/zalo";
+import * as zaloBot from "@/lib/channels/zalo-bot";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -62,7 +71,7 @@ async function getChannel(id: string) {
 function publicUrlProblem() {
   const url = appUrl();
   if (!url.startsWith("https://")) {
-    return `APP_URL hiện là ${url}. Telegram, Facebook và Zalo chỉ gửi tin nhắn tới địa chỉ HTTPS công khai, hãy đặt APP_URL là tên miền thật của hệ thống.`;
+    return `APP_URL hiện là ${url}. Telegram, Facebook, Zalo OA và Zalo Bot chỉ gửi tin nhắn tới địa chỉ HTTPS công khai, hãy đặt APP_URL là tên miền thật của hệ thống.`;
   }
   return null;
 }
@@ -95,6 +104,44 @@ export async function saveTelegram(_prev: ActionResult | undefined, fd: FormData
     await telegram.setWebhook(config, webhookUrl("telegram", channel.webhookKey));
     await setStatus(channel.id, "connected");
     return done({ ok: true, message: `Đã kết nối bot @${me.username}` });
+  } catch (e) {
+    await setStatus(channel.id, "error", errMsg(e));
+    return done({ ok: false, error: errMsg(e) });
+  }
+}
+
+// ---------- Zalo Bot ----------
+
+export async function saveZaloBot(_prev: ActionResult | undefined, fd: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const botToken = String(fd.get("botToken") ?? "").trim();
+  if (!/^\d+:\S{10,}$/.test(botToken)) return { ok: false, error: "Bot token không đúng định dạng (dạng 123456789:abc…)" };
+
+  let me;
+  try {
+    me = await zaloBot.getMe(botToken);
+  } catch (e) {
+    return { ok: false, error: errMsg(e) };
+  }
+  const { channel, config } = await upsertChannel("zalo_bot", me.account_name, (prev) => ({
+    botToken,
+    // Chỉ dùng chữ và số để chắc chắn Zalo chấp nhận (8–256 ký tự).
+    secretToken: prev.secretToken ?? randomBytes(20).toString("hex"),
+    botName: me.account_name,
+    botId: String(me.id),
+  }));
+
+  const problem = publicUrlProblem();
+  if (problem) {
+    await setStatus(channel.id, "error", problem);
+    return done({ ok: true, message: `Đã lưu bot ${me.account_name}. Chưa đăng ký webhook vì chưa có địa chỉ HTTPS.` });
+  }
+  try {
+    const verification = await zaloBot.setWebhook(config, webhookUrl("zalo_bot", channel.webhookKey));
+    const failed = zaloBot.describeVerification(verification);
+    if (failed) throw new Error(failed);
+    await setStatus(channel.id, "connected");
+    return done({ ok: true, message: `Đã kết nối Zalo Bot ${me.account_name}` });
   } catch (e) {
     await setStatus(channel.id, "error", errMsg(e));
     return done({ ok: false, error: errMsg(e) });
@@ -233,6 +280,21 @@ export async function testChannel(channelId: string): Promise<ActionResult> {
         message = `Bot @${me.username} hoạt động, webhook đã đăng ký`;
         break;
       }
+      case "zalo_bot": {
+        const cfg = readConfig(channel) as ZaloBotConfig;
+        const me = await zaloBot.getMe(cfg.botToken);
+        const problem = publicUrlProblem();
+        if (problem) throw new Error(problem);
+        const expected = webhookUrl("zalo_bot", channel.webhookKey);
+        const info = await zaloBot.getWebhookInfo(cfg.botToken);
+        if (info.url !== expected) {
+          const failed = zaloBot.describeVerification(await zaloBot.setWebhook(cfg, expected));
+          if (failed) throw new Error(failed);
+        }
+        if (me.account_name !== cfg.botName) await updateConfig<"zalo_bot">(channel.id, { botName: me.account_name });
+        message = `Zalo Bot ${me.account_name} hoạt động, webhook đã đăng ký`;
+        break;
+      }
       case "facebook": {
         const cfg = readConfig(channel) as FacebookConfig;
         const page = await facebook.getPage(cfg);
@@ -276,6 +338,10 @@ export async function deleteChannel(channelId: string): Promise<ActionResult> {
   if (channel.type === "telegram") {
     const cfg = readConfig(channel) as TelegramConfig;
     await telegram.deleteWebhook(cfg.botToken).catch(() => {});
+  }
+  if (channel.type === "zalo_bot") {
+    const cfg = readConfig(channel) as ZaloBotConfig;
+    await zaloBot.deleteWebhook(cfg.botToken).catch(() => {});
   }
   await db.delete(schema.channels).where(eq(schema.channels.id, channel.id));
   return done({ ok: true, message: "Đã xoá kênh" });

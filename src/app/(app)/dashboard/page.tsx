@@ -34,6 +34,7 @@ const CHANNEL_SERIES: Series[] = [
   { key: "facebook", label: CHANNEL_LABELS.facebook, color: "#f47230" },
   { key: "telegram", label: CHANNEL_LABELS.telegram, color: "#00b894" },
   { key: "web", label: CHANNEL_LABELS.web, color: "#f2a600" },
+  { key: "zalo_bot", label: CHANNEL_LABELS.zalo_bot, color: "#6b3fb8" },
 ];
 const MAGNITUDE = "#257de0";
 
