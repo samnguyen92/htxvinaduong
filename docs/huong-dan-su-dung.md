@@ -114,6 +114,28 @@ Mỗi thay đổi được lưu ngay. **Gửi thử** để kiểm tra nhóm; nh
 
 > Khi lọc theo nhóm khách, hệ thống chờ bot xếp nhóm khách xong (tối đa vài giây) rồi mới gửi. Khách chưa đủ thông tin để xếp nhóm thuộc mục *Chưa rõ*: nhóm chỉ chọn vài nhóm khách cụ thể sẽ không nhận những khách này, hãy để một nhóm nhận *Tất cả* để không bỏ sót.
 
+### Nhóm Zalo nhận báo (dùng Zalo Bot)
+
+Nếu đã kết nối **Zalo Bot** ở *Kênh kết nối*, bot Zalo cũng nhắn được vào nhóm Zalo của nhân viên, với cùng bộ lọc như nhóm Telegram ở trên.
+
+**Liên kết một nhóm Zalo:**
+1. **Cài đặt → Thông báo → Nhóm Telegram / Zalo nhận báo → Liên kết nhóm mới.** Hệ thống hiện mã, ví dụ `lienket ABC123`.
+2. Thêm bot vào nhóm: trong **Zalo Bot Creator** → chọn bot → **Thông tin** → chép **Link mời vào nhóm**, gửi link vào nhóm nhân viên. **Trưởng nhóm** bấm link và xác nhận *Thêm Bot vào Nhóm*.
+3. Trong nhóm, gõ **@** rồi chọn bot, gõ tiếp `lienket ABC123` và gửi. Có thể thêm tên nhóm phía sau để dễ phân biệt, ví dụ `lienket ABC123 Nhóm CSKH`. Bot trả lời "Đã liên kết nhóm…" và nhóm hiện trong danh sách (nhãn *Zalo*).
+
+**Khác với nhóm Telegram:**
+- Tin báo Zalo **không có nút Tiếp nhận**: cuối tin có đường dẫn mở thẳng hội thoại, nhân viên tiếp nhận và trả lời trong **Hộp thư**.
+- Mỗi tin báo, mỗi câu trả lời thống kê đều tính vào hạn mức tin của Zalo Bot (gói miễn phí 3.000 tin/tháng, dùng chung với tin trả lời khách). Nhóm đông việc nên tắt *Khách nhắn thêm* và *Nhắc lại sau 5 phút*.
+- Zalo chỉ chuyển cho bot những tin **nhắc tên bot** hoặc **trả lời tin của bot**; các tin trò chuyện khác trong nhóm bot không đọc. Nhân viên trả lời tin báo (ví dụ "em nhận") thì bot bỏ qua, không nhắn lại.
+- Tính năng nhóm của Zalo Bot đang **thử nghiệm**, gói miễn phí tối đa 3 nhóm. Sau khi liên kết, bấm **Gửi thử**: nếu báo lỗi "Zalo không cho bot gửi vào nhóm này" thì Zalo chưa cho bot tự nhắn vào nhóm, hãy dùng nhóm Telegram để nhận báo (vẫn hỏi thống kê trong nhóm Zalo được).
+
+**Hỏi thống kê trong nhóm Zalo:** nhắc tên bot kèm câu hỏi có chữ *thống kê* (hoặc *bao nhiêu*, *số liệu*, *báo cáo*, *truy cập*), ví dụ:
+- *@Bot HTX Vinaduong CSKH thống kê*: hôm nay
+- *@Bot HTX Vinaduong CSKH thống kê hôm qua*
+- *@Bot HTX Vinaduong CSKH 7 ngày qua có bao nhiêu khách?* (hoặc 30, 90 ngày, tuần này, tháng này)
+- *@Bot HTX Vinaduong CSKH hướng dẫn*: xem cách hỏi
+
+Nội dung giống mục Hỏi thống kê trong nhóm Telegram bên dưới. Nhóm chưa liên kết không xem được số liệu.
 
 ### Hỏi thống kê trong nhóm Telegram
 

@@ -1,5 +1,6 @@
 import "server-only";
 import { timingSafeEqual } from "node:crypto";
+import { splitMessage } from "./store";
 import type { IncomingMessage, ZaloBotConfig } from "./types";
 
 /**
@@ -93,6 +94,25 @@ export async function sendText(cfg: ZaloBotConfig, chatId: string, text: string)
   await call(cfg.botToken, "sendMessage", { chat_id: chatId, text });
 }
 
+/** Gửi tin dài (tự chia đoạn theo giới hạn 2.000 ký tự của Zalo). */
+export async function sendLong(cfg: ZaloBotConfig, chatId: string, text: string) {
+  for (const part of splitMessage(text, 1900)) await sendText(cfg, chatId, part);
+}
+
+/**
+ * Chuyển nội dung HTML kiểu Telegram (tin báo, thống kê) thành chữ thường cho Zalo:
+ * bỏ thẻ, trả lại ký tự đã escape.
+ */
+export function htmlToText(html: string) {
+  return html
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}
+
 export async function sendTyping(cfg: ZaloBotConfig, chatId: string) {
   await call(cfg.botToken, "sendChatAction", { chat_id: chatId, action: "typing" }).catch(() => {});
 }
@@ -140,10 +160,41 @@ function placeholder(u: Update): string {
   }
 }
 
-export function parseUpdate(body: unknown): IncomingMessage[] {
-  if (!body || typeof body !== "object") return [];
+function unwrap(body: unknown): Update | undefined {
+  if (!body || typeof body !== "object") return undefined;
   // getUpdates bọc trong { ok, result }, webhook gửi thẳng; nhận cả hai.
-  const u = ("event_name" in body ? body : (body as { result?: unknown }).result) as Update | undefined;
+  return ("event_name" in body ? body : (body as { result?: unknown }).result) as Update | undefined;
+}
+
+function isGroup(u?: Update) {
+  const t = u?.message?.chat?.chat_type;
+  return !!t && t.toUpperCase() !== "PRIVATE";
+}
+
+/**
+ * Tin trong nhóm Zalo. Zalo chỉ gửi cho bot khi có người nhắc tên bot (@Bot…) hoặc trả lời tin của bot,
+ * nên mọi tin ở đây đều là nói với bot. Dùng để liên kết nhóm nhận báo và hỏi thống kê.
+ */
+export type GroupMessage = { chatId: string; text: string; senderName: string };
+
+export function parseGroupMessage(body: unknown): GroupMessage | null {
+  const u = unwrap(body);
+  const m = u?.message;
+  if (!u || !m?.chat?.id || m.from?.is_bot || !isGroup(u)) return null;
+  const text = (u.event_name === "message.text.received" ? m.text : m.caption) ?? "";
+  if (!text.trim()) return null;
+  return { chatId: String(m.chat.id), text: text.normalize("NFC").trim(), senderName: m.from?.display_name ?? "" };
+}
+
+/** Lệnh liên kết nhóm: "lienket MÃ" (hoặc "liên kết MÃ"), có thể kèm tên nhóm phía sau. */
+export function parseGroupLink(text: string): { code: string; title: string } | null {
+  const m = text.match(/(?:^|[\s/])li[eêế]n\s*k[eếê]t\s+([A-Za-z0-9]{6})(?:\s+(.+))?$/iu);
+  if (!m) return null;
+  return { code: m[1]!.toUpperCase(), title: (m[2] ?? "").trim().slice(0, 80) };
+}
+
+export function parseUpdate(body: unknown): IncomingMessage[] {
+  const u = unwrap(body);
   const m = u?.message;
   if (!u?.event_name?.startsWith("message.") || !m?.chat?.id || m.from?.is_bot) return [];
   // Chỉ trả lời chat riêng (nhóm Zalo Bot đang thử nghiệm, bot chỉ nhận tin khi được nhắc tên).
