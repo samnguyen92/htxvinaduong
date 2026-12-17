@@ -274,6 +274,8 @@ Mỗi nhân viên làm một lần trên từng thiết bị: **Cài đặt → 
 
 **Nhóm Telegram nhận báo:** quản trị viên có thể cho bot Telegram nhắn vào một hoặc nhiều nhóm chat của nhân viên, mỗi nhóm lọc theo loại tin, nhóm khách và kênh (**Cài đặt → Thông báo → Nhóm Telegram nhận báo**, chi tiết trong Hướng dẫn sử dụng). Chỉ cần đã kết nối bot Telegram ở [8.2](#82-telegram); không cần cấu hình thêm trên máy chủ. Nút **✋ Tiếp nhận** trong nhóm cần webhook nhận thêm lượt bấm nút (`callback_query`): bot kết nối từ bản cũ được tự đăng ký lại khi quản trị viên bấm *Liên kết nhóm mới*, khi nhân viên bấm *Liên kết Telegram*, hoặc khi bấm *Kiểm tra kết nối* ở thẻ Telegram (tin khách chưa giao không bị mất).
 
+**Nhóm Zalo nhận báo:** nếu đã kết nối Zalo Bot ở [8.5](#85-zalo-bot-zalo-bot-creator), có thể liên kết cả nhóm Zalo của nhân viên trong cùng mục (thêm bot vào nhóm bằng *Link mời vào nhóm* trong Zalo Bot Creator, rồi nhắc tên bot gửi `lienket MÃ`). Không cần cấu hình thêm trên máy chủ. Tin báo Zalo tính vào hạn mức tin/tháng của Zalo Bot và không có nút Tiếp nhận; tính năng nhóm của Zalo Bot đang thử nghiệm.
+
 Để nhắc lại sau 5 phút chạy cả khi không ai mở trang quản trị, đặt cron `/api/cron/reminders` (xem [4B](#4b-tác-vụ-định-kỳ-trên-hostinger) hoặc [5C](#5c-tác-vụ-định-kỳ)).
 
 ### 7.2. Google Search Console và Google Analytics

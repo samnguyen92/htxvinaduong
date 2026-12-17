@@ -69,15 +69,20 @@ export async function sendTestPush(): Promise<ActionResult> {
   return { ok: true, message: `Đã gửi tới ${r.sent} thiết bị${r.failed ? `, ${r.failed} thiết bị lỗi` : ""}` };
 }
 
-// ---------- Nhóm Telegram nhận báo (chỉ quản trị viên) ----------
+// ---------- Nhóm Telegram / Zalo nhận báo (chỉ quản trị viên) ----------
 
 /** Tạo mã liên kết nhóm mới (dùng một lần, 30 phút). */
 export async function createGroupLinkCode(): Promise<ActionResult & { code?: string; expiresAt?: number }> {
   await requireAdmin();
-  const telegramChannel = await db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") });
-  if (!telegramChannel) return { ok: false, error: "Chưa kết nối bot Telegram trong Cài đặt → Kênh kết nối." };
+  const [telegramChannel, zaloBotChannel] = await Promise.all([
+    db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") }),
+    db.query.channels.findFirst({ where: eq(schema.channels.type, "zalo_bot") }),
+  ]);
+  if (!telegramChannel && !zaloBotChannel) {
+    return { ok: false, error: "Chưa kết nối bot Telegram hoặc Zalo Bot trong Cài đặt → Kênh kết nối." };
+  }
   // Bot kết nối từ bản cũ chưa nhận lượt bấm nút "Tiếp nhận": đăng ký lại webhook.
-  await ensureTelegramWebhook(telegramChannel);
+  if (telegramChannel) await ensureTelegramWebhook(telegramChannel);
   const c = await createLinkCode();
   return { ok: true, ...c };
 }
@@ -110,7 +115,7 @@ export async function updateNotifyGroup(id: string, patch: z.infer<typeof GroupP
 export async function deleteNotifyGroup(id: string): Promise<ActionResult> {
   await requireAdmin();
   await db.delete(schema.notifyGroups).where(eq(schema.notifyGroups.id, id));
-  return { ok: true, message: "Đã gỡ nhóm. Bot vẫn ở trong nhóm, có thể xoá bot khỏi nhóm trong Telegram." };
+  return { ok: true, message: "Đã gỡ nhóm. Bot vẫn ở trong nhóm, có thể xoá bot khỏi nhóm trong Telegram / Zalo." };
 }
 
 export async function testNotifyGroup(id: string): Promise<ActionResult> {

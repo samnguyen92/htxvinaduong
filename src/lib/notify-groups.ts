@@ -1,15 +1,16 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { and, desc, eq, gt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, ne } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { Channel } from "@/db/schema";
 import { appUrl, readConfig, webhookUrl } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
-import { CHANNEL_LABELS, type ChannelType, type TelegramConfig } from "@/lib/channels/types";
+import { CHANNEL_LABELS, type ChannelType, type TelegramConfig, type ZaloBotConfig } from "@/lib/channels/types";
+import * as zaloBot from "@/lib/channels/zalo-bot";
 import { INTENT_LABELS, type Intent, type NotifyEvent } from "@/lib/labels";
 
 /**
- * Nhóm chat nhận báo (hiện là nhóm Telegram): khi bot chuyển khách cho nhân viên, nhắc lại,
+ * Nhóm chat nhận báo (nhóm Telegram hoặc nhóm Zalo có Zalo Bot): khi bot chuyển khách cho nhân viên, nhắc lại,
  * khách nhắn thêm, khách đăng ký tư vấn trên website. Mỗi nhóm có bộ lọc riêng theo sự kiện,
  * nhóm khách và kênh. Gửi vào nhóm không bao giờ làm hỏng luồng trả lời khách.
  */
@@ -45,6 +46,25 @@ export async function clearLinkCode() {
   await db.delete(schema.settings).where(eq(schema.settings.key, LINK_KEY));
 }
 
+export const LINK_CODE_INVALID =
+  "❌ Mã liên kết không đúng hoặc đã hết hạn.\nQuản trị viên tạo mã mới trong <b>Cài đặt → Thông báo → Nhóm nhận báo</b>.";
+
+/** Dùng mã liên kết để thêm (hoặc bật lại) một nhóm nhận báo. Trả về false khi mã sai / hết hạn. */
+export async function linkGroup(channel: Channel, g: { chatId: string; threadId: string; title: string; code: string }) {
+  const active = await getLinkCode();
+  if (!active || g.code.toUpperCase() !== active.code) return false;
+  await clearLinkCode();
+  await db
+    .insert(schema.notifyGroups)
+    .values({ channelId: channel.id, chatId: g.chatId, threadId: g.threadId, title: g.title })
+    .onConflictDoUpdate({
+      target: [schema.notifyGroups.channelId, schema.notifyGroups.chatId, schema.notifyGroups.threadId],
+      // Liên kết lại không kèm tên mới thì giữ tên cũ (nhóm Zalo không gửi tên nhóm).
+      set: { ...(g.title ? { title: g.title } : {}), enabled: true, lastError: null },
+    });
+  return true;
+}
+
 /** Xử lý lệnh `/lienket MÃ` gửi trong một nhóm Telegram có bot của kênh. */
 export async function handleGroupLink(channel: Channel, cmd: telegram.GroupLinkCommand) {
   const cfg = readConfig(channel) as TelegramConfig;
@@ -53,21 +73,10 @@ export async function handleGroupLink(channel: Channel, cmd: telegram.GroupLinkC
       console.error("[notify-groups] Không trả lời được trong nhóm:", e instanceof Error ? e.message : e);
     });
 
-  const active = await getLinkCode();
-  if (!active || cmd.code.toUpperCase() !== active.code) {
-    await reply(
-      "❌ Mã liên kết không đúng hoặc đã hết hạn.\nQuản trị viên tạo mã mới trong <b>Cài đặt → Thông báo → Nhóm nhận báo</b>.",
-    );
+  if (!(await linkGroup(channel, cmd))) {
+    await reply(LINK_CODE_INVALID);
     return;
   }
-  await clearLinkCode();
-  await db
-    .insert(schema.notifyGroups)
-    .values({ channelId: channel.id, chatId: cmd.chatId, threadId: cmd.threadId, title: cmd.title })
-    .onConflictDoUpdate({
-      target: [schema.notifyGroups.channelId, schema.notifyGroups.chatId, schema.notifyGroups.threadId],
-      set: { title: cmd.title, enabled: true, lastError: null },
-    });
   await reply(
     `✅ Đã liên kết nhóm <b>${telegram.escapeHtml(cmd.title)}</b> với Vinaduong CSKH.\n` +
       "Nhóm sẽ nhận báo khi khách cần nhân viên. Quản trị viên chọn loại tin nhận trong <b>Cài đặt → Thông báo</b>.\n" +
@@ -116,6 +125,41 @@ export function matches(group: Pick<NotifyGroup, "enabled" | "events" | "intents
   );
 }
 
+/** Ghi lỗi gửi vào nhóm để hiện trong Cài đặt → Thông báo. */
+async function recordGroupError(group: NotifyGroup, error: string, raw: string) {
+  console.error(`[notify-groups] Gửi vào nhóm "${group.title}" thất bại:`, raw);
+  await db
+    .update(schema.notifyGroups)
+    .set({ lastError: error })
+    .where(eq(schema.notifyGroups.id, group.id))
+    .catch(() => {});
+  return { ok: false as const, error };
+}
+
+/**
+ * Gửi vào nhóm Zalo: chữ thường (Zalo không có nút bấm, không sửa được tin đã gửi),
+ * đường dẫn mở hội thoại ghi ở cuối tin. Mỗi tin tính vào hạn mức tin/tháng của Zalo Bot.
+ */
+async function sendToZaloGroup(group: NotifyGroup, channel: Channel, html: string, buttons: telegram.InlineButton[]) {
+  const cfg = readConfig(channel) as ZaloBotConfig;
+  const urls = buttons.flatMap((b) => ("url" in b ? [`🔗 ${b.text}: ${b.url}`] : []));
+  try {
+    await zaloBot.sendLong(cfg, group.chatId, [zaloBot.htmlToText(html), ...urls].join("\n"));
+    await db
+      .update(schema.notifyGroups)
+      .set({ lastSentAt: new Date(), lastError: null })
+      .where(eq(schema.notifyGroups.id, group.id));
+    return { ok: true as const };
+  } catch (e) {
+    const raw = e instanceof Error ? e.message : String(e);
+    const error =
+      e instanceof zaloBot.ZaloBotError && (e.code === 410 || e.code === 422)
+        ? `Zalo không cho bot gửi vào nhóm này (${raw}). Kiểm tra bot còn trong nhóm; nhóm Zalo Bot đang thử nghiệm, có thể bot chỉ trả lời được khi có người nhắc tên.`
+        : raw;
+    return recordGroupError(group, error, raw);
+  }
+}
+
 async function sendToGroup(
   group: NotifyGroup,
   channel: Channel,
@@ -123,6 +167,7 @@ async function sendToGroup(
   buttons: telegram.InlineButton[] = [],
   conversationId?: string,
 ) {
+  if (channel.type === "zalo_bot") return sendToZaloGroup(group, channel, html, buttons);
   const cfg = readConfig(channel) as TelegramConfig;
   let chatId = group.chatId;
   const msg = { html, threadId: group.threadId || undefined, buttons: buttons.length ? buttons : undefined };
@@ -159,13 +204,7 @@ async function sendToGroup(
       : /not enough rights|have no rights/i.test(raw)
         ? `Bot không có quyền gửi tin trong nhóm (${raw}).`
         : raw;
-    console.error(`[notify-groups] Gửi vào nhóm "${group.title}" thất bại:`, raw);
-    await db
-      .update(schema.notifyGroups)
-      .set({ lastError: error })
-      .where(eq(schema.notifyGroups.id, group.id))
-      .catch(() => {});
-    return { ok: false as const, error };
+    return recordGroupError(group, error, raw);
   }
 }
 
@@ -180,7 +219,7 @@ async function loadGroups() {
     .select({ group: schema.notifyGroups, channel: schema.channels })
     .from(schema.notifyGroups)
     .innerJoin(schema.channels, eq(schema.channels.id, schema.notifyGroups.channelId))
-    .where(and(eq(schema.notifyGroups.enabled, true), eq(schema.channels.type, "telegram")));
+    .where(and(eq(schema.notifyGroups.enabled, true), inArray(schema.channels.type, ["telegram", "zalo_bot"])));
 }
 
 /** Gửi tin báo vào mọi nhóm có bộ lọc khớp. Không ném lỗi. */
@@ -192,9 +231,12 @@ export async function sendGroupAlert(alert: GroupAlert) {
       alert.takeable && alert.conversationId
         ? [{ text: "✋ Tiếp nhận", data: `${TAKE_PREFIX}${alert.conversationId}` }, ...buttons]
         : buttons;
+    // Zalo không có nút: ghi đường dẫn https vào cuối tin (trên máy dev đã nằm trong `suffix`).
     await Promise.all(
       targets.map(({ group, channel }) =>
-        sendToGroup(group, channel, alert.render({ hidePhone: group.hidePhone }) + suffix, all, alert.conversationId),
+        channel.type === "zalo_bot"
+          ? sendToGroup(group, channel, alert.render({ hidePhone: group.hidePhone }) + suffix, buttons)
+          : sendToGroup(group, channel, alert.render({ hidePhone: group.hidePhone }) + suffix, all, alert.conversationId),
       ),
     );
     return targets.length;
@@ -355,6 +397,7 @@ export async function syncGroupMessages(conversationId: string, actorName?: stri
         and(
           eq(schema.notifyMessages.conversationId, conversationId),
           ne(schema.notifyMessages.state, state),
+          eq(schema.channels.type, "telegram"),
           gt(schema.notifyMessages.createdAt, new Date(Date.now() - SYNC_WINDOW_MS)),
         ),
       );

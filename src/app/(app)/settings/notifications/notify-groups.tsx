@@ -16,6 +16,8 @@ import { createGroupLinkCode, deleteNotifyGroup, testNotifyGroup, updateNotifyGr
 
 export type GroupView = {
   id: string;
+  /** Nền tảng của nhóm: nhóm Telegram hoặc nhóm Zalo (Zalo Bot). */
+  platform: "telegram" | "zalo_bot";
   title: string;
   threadId: string;
   enabled: boolean;
@@ -29,6 +31,7 @@ export type GroupView = {
 
 type Props = {
   hasTelegram: boolean;
+  hasZaloBot: boolean;
   botUsername: string | null;
   groups: GroupView[];
   link: { code: string; expiresAt: number } | null;
@@ -149,6 +152,7 @@ function GroupItem({ group }: { group: GroupView }) {
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 font-medium">
             {g.title}
+            <Badge variant="secondary">{g.platform === "zalo_bot" ? "Zalo" : "Telegram"}</Badge>
             {g.threadId && <Badge variant="secondary">Chủ đề #{g.threadId}</Badge>}
             {!g.enabled && <Badge variant="outline">Đang tắt</Badge>}
           </p>
@@ -156,6 +160,12 @@ function GroupItem({ group }: { group: GroupView }) {
             {g.lastSentAt ? `Gửi thành công gần nhất ${fmt(g.lastSentAt)}` : "Chưa gửi tin nào"}
           </p>
           {g.lastError && <p className="mt-1 text-xs text-destructive">Lỗi lần gửi gần nhất: {g.lastError}</p>}
+          {g.platform === "zalo_bot" && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Tin báo Zalo không có nút Tiếp nhận: mở hội thoại bằng đường dẫn trong tin. Mỗi tin tính vào hạn mức tin/tháng
+              của Zalo Bot (gói miễn phí 3.000 tin).
+            </p>
+          )}
         </div>
         <label className="flex items-center gap-2 text-sm">
           <Switch checked={g.enabled} onCheckedChange={(v) => save({ enabled: v })} disabled={busy} />
@@ -207,11 +217,30 @@ function GroupItem({ group }: { group: GroupView }) {
   );
 }
 
-export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLink, staff }: Props) {
+/** Lệnh gửi trong nhóm, kèm nút chép. */
+function CommandCopy({ command }: { command: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="mt-1.5 flex items-center gap-2">
+      <code className="rounded bg-background px-2 py-1 font-mono text-foreground">{command}</code>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={async () => {
+          await navigator.clipboard.writeText(command).catch(() => {});
+          setCopied(true);
+        }}
+      >
+        {copied ? <Check /> : <Copy />} {copied ? "Đã chép" : "Chép"}
+      </Button>
+    </div>
+  );
+}
+
+export function NotifyGroups({ hasTelegram, hasZaloBot, botUsername, groups, link: initialLink, staff }: Props) {
   const router = useRouter();
   const [link, setLink] = useState(initialLink);
   const [busy, start] = useTransition();
-  const [copied, setCopied] = useState(false);
   const count = useRef(groups.length);
 
   const [prevLink, setPrevLink] = useState(initialLink);
@@ -243,13 +272,7 @@ export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLi
       const res = await createGroupLinkCode();
       if (!res.ok) return void toast.error(res.error);
       setLink({ code: res.code!, expiresAt: res.expiresAt! });
-      setCopied(false);
     });
-  }
-
-  async function copy() {
-    await navigator.clipboard.writeText(command).catch(() => {});
-    setCopied(true);
   }
 
   return (
@@ -257,22 +280,23 @@ export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLi
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <UsersRound className="size-4 text-primary" /> Nhóm Telegram nhận báo
+            <UsersRound className="size-4 text-primary" /> Nhóm Telegram / Zalo nhận báo
           </CardTitle>
           <CardDescription>
-            Bot Telegram gửi tin vào nhóm chat của nhân viên khi khách cần người hỗ trợ, kèm nút mở thẳng hội thoại. Có thể
+            Bot Telegram hoặc Zalo Bot gửi tin vào nhóm chat của nhân viên khi khách cần người hỗ trợ, kèm đường dẫn mở thẳng
+            hội thoại. Trong nhóm đã liên kết, nhân viên hỏi bot được số liệu thống kê. Có thể
             liên kết nhiều nhóm, mỗi nhóm chọn loại tin, nhóm khách và kênh riêng (ví dụ nhóm Kinh doanh chỉ nhận Công ty
             thuê xe).
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          {!hasTelegram ? (
+          {!hasTelegram && !hasZaloBot ? (
             <p className="text-sm text-muted-foreground">
-              Cần kết nối bot Telegram trước trong{" "}
+              Cần kết nối bot Telegram hoặc Zalo Bot trước trong{" "}
               <Link href="/settings/channels" className="font-medium text-primary underline-offset-4 hover:underline">
                 Cài đặt → Kênh kết nối
               </Link>
-              . Có thể dùng chính bot đang trả lời khách trên Telegram.
+              . Có thể dùng chính bot đang trả lời khách.
             </p>
           ) : (
             <>
@@ -284,7 +308,7 @@ export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLi
                 </ul>
               )}
 
-              {groups.length > 0 && (
+              {groups.some((g) => g.platform === "telegram") && (
                 <div className="grid gap-1.5 rounded-lg bg-muted/40 p-3 text-xs text-muted-foreground">
                   <p>
                     Dưới mỗi tin báo có nút <b>✋ Tiếp nhận</b>. Nhân viên bấm được sau khi liên kết Telegram ở mục{" "}
@@ -303,23 +327,41 @@ export function NotifyGroups({ hasTelegram, botUsername, groups, link: initialLi
               {link ? (
                 <div className="grid gap-3 rounded-lg border border-dashed bg-muted/30 p-4 text-sm">
                   <p className="font-medium">Liên kết nhóm mới</p>
-                  <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
-                    <li>
-                      Trong Telegram, mở nhóm của nhân viên → <b>Thêm thành viên</b> → tìm{" "}
-                      <b>{botUsername ? `@${botUsername}` : "bot của HTX"}</b>. Nếu nhóm chia theo chủ đề (topic), gửi lệnh
-                      ở bước 2 trong đúng chủ đề muốn nhận báo.
-                    </li>
-                    <li>
-                      Gửi lệnh này vào nhóm:
-                      <div className="mt-1.5 flex items-center gap-2">
-                        <code className="rounded bg-background px-2 py-1 font-mono text-foreground">{command}</code>
-                        <Button variant="outline" size="sm" onClick={copy}>
-                          {copied ? <Check /> : <Copy />} {copied ? "Đã chép" : "Chép"}
-                        </Button>
-                      </div>
-                    </li>
-                    <li>Bot trả lời “Đã liên kết nhóm” và nhóm hiện ở danh sách trên.</li>
-                  </ol>
+                  {hasTelegram && (
+                    <>
+                      {hasZaloBot && <p className="text-xs font-medium uppercase text-muted-foreground">Nhóm Telegram</p>}
+                      <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
+                        <li>
+                          Trong Telegram, mở nhóm của nhân viên → <b>Thêm thành viên</b> → tìm{" "}
+                          <b>{botUsername ? `@${botUsername}` : "bot của HTX"}</b>. Nếu nhóm chia theo chủ đề (topic), gửi
+                          lệnh ở bước 2 trong đúng chủ đề muốn nhận báo.
+                        </li>
+                        <li>
+                          Gửi lệnh này vào nhóm:
+                          <CommandCopy command={command} />
+                        </li>
+                        <li>Bot trả lời “Đã liên kết nhóm” và nhóm hiện ở danh sách trên.</li>
+                      </ol>
+                    </>
+                  )}
+                  {hasZaloBot && link && (
+                    <>
+                      {hasTelegram && <p className="mt-2 text-xs font-medium uppercase text-muted-foreground">Nhóm Zalo</p>}
+                      <ol className="list-decimal space-y-2 pl-5 text-muted-foreground">
+                        <li>
+                          Thêm bot vào nhóm Zalo của nhân viên: trong <b>Zalo Bot Creator</b> → chọn bot → <b>Thông tin</b> →
+                          chép <b>Link mời vào nhóm</b>, gửi link vào nhóm. <b>Trưởng nhóm</b> bấm link và xác nhận “Thêm Bot
+                          vào Nhóm”.
+                        </li>
+                        <li>
+                          Trong nhóm, gõ <b>@</b> rồi chọn bot, sau đó gõ tiếp và gửi (có thể thêm tên nhóm phía sau, ví dụ{" "}
+                          <code>lienket {link.code} Nhóm CSKH</code>):
+                          <CommandCopy command={`lienket ${link.code}`} />
+                        </li>
+                        <li>Bot trả lời “Đã liên kết nhóm” và nhóm hiện ở danh sách trên.</li>
+                      </ol>
+                    </>
+                  )}
                   <p className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Loader2 className="size-3 animate-spin" /> Đang chờ lệnh trong nhóm. Mã dùng một lần, hết hạn lúc{" "}
                     {new Date(link.expiresAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}.
