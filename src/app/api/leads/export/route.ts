@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       LEAD_STATUS_LABELS[r.status],
       r.name,
       r.phone,
-      r.channelType ? CHANNEL_LABELS[r.channelType] : "",
+      r.channelType ? CHANNEL_LABELS[r.channelType] : (r.data["Nguồn"] ?? ""),
       Object.entries(r.data)
         .map(([k, v]) => `${k}: ${v}`)
         .join("; "),

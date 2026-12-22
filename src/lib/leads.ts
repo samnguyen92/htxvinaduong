@@ -1,9 +1,11 @@
 import "server-only";
-import { and, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
+import { WEB_FORM_SOURCE } from "@/lib/lead-sources";
 
 export const LeadFilter = z.object({
+  source: z.enum(["web", "chat", "all"]).catch("all"),
   type: z.enum(["driver_rent", "owner_join", "company_rent", "other", "all"]).catch("all"),
   status: z.enum(["new", "contacted", "won", "lost", "all"]).catch("all"),
   q: z.string().trim().max(100).catch(""),
@@ -15,6 +17,8 @@ export async function listLeads(f: LeadFilter, limit = 500) {
   const where: SQL[] = [];
   if (f.type !== "all") where.push(eq(l.type, f.type));
   if (f.status !== "all") where.push(eq(l.status, f.status));
+  if (f.source === "web") where.push(sql`${l.data}->>'Nguồn' = ${WEB_FORM_SOURCE}`);
+  if (f.source === "chat") where.push(sql`coalesce(${l.data}->>'Nguồn', '') <> ${WEB_FORM_SOURCE}`);
   if (f.q) {
     const like = `%${f.q.replace(/[%_]/g, "")}%`;
     where.push(or(ilike(l.name, like), ilike(l.phone, like), ilike(l.note, like), ilike(schema.contacts.name, like))!);

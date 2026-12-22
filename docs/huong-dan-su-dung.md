@@ -11,6 +11,7 @@ Dành cho quản trị viên và nhân viên chăm sóc khách hàng của HTX V
 | Dạy bot: Chat thử, Cặp hỏi – đáp, Tài liệu | ✓ | ✓ |
 | Xoá khách tiềm năng | ✓ | |
 | Cài đặt: AI & Model, Kênh kết nối, Người dùng | ✓ | |
+| Website: Dịch vụ, Form đăng ký, Thông tin chung | ✓ | |
 
 Mỗi người một tài khoản. Quên mật khẩu: nhờ quản trị viên vào **Cài đặt → Người dùng → ⋯ → Đặt lại mật khẩu**.
 
@@ -153,7 +154,9 @@ Trong nhóm đã liên kết, gõ **/thongke** để xem số liệu hôm nay: n
 
 Bot tự tạo phiếu khi khách thuộc một trong ba nhóm hoặc để lại số điện thoại. Mỗi hội thoại một phiếu; thông tin nhu cầu được cập nhật theo cuộc trò chuyện.
 
-Khách điền **form Đăng ký tư vấn** trên website (trang Liên hệ và từng trang dịch vụ) cũng tạo phiếu ở đây, cột Nhu cầu ghi `Nguồn: Form trên website` kèm lời nhắn và trang đăng ký. Phiếu này không có hội thoại, nhân viên gọi lại theo số điện thoại.
+Khách điền **form Đăng ký tư vấn** trên website (trang Liên hệ, từng trang dịch vụ và sản phẩm) cũng tạo phiếu ở đây, có nhãn **Form website**; cột Nhu cầu ghi `Nguồn: Form trên website` kèm lựa chọn "Bạn cần", các ô hỏi thêm, lời nhắn và trang đăng ký. Phiếu này không có hội thoại, nhân viên gọi lại theo số điện thoại.
+
+- Ô **Mọi nguồn** cạnh ô tìm kiếm: chọn **Form trên website** để chỉ xem khách đăng ký qua form, hoặc **Chat (bot tạo)** để xem khách từ hộp thư. Xuất Excel cũng theo bộ lọc này.
 
 - Bốn ô trên cùng là số phiếu theo trạng thái **Mới → Đã liên hệ → Thành công / Huỷ**, bấm để lọc.
 - Đổi trạng thái ngay trong bảng, hoặc bấm ✎ để sửa tên, SĐT, nhóm và **ghi chú** (ví dụ "đã gọi, hẹn xem xe thứ 7").
@@ -251,6 +254,16 @@ Sau mỗi lần lưu dịch vụ hoặc sản phẩm, bot tự cập nhật tài
 ### Thông tin chung (chỉ quản trị viên)
 
 Mục **Website → Thông tin chung** sửa hotline, địa chỉ, link Zalo, fanpage, email, giờ làm việc và mã số thuế hiện trên website. Bấm **Lưu thông tin** là mọi trang website cập nhật ngay. Để trống link Zalo thì website ẩn nút "Nhắn Zalo". Ô **Địa chỉ (tiếng Anh)** và **Giờ làm việc (tiếng Anh)** dùng cho bản tiếng Anh của website; để trống thì hiện bản tiếng Việt.
+
+### Form đăng ký (chỉ quản trị viên)
+
+Mục **Website → Form đăng ký** sửa form "Đăng ký tư vấn" mà không cần lập trình. Sửa xong bấm **Lưu form** ở thanh dưới cùng, website cập nhật ngay; **Về mặc định** đưa form về như ban đầu (bấm Lưu để áp dụng).
+
+- **Chữ trên form**: tiêu đề và dòng mô tả của form ở trang Liên hệ, trong trang dịch vụ và trong trang sản phẩm; tên và chữ gợi ý ô Lời nhắn; chữ trên nút gửi; lời cảm ơn sau khi gửi (viết `{hotline}` để chèn số hotline). Ô để trống thì dùng câu mặc định (chữ mờ trong ô). Cột bên phải là bản tiếng Anh.
+- **Ô "Bạn cần"** (chỉ có ở form trang Liên hệ): thêm, đổi tên, tắt, xoá, đổi thứ tự lựa chọn. Mỗi lựa chọn gắn một **nhóm khách** (Tài xế thuê xe, Chủ xe gia nhập, Công ty thuê xe, Khác) để lọc trong Khách tiềm năng và chọn nhóm nhận báo; tên lựa chọn được ghi vào dòng "Nhu cầu". Ví dụ thêm "Ứng tuyển làm tài xế" gắn nhóm Tài xế thuê xe. Phải bật ít nhất một lựa chọn.
+- **Ô hỏi thêm**: thêm tối đa 8 ô như "Khu vực", "Loại xe", "Năm kinh nghiệm". Mỗi ô chọn kiểu *Khách tự gõ* hoặc *Chọn trong danh sách* (mỗi dòng một lựa chọn), có thể đặt **Bắt buộc**, và chọn hiện ở *mọi form* hay *chỉ form trang Liên hệ*. Câu trả lời hiện trong phiếu khách tiềm năng, tin báo vào nhóm và tệp Excel.
+
+Xoá một lựa chọn hay ô hỏi thêm không làm mất thông tin của khách đã đăng ký trước đó.
 
 ### Website tiếng Anh
 

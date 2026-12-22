@@ -8,7 +8,10 @@ import { db, schema } from "@/db";
 import { getDefaultBot } from "@/lib/bots";
 import { isLang } from "@/lib/lang";
 import { escapeHtml } from "@/lib/channels/telegram";
+import { WEB_FORM_SOURCE } from "@/lib/lead-sources";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
+import { loadContactForm } from "@/lib/site/contact-form";
+import { NEED_INTENTS, type NeedIntent } from "@/lib/site/contact-form-shared";
 import { getServiceById } from "@/lib/site/catalog";
 import { formatPrice } from "@/lib/site/catalog-shared";
 import { t } from "./_components/dict";
@@ -29,7 +32,9 @@ const ContactSchema = z.object({
     .trim()
     .transform((v) => v.replace(/[\s.()-]/g, ""))
     .pipe(z.string().regex(/^(\+?84|0)\d{9,10}$/)),
-  need: z.enum(["driver_rent", "owner_join", "company_rent", "other"]),
+  /** Mã lựa chọn ở ô "Bạn cần" (Website → Form đăng ký), hoặc nhóm khách khi form đặt trong trang dịch vụ / sản phẩm. */
+  need: z.string().regex(/^[a-z0-9_]{2,24}$/),
+  placement: z.enum(["contact", "service", "product"]).optional().default("contact"),
   message: z.string().trim().max(1000).optional().default(""),
   service: z.string().max(80).optional().default(""),
   product: z.string().max(120).optional().default(""),
@@ -54,6 +59,26 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
   const d = parsed.data;
   if (d.startedAt && Date.now() - d.startedAt < 2000) return { ok: true };
 
+  // Lựa chọn "Bạn cần" và các ô hỏi thêm theo cấu hình form hiện tại.
+  const settings = await loadContactForm();
+  const option = settings.needs.find((n) => n.enabled && n.id === d.need);
+  const builtIn = (NEED_INTENTS as readonly string[]).includes(d.need) ? (d.need as NeedIntent) : undefined;
+  if (!option && !builtIn) return { ok: false, error: t(lang).form.errors.other };
+  const intent: NeedIntent = option?.intent ?? builtIn!;
+  const needLabel = option?.label.vi ?? NEED_LABELS[builtIn!];
+  const extras: [string, string][] = [];
+  for (const f of settings.fields) {
+    if (!f.enabled || (f.scope === "contact" && d.placement !== "contact")) continue;
+    const value = String(input[`x_${f.id}`] ?? "").trim().slice(0, 300);
+    const label = (lang === "en" && f.label.en) || f.label.vi;
+    if (!value) {
+      if (f.required) return { ok: false, error: t(lang).form.errors.required(label) };
+      continue;
+    }
+    if (f.kind === "select" && !f.options.includes(value)) return { ok: false, error: t(lang).form.errors.other };
+    extras.push([f.label.vi, value]);
+  }
+
   const phone = d.phone.replace(/^\+?84/, "0");
   // Bấm gửi nhiều lần: trong 10 phút, cùng số điện thoại từ website chỉ tạo một khách.
   const [recent] = await db
@@ -63,7 +88,7 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
       and(
         eq(schema.leads.phone, phone),
         gt(schema.leads.createdAt, sql`now() - interval '10 minutes'`),
-        sql`${schema.leads.data}->>'Nguồn' = 'Form trên website'`,
+        sql`${schema.leads.data}->>'Nguồn' = ${WEB_FORM_SOURCE}`,
       ),
     )
     .limit(1);
@@ -84,14 +109,15 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
   const bot = await getDefaultBot();
   await db.insert(schema.leads).values({
     botId: bot.id,
-    type: d.need,
+    type: intent,
     name: d.name,
     phone,
     data: {
-      Nguồn: "Form trên website",
-      "Nhu cầu": productLabel ? "Mua sản phẩm" : NEED_LABELS[d.need],
+      Nguồn: WEB_FORM_SOURCE,
+      "Nhu cầu": productLabel ? "Mua sản phẩm" : needLabel,
       ...(service ? { "Đăng ký từ trang": service.title } : {}),
       ...(productLabel ? { "Sản phẩm quan tâm": productLabel } : {}),
+      ...Object.fromEntries(extras),
       ...(d.message ? { "Lời nhắn": d.message } : {}),
       ...(lang === "en" ? { "Ngôn ngữ": "Tiếng Anh (đăng ký từ website tiếng Anh)" } : {}),
     },
@@ -102,7 +128,7 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
   after(() =>
     sendGroupAlert({
       event: "web_lead",
-      intent: d.need,
+      intent,
       channelType: "web",
       path: "/leads",
       buttonText: "Mở Khách tiềm năng",
@@ -110,7 +136,8 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
         [
           "📝 <b>Đăng ký tư vấn mới</b> · Website",
           `👤 ${escapeHtml(d.name)} · ${hidePhone ? maskPhone(phone) : phone}`,
-          productLabel ? `🛒 Sản phẩm: ${escapeHtml(productLabel)}` : `🏷 ${NEED_LABELS[d.need]}`,
+          productLabel ? `🛒 Sản phẩm: ${escapeHtml(productLabel)}` : `🏷 ${escapeHtml(needLabel)}`,
+          ...extras.map(([k, v]) => `• ${escapeHtml(k)}: ${escapeHtml(v)}`),
           ...(service ? [`📄 Từ trang: ${escapeHtml(service.title)}`] : []),
           ...(d.message ? [`💬 “${escapeHtml(d.message)}”`] : []),
           ...(lang === "en" ? ["🌐 Khách đăng ký từ website tiếng Anh"] : []),

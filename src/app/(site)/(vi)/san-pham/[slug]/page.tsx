@@ -10,6 +10,7 @@ import { ContactForm } from "../../../_components/contact-form";
 import { Markdown } from "@/components/markdown";
 import { getPublishedProduct, relatedProducts } from "@/lib/site/catalog";
 import { PRODUCTS_PATH, productCategoryPath, productPath } from "@/lib/site/catalog-shared";
+import { getContactForm } from "@/lib/site/contact-form";
 import { getSiteInfo } from "@/lib/site/info";
 
 // Sản phẩm được tạo khi có người xem lần đầu rồi lưu cache; sửa sản phẩm sẽ làm mới ngay (revalidatePath).
@@ -36,7 +37,12 @@ export async function generateMetadata(props: PageProps<"/san-pham/[slug]">): Pr
 export default async function ProductPage(props: PageProps<"/san-pham/[slug]">) {
   const p = await load((await props.params).slug);
   if (!p) notFound();
-  const [related, info, widgetKey] = await Promise.all([relatedProducts(p), getSiteInfo("vi"), getWebWidgetKey()]);
+  const [related, info, widgetKey, form] = await Promise.all([
+    relatedProducts(p),
+    getSiteInfo("vi"),
+    getWebWidgetKey(),
+    getContactForm("vi", "product"),
+  ]);
 
   return (
     <>
@@ -111,11 +117,17 @@ export default async function ProductPage(props: PageProps<"/san-pham/[slug]">) 
 
             <aside>
               <div id="dang-ky-tu-van" className="scroll-mt-24 rounded-2xl border bg-card p-6 shadow-sm">
-                <h2 className="text-lg font-bold">Hoặc để lại số điện thoại</h2>
-                <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">
-                  Nhân viên gọi lại báo giá, tình trạng hàng và hẹn lắp đặt.
-                </p>
-                <ContactForm lang="vi" compact product={p.slug} need="other" hotlineDisplay={info.hotlineDisplay} />
+                <h2 className="text-lg font-bold">{form.title}</h2>
+                <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">{form.text}</p>
+                <ContactForm
+                  lang="vi"
+                  config={form}
+                  placement="product"
+                  compact
+                  product={p.slug}
+                  need="other"
+                  hotlineDisplay={info.hotlineDisplay}
+                />
               </div>
             </aside>
           </div>
