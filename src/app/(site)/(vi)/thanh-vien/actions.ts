@@ -1,0 +1,162 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { z } from "zod";
+import { db, schema } from "@/db";
+import { escapeHtml } from "@/lib/channels/telegram";
+import {
+  createMemberSession,
+  deleteMemberSession,
+  findActiveMemberByCode,
+  generateRefCode,
+  getSessionMember,
+  readRefCookie,
+  requireActiveMember,
+} from "@/lib/members";
+import { MEMBER_TYPES, MEMBER_TYPE_LABELS, VN_PHONE_RE, normalizePhone } from "@/lib/members-shared";
+import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
+
+export type FormState = { error?: string; ok?: string } | undefined;
+
+// Hash giả để thời gian phản hồi như nhau dù số điện thoại có tồn tại hay không.
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+
+const Phone = z
+  .string()
+  .trim()
+  .transform(normalizePhone)
+  .pipe(z.string().regex(VN_PHONE_RE, "Số điện thoại chưa đúng"));
+const Password = z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự").max(72, "Mật khẩu tối đa 72 ký tự");
+
+const RegisterSchema = z.object({
+  name: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80),
+  phone: Phone,
+  password: Password,
+  type: z.enum(MEMBER_TYPES, { error: "Vui lòng chọn bạn là ai" }),
+  email: z.union([z.literal(""), z.email("Email không hợp lệ")]).optional().default(""),
+  invite: z.string().trim().max(10).optional().default(""),
+  agree: z.literal("on", { error: "Vui lòng đồng ý điều khoản chương trình thành viên" }),
+  website: z.string().max(0).optional().default(""),
+});
+
+function fields(fd: FormData) {
+  return Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]));
+}
+
+export async function registerMember(_prev: FormState, fd: FormData): Promise<FormState> {
+  const parsed = RegisterSchema.safeParse(fields(fd));
+  if (!parsed.success) {
+    if (parsed.error.issues[0]?.path[0] === "website") redirect("/thanh-vien/cho-duyet");
+    return { error: parsed.error.issues[0]?.message };
+  }
+  const d = parsed.data;
+  const exists = await db.query.members.findFirst({ where: eq(schema.members.phone, d.phone), columns: { id: true } });
+  if (exists) return { error: "Số điện thoại này đã đăng ký. Vui lòng đăng nhập." };
+
+  const inviter = await findActiveMemberByCode(d.invite || (await readRefCookie()));
+  const [m] = await db
+    .insert(schema.members)
+    .values({
+      name: d.name,
+      phone: d.phone,
+      passwordHash: await bcrypt.hash(d.password, 10),
+      type: d.type,
+      email: d.email || null,
+      refCode: await generateRefCode(),
+      invitedById: inviter?.id ?? null,
+    })
+    .returning({ id: schema.members.id });
+  await createMemberSession(m!.id);
+
+  after(() =>
+    sendGroupAlert({
+      event: "member_signup",
+      intent: "other",
+      channelType: "web",
+      path: "/members?status=pending",
+      buttonText: "Duyệt thành viên",
+      render: ({ hidePhone }) =>
+        [
+          "🪪 <b>Thành viên mới đăng ký</b> · chờ duyệt",
+          `👤 ${escapeHtml(d.name)} · ${hidePhone ? maskPhone(d.phone) : d.phone}`,
+          `🏷 ${MEMBER_TYPE_LABELS[d.type]}`,
+          ...(inviter ? [`🤝 Được mời bởi: ${escapeHtml(inviter.name)} (${inviter.refCode})`] : []),
+        ].join("\n"),
+    }),
+  );
+  redirect("/thanh-vien/cho-duyet");
+}
+
+const LoginSchema = z.object({ phone: Phone, password: z.string().min(1, "Vui lòng nhập mật khẩu") });
+
+export async function loginMember(_prev: FormState, fd: FormData): Promise<FormState> {
+  const parsed = LoginSchema.safeParse(fields(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const m = await db.query.members.findFirst({ where: eq(schema.members.phone, parsed.data.phone) });
+  const ok = await bcrypt.compare(parsed.data.password, m?.passwordHash ?? DUMMY_HASH);
+  if (!m || !ok) return { error: "Số điện thoại hoặc mật khẩu không đúng" };
+  await db.update(schema.members).set({ lastLoginAt: new Date() }).where(eq(schema.members.id, m.id));
+  await createMemberSession(m.id);
+  redirect(m.status === "active" ? "/thanh-vien" : "/thanh-vien/cho-duyet");
+}
+
+export async function logoutMember() {
+  await deleteMemberSession();
+  redirect("/thanh-vien/dang-nhap");
+}
+
+const ProfileSchema = z.object({
+  name: z.string().trim().min(2, "Vui lòng nhập họ tên").max(80),
+  email: z.union([z.literal(""), z.email("Email không hợp lệ")]),
+  idNumber: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((v) => !v || /^\d{9,13}$/.test(v), "CCCD / mã số thuế chỉ gồm 9–13 chữ số"),
+  bankName: z.string().trim().max(80),
+  bankAccount: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => !v || /^[0-9 ]{6,30}$/.test(v), "Số tài khoản chỉ gồm chữ số"),
+  bankHolder: z.string().trim().max(80),
+});
+
+export async function updateProfile(_prev: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireActiveMember();
+  const parsed = ProfileSchema.safeParse(fields(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  const v = parsed.data;
+  await db
+    .update(schema.members)
+    .set({
+      name: v.name,
+      email: v.email || null,
+      idNumber: v.idNumber || null,
+      bankName: v.bankName || null,
+      bankAccount: v.bankAccount.replace(/\s/g, "") || null,
+      bankHolder: v.bankHolder.toUpperCase() || null,
+    })
+    .where(eq(schema.members.id, me.id));
+  return { ok: "Đã lưu thông tin" };
+}
+
+const PasswordSchema = z
+  .object({ current: z.string().min(1, "Nhập mật khẩu hiện tại"), next: Password, confirm: z.string() })
+  .refine((v) => v.next === v.confirm, { message: "Mật khẩu nhập lại không khớp" });
+
+export async function changePassword(_prev: FormState, fd: FormData): Promise<FormState> {
+  const me = await getSessionMember();
+  if (!me) redirect("/thanh-vien/dang-nhap");
+  const parsed = PasswordSchema.safeParse(fields(fd));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message };
+  if (!(await bcrypt.compare(parsed.data.current, me.passwordHash))) return { error: "Mật khẩu hiện tại không đúng" };
+  await db
+    .update(schema.members)
+    .set({ passwordHash: await bcrypt.hash(parsed.data.next, 10) })
+    .where(eq(schema.members.id, me.id));
+  return { ok: "Đã đổi mật khẩu" };
+}

@@ -252,7 +252,7 @@ async function needsIntent(event: NotifyEvent) {
   return groups.some(({ group }) => group.events.includes(event) && group.intents.length > 0);
 }
 
-const HEADINGS: Record<Exclude<NotifyEvent, "web_lead">, string> = {
+const HEADINGS: Record<Exclude<NotifyEvent, "web_lead" | "member_signup">, string> = {
   handoff: "🔔 <b>Khách cần nhân viên</b>",
   message: "💬 <b>Khách nhắn thêm</b>",
   reminder: "⏰ <b>Khách vẫn đang chờ</b>",
@@ -272,7 +272,7 @@ async function waitAtMost(p: Promise<unknown>, ms: number) {
  */
 export async function notifyGroupsForConversation(
   conversationId: string,
-  kind: Exclude<NotifyEvent, "web_lead">,
+  kind: Exclude<NotifyEvent, "web_lead" | "member_signup">,
   reason?: string,
   waitFor?: Promise<unknown>,
 ) {

@@ -44,6 +44,7 @@ export const NOTIFY_EVENT_LABELS = {
   reminder: "Nhắc lại sau 5 phút chưa ai tiếp nhận",
   message: "Khách nhắn thêm (khi đang chờ / đang xử lý)",
   web_lead: "Đăng ký tư vấn trên website",
+  member_signup: "Thành viên mới đăng ký (chờ duyệt)",
 } as const;
 export type NotifyEvent = keyof typeof NOTIFY_EVENT_LABELS;
 export const NOTIFY_EVENTS = Object.keys(NOTIFY_EVENT_LABELS) as NotifyEvent[];

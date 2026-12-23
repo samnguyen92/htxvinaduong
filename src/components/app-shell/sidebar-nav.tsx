@@ -32,8 +32,10 @@ export function SidebarNav({
               </p>
             )}
             {items.map((item) => {
+              const hit = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+              // Mục cha (vd. /members) không sáng khi đang ở mục con cùng nhóm (vd. /members/commissions).
               const active =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
+                hit(item.href) && !items.some((o) => o.href !== item.href && o.href.startsWith(`${item.href}/`) && hit(o.href));
               const Icon = item.icon;
               return (
                 <Link

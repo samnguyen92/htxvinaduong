@@ -12,6 +12,8 @@ Dành cho quản trị viên và nhân viên chăm sóc khách hàng của HTX V
 | Xoá khách tiềm năng | ✓ | |
 | Cài đặt: AI & Model, Kênh kết nối, Người dùng | ✓ | |
 | Website: Dịch vụ, Form đăng ký, Thông tin chung | ✓ | |
+| Thành viên, Hoa hồng, % hoa hồng | ✓ | |
+| Nhập mã giới thiệu, giá trị đơn trong Khách tiềm năng | ✓ | ✓ |
 
 Mỗi người một tài khoản. Quên mật khẩu: nhờ quản trị viên vào **Cài đặt → Người dùng → ⋯ → Đặt lại mật khẩu**.
 
@@ -156,7 +158,8 @@ Bot tự tạo phiếu khi khách thuộc một trong ba nhóm hoặc để lạ
 
 Khách điền **form Đăng ký tư vấn** trên website (trang Liên hệ, từng trang dịch vụ và sản phẩm) cũng tạo phiếu ở đây, có nhãn **Form website**; cột Nhu cầu ghi `Nguồn: Form trên website` kèm lựa chọn "Bạn cần", các ô hỏi thêm, lời nhắn và trang đăng ký. Phiếu này không có hội thoại, nhân viên gọi lại theo số điện thoại.
 
-- Ô **Mọi nguồn** cạnh ô tìm kiếm: chọn **Form trên website** để chỉ xem khách đăng ký qua form, hoặc **Chat (bot tạo)** để xem khách từ hộp thư. Xuất Excel cũng theo bộ lọc này.
+- Ô **Mọi nguồn** cạnh ô tìm kiếm: chọn **Form trên website** để chỉ xem khách đăng ký qua form, **Chat (bot tạo)** để xem khách từ hộp thư, hoặc **Thành viên giới thiệu**. Xuất Excel cũng theo bộ lọc này.
+- Khách có người giới thiệu hiện dòng tím **🤝 Giới thiệu: tên (mã)**. Khi chốt được, chuyển trạng thái **Thành công** và nhập **Giá trị đơn** (thuê xe dài hạn: tiền thuê tháng đầu): hệ thống tự tạo hoa hồng chờ duyệt. Khách gọi điện nói ai giới thiệu thì bấm ✎ và nhập **Mã thành viên giới thiệu**.
 
 - Bốn ô trên cùng là số phiếu theo trạng thái **Mới → Đã liên hệ → Thành công / Huỷ**, bấm để lọc.
 - Đổi trạng thái ngay trong bảng, hoặc bấm ✎ để sửa tên, SĐT, nhóm và **ghi chú** (ví dụ "đã gọi, hẹn xem xe thứ 7").
@@ -164,6 +167,27 @@ Khách điền **form Đăng ký tư vấn** trên website (trang Liên hệ, t�
 - **Xuất Excel (CSV)** tải danh sách theo bộ lọc hiện tại; mở bằng Excel giữ đúng tiếng Việt.
 
 ---
+
+## Thành viên (chỉ quản trị viên)
+
+Tài xế, xã viên, cộng tác viên và đối tác tự đăng ký ở website (nút **Thành viên** trên đầu trang, hoặc `/thanh-vien/dang-ky`). Mỗi lượt đăng ký báo vào nhóm Telegram/Zalo nào bật loại tin **"Thành viên mới đăng ký"** (Cài đặt → Thông báo).
+
+**Mục Thành viên → Thành viên**
+- Thành viên mới ở trạng thái **Chờ duyệt**: bấm **Duyệt** hoặc **Từ chối**. Đã duyệt mới đăng nhập vào trang thành viên được.
+- ✎ sửa tên, loại thành viên, ghi chú nội bộ. 🔑 tạo mật khẩu tạm khi thành viên quên mật khẩu (hiện một lần, báo lại cho họ). ⛔ khoá tài khoản.
+- Cột Giới thiệu: bấm để xem các khách thành viên đó đã giới thiệu. Cột Nhận tiền: CCCD và tài khoản ngân hàng thành viên tự khai.
+
+**Trang của thành viên** (`/thanh-vien`): link giới thiệu chung và mã QR; danh sách dịch vụ, sản phẩm kèm % hoa hồng và nút **Copy link** riêng từng mục; khách đã giới thiệu (tên, số điện thoại đã che); lịch sử hoa hồng. Khách bấm link rồi đăng ký tư vấn trong **30 ngày** được tính cho thành viên có link được bấm sau cùng. Không tính khi thành viên tự đăng ký cho chính mình.
+
+**Mục Thành viên → Hoa hồng**
+- Hoa hồng tự tạo ở trạng thái **Chờ duyệt** khi phiếu khách có người giới thiệu chuyển **Thành công** và có giá trị đơn. Đổi phiếu khỏi Thành công thì khoản chờ duyệt tự huỷ.
+- Chọn nhiều khoản rồi bấm **Duyệt** (đơn đã hoàn tất) → chuyển khoản cho thành viên → chọn lại và bấm **Đã chi trả** (nhập mã chuyển khoản / tên đợt).
+- **Danh sách chuyển khoản (đã duyệt)** tải tệp Excel cộng sẵn theo từng thành viên, có số tài khoản. **Xuất chi tiết** tải từng khoản theo bộ lọc.
+- ✎ sửa giá trị đơn và % của một khoản khi chưa chi trả.
+
+**Mục Thành viên → % hoa hồng**: đặt % mặc định và % riêng cho từng dịch vụ, sản phẩm (để trống = dùng mức chung). Đổi % không ảnh hưởng các khoản đã ghi nhận.
+
+Trang **Điều khoản chương trình thành viên** (`/thanh-vien/dieu-khoan`) đang là nội dung mẫu: một cấp giới thiệu, 30 ngày, khấu trừ thuế TNCN khi chi trả. HTX cần đọc lại và điều chỉnh trước khi mời thành viên.
 
 ## Dạy bot
 

@@ -1,11 +1,11 @@
 import "server-only";
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { WEB_FORM_SOURCE } from "@/lib/lead-sources";
 
 export const LeadFilter = z.object({
-  source: z.enum(["web", "chat", "all"]).catch("all"),
+  source: z.enum(["web", "chat", "ref", "all"]).catch("all"),
   type: z.enum(["driver_rent", "owner_join", "company_rent", "other", "all"]).catch("all"),
   status: z.enum(["new", "contacted", "won", "lost", "all"]).catch("all"),
   q: z.string().trim().max(100).catch(""),
@@ -19,9 +19,10 @@ export async function listLeads(f: LeadFilter, limit = 500) {
   if (f.status !== "all") where.push(eq(l.status, f.status));
   if (f.source === "web") where.push(sql`${l.data}->>'Nguồn' = ${WEB_FORM_SOURCE}`);
   if (f.source === "chat") where.push(sql`coalesce(${l.data}->>'Nguồn', '') <> ${WEB_FORM_SOURCE}`);
+  if (f.source === "ref") where.push(isNotNull(l.referrerId));
   if (f.q) {
     const like = `%${f.q.replace(/[%_]/g, "")}%`;
-    where.push(or(ilike(l.name, like), ilike(l.phone, like), ilike(l.note, like), ilike(schema.contacts.name, like))!);
+    where.push(or(ilike(l.name, like), ilike(l.phone, like), ilike(l.note, like), ilike(schema.contacts.name, like), ilike(schema.members.refCode, like))!);
   }
   const rows = await db
     .select({
@@ -38,10 +39,17 @@ export async function listLeads(f: LeadFilter, limit = 500) {
       contactName: schema.contacts.name,
       contactPhone: schema.contacts.phone,
       channelType: schema.channels.type,
+      orderValue: l.orderValue,
+      referrerName: schema.members.name,
+      referrerCode: schema.members.refCode,
+      commissionAmount: schema.commissions.amount,
+      commissionStatus: schema.commissions.status,
     })
     .from(l)
     .leftJoin(schema.contacts, eq(l.contactId, schema.contacts.id))
     .leftJoin(schema.channels, eq(schema.contacts.channelId, schema.channels.id))
+    .leftJoin(schema.members, eq(l.referrerId, schema.members.id))
+    .leftJoin(schema.commissions, eq(schema.commissions.leadId, l.id))
     .where(where.length ? and(...where) : undefined)
     .orderBy(desc(l.createdAt))
     .limit(limit);
