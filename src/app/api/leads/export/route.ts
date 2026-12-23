@@ -15,7 +15,7 @@ export async function GET(request: Request) {
   if (!(await getCurrentUser())) return new Response("Unauthorized", { status: 401 });
   const f = LeadFilter.parse(Object.fromEntries(new URL(request.url).searchParams));
   const rows = await listLeads(f, 10_000);
-  const header = ["Ngày tạo", "Nhóm khách", "Trạng thái", "Họ tên", "Số điện thoại", "Kênh", "Nhu cầu", "Ghi chú"];
+  const header = ["Ngày tạo", "Nhóm khách", "Trạng thái", "Họ tên", "Số điện thoại", "Kênh", "Nhu cầu", "Ghi chú", "Người giới thiệu", "Giá trị đơn", "Hoa hồng"];
   const lines = rows.map((r) =>
     [
       new Date(r.createdAt).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }),
@@ -28,6 +28,9 @@ export async function GET(request: Request) {
         .map(([k, v]) => `${k}: ${v}`)
         .join("; "),
       r.note,
+      r.referrerCode ? `${r.referrerName} (${r.referrerCode})` : "",
+      r.orderValue ?? "",
+      r.commissionAmount != null && r.commissionStatus !== "cancelled" ? r.commissionAmount : "",
     ]
       .map(cell)
       .join(","),

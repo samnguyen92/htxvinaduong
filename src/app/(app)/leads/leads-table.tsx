@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { LeadFilter, LeadRow } from "@/lib/leads";
 import { LEAD_SOURCE_LABELS } from "@/lib/lead-sources";
+import { COMMISSION_STATUS_COLORS, COMMISSION_STATUS_LABELS, formatVnd } from "@/lib/members-shared";
 import { CHANNEL_LABELS } from "@/lib/channels/types";
 import {
   INTENT_COLORS,
@@ -85,7 +86,7 @@ export function LeadsTable({
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-56 flex-1">
           <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm tên, số điện thoại, ghi chú…" className="pl-8" />
+          <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Tìm tên, số điện thoại, ghi chú, mã giới thiệu…" className="pl-8" />
         </div>
         <NativeSelect aria-label="Nhóm khách" value={filter.type} onChange={(e) => apply({ type: e.target.value as LeadFilter["type"] })} className="w-auto">
           <option value="all">Mọi nhóm khách</option>
@@ -99,6 +100,7 @@ export function LeadsTable({
           <option value="all">Mọi nguồn</option>
           <option value="web">{LEAD_SOURCE_LABELS.web}</option>
           <option value="chat">{LEAD_SOURCE_LABELS.chat}</option>
+          <option value="ref">{LEAD_SOURCE_LABELS.ref}</option>
         </NativeSelect>
         <Button variant="outline" nativeButton={false} render={<a href={`/api/leads/export?${exportSp}`} />}>
           <Download /> Xuất Excel (CSV)
@@ -159,6 +161,24 @@ export function LeadsTable({
                         ))}
                       </ul>
                       {r.note && <p className="mt-1.5 rounded bg-amber-50 px-2 py-1 text-amber-900">Ghi chú: {r.note}</p>}
+                      {r.referrerCode && (
+                        <div className="mt-1.5 rounded bg-violet-50 px-2 py-1 text-violet-900">
+                          🤝 Giới thiệu: <b>{r.referrerName}</b> ({r.referrerCode})
+                          {r.orderValue != null && <> · Đơn {formatVnd(r.orderValue)}</>}
+                          {r.commissionAmount != null && r.commissionStatus && (
+                            <>
+                              {" "}
+                              · Hoa hồng {formatVnd(r.commissionAmount)}{" "}
+                              <span className={cn("rounded px-1 py-0.5 text-[11px]", COMMISSION_STATUS_COLORS[r.commissionStatus])}>
+                                {COMMISSION_STATUS_LABELS[r.commissionStatus]}
+                              </span>
+                            </>
+                          )}
+                          {r.status === "won" && r.orderValue == null && (
+                            <p className="font-medium text-red-700">Chưa nhập giá trị đơn: bấm ✎ để tính hoa hồng.</p>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <NativeSelect
@@ -168,6 +188,12 @@ export function LeadsTable({
                         className={cn("h-7 w-auto border-0 text-xs font-medium", LEAD_STATUS_COLORS[r.status as LeadStatus])}
                         onChange={(e) => {
                           const v = e.target.value;
+                          // Khách có người giới thiệu chốt thành công: cần giá trị đơn để tính hoa hồng.
+                          if (v === "won" && r.referrerCode && r.orderValue == null) {
+                            toast.info("Nhập giá trị đơn để tính hoa hồng cho người giới thiệu");
+                            setEditing({ ...r, status: "won" });
+                            return;
+                          }
                           start(async () => {
                             const res = await setLeadStatus(r.id, v);
                             if (!res.ok) toast.error(res.error);
@@ -236,6 +262,8 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: LeadRow; onClose: ()
     name: lead.name ?? "",
     phone: lead.phone ?? "",
     note: lead.note ?? "",
+    refCode: lead.referrerCode ?? "",
+    orderValue: lead.orderValue != null ? new Intl.NumberFormat("vi-VN").format(lead.orderValue) : "",
   });
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -291,6 +319,36 @@ function EditLeadDialog({ lead, onClose, onSaved }: { lead: LeadRow; onClose: ()
                 ))}
               </NativeSelect>
             </div>
+          </div>
+          <div className="grid gap-4 rounded-lg border border-violet-200 bg-violet-50/50 p-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="ld-ref">Mã thành viên giới thiệu</Label>
+              <Input
+                id="ld-ref"
+                value={v.refCode}
+                maxLength={6}
+                placeholder="Không có"
+                className="uppercase"
+                onChange={(e) => setV({ ...v, refCode: e.target.value.toUpperCase() })}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="ld-order">Giá trị đơn (đồng)</Label>
+              <Input
+                id="ld-order"
+                value={v.orderValue}
+                inputMode="numeric"
+                placeholder="VD: 15.000.000"
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 12);
+                  setV({ ...v, orderValue: digits ? new Intl.NumberFormat("vi-VN").format(Number(digits)) : "" });
+                }}
+              />
+            </div>
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Khách gọi điện nói được ai giới thiệu thì nhập mã của thành viên đó. Khi trạng thái là <b>Thành công</b>, hệ thống
+              tạo hoa hồng (chờ duyệt) = giá trị đơn × % của dịch vụ / sản phẩm. Thuê xe dài hạn: nhập tiền tháng đầu.
+            </p>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="ld-note">Ghi chú</Label>

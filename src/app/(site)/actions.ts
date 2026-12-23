@@ -9,6 +9,8 @@ import { getDefaultBot } from "@/lib/bots";
 import { isLang } from "@/lib/lang";
 import { escapeHtml } from "@/lib/channels/telegram";
 import { WEB_FORM_SOURCE } from "@/lib/lead-sources";
+import { findActiveMemberByCode, readRefCookie } from "@/lib/members";
+import { MEMBER_TYPE_LABELS } from "@/lib/members-shared";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
 import { loadContactForm } from "@/lib/site/contact-form";
 import { NEED_INTENTS, type NeedIntent } from "@/lib/site/contact-form-shared";
@@ -94,16 +96,23 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
     .limit(1);
   if (recent) return { ok: true };
 
-  const [service, product] = await Promise.all([
+  const [service, serviceRow, product, referrer] = await Promise.all([
     d.service ? getServiceById(d.service) : undefined,
+    d.service
+      ? db.query.siteServices.findFirst({ where: eq(schema.siteServices.slug, d.service), columns: { id: true } })
+      : undefined,
     d.product
       ? db
-          .select({ name: schema.products.name, price: schema.products.price })
+          .select({ id: schema.products.id, name: schema.products.name, price: schema.products.price })
           .from(schema.products)
           .where(and(eq(schema.products.slug, d.product), eq(schema.products.published, true)))
           .limit(1)
           .then((r) => r[0])
       : undefined,
+    // Khách đến từ link giới thiệu của thành viên (cookie 30 ngày). Không tính khi thành viên tự đăng ký cho mình.
+    readRefCookie()
+      .then((code) => findActiveMemberByCode(code))
+      .then((m) => (m && m.phone !== phone ? m : null)),
   ]);
   const productLabel = product ? `${product.name}${product.price != null ? ` (${formatPrice(product.price)})` : ""}` : null;
   const bot = await getDefaultBot();
@@ -112,6 +121,9 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
     type: intent,
     name: d.name,
     phone,
+    referrerId: referrer?.id ?? null,
+    serviceId: serviceRow?.id ?? null,
+    productId: product?.id ?? null,
     data: {
       Nguồn: WEB_FORM_SOURCE,
       "Nhu cầu": productLabel ? "Mua sản phẩm" : needLabel,
@@ -139,6 +151,11 @@ export async function submitContact(input: Record<string, string>): Promise<Cont
           productLabel ? `🛒 Sản phẩm: ${escapeHtml(productLabel)}` : `🏷 ${escapeHtml(needLabel)}`,
           ...extras.map(([k, v]) => `• ${escapeHtml(k)}: ${escapeHtml(v)}`),
           ...(service ? [`📄 Từ trang: ${escapeHtml(service.title)}`] : []),
+          ...(referrer
+            ? [
+                `🤝 Giới thiệu bởi: ${escapeHtml(referrer.name)} (${referrer.refCode}, ${MEMBER_TYPE_LABELS[referrer.type]})`,
+              ]
+            : []),
           ...(d.message ? [`💬 “${escapeHtml(d.message)}”`] : []),
           ...(lang === "en" ? ["🌐 Khách đăng ký từ website tiếng Anh"] : []),
         ].join("\n"),

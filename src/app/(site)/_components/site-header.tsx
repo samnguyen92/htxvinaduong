@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ChevronDown, Globe, Menu, Phone } from "lucide-react";
+import { ChevronDown, Globe, Menu, Phone, UserRound } from "lucide-react";
 import { cn } from "cn";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Lang } from "@/lib/lang";
@@ -134,6 +134,17 @@ export function SiteHeader({
 
         <div className="flex items-center gap-2">
           <LangSwitch lang={lang} pathname={pathname} services={services} short className="hidden lg:inline-flex" />
+          {lang === "vi" && (
+            <Link
+              href="/thanh-vien"
+              className={cn(
+                "hidden items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted md:flex",
+                pathname.startsWith("/thanh-vien") && "border-primary text-primary",
+              )}
+            >
+              <UserRound className="size-4" /> Thành viên
+            </Link>
+          )}
           <a
             href={telHref}
             className="hidden items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold whitespace-nowrap text-primary-foreground transition-opacity hover:opacity-90 sm:flex"
@@ -186,6 +197,15 @@ export function SiteHeader({
               >
                 <Phone className="size-4" /> {d.call} {hotlineDisplay}
               </a>
+              {lang === "vi" && (
+                <Link
+                  href="/thanh-vien"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold"
+                >
+                  <UserRound className="size-4" /> Khu vực thành viên
+                </Link>
+              )}
               <LangSwitch
                 lang={lang}
                 pathname={pathname}

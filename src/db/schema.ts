@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   customType,
   index,
@@ -283,10 +284,20 @@ export const leads = pgTable(
     data: jsonb("data").notNull().default({}),
     status: leadStatus("status").notNull().default("new"),
     note: text("note"),
+    /** Thành viên giới thiệu khách (qua link giới thiệu, hoặc nhân viên nhập mã). */
+    referrerId: uuid("referrer_id").references(() => members.id, { onDelete: "set null" }),
+    /** Dịch vụ / sản phẩm khách đăng ký, để lấy % hoa hồng. */
+    serviceId: uuid("service_id").references(() => siteServices.id, { onDelete: "set null" }),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    /** Giá trị đơn (đồng) khi chốt thành công; thuê xe dài hạn = tiền tháng đầu. Dùng tính hoa hồng. */
+    orderValue: bigint("order_value", { mode: "number" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [index("leads_bot_created_idx").on(t.botId, t.createdAt)],
+  (t) => [
+    index("leads_bot_created_idx").on(t.botId, t.createdAt),
+    index("leads_referrer_idx").on(t.referrerId, t.createdAt),
+  ],
 );
 
 // ---------- Kiến thức của bot ----------
@@ -589,6 +600,8 @@ export const siteServices = pgTable(
     slugEn: text("slug_en").unique(),
     /** Nhóm khách khi tạo khách tiềm năng từ form đăng ký của dịch vụ. */
     intent: customerIntent("intent").notNull().default("other"),
+    /** % hoa hồng giới thiệu. Để trống = dùng mức mặc định. */
+    commissionRate: numeric("commission_rate", { precision: 5, scale: 2, mode: "number" }),
     icon: text("icon").notNull().default("briefcase"),
     content: jsonb("content").$type<{ vi: ServiceContent; en: ServiceContent | null }>().notNull(),
     published: boolean("published").notNull().default(true),
@@ -622,6 +635,8 @@ export const products = pgTable(
     price: integer("price"),
     /** Giá trước khi giảm (đồng), hiện gạch ngang. */
     oldPrice: integer("old_price"),
+    /** % hoa hồng giới thiệu. Để trống = dùng mức mặc định. */
+    commissionRate: numeric("commission_rate", { precision: 5, scale: 2, mode: "number" }),
     summary: text("summary"),
     /** Mô tả chi tiết, Markdown. */
     description: text("description").notNull().default(""),
@@ -634,6 +649,77 @@ export const products = pgTable(
   (t) => [index("products_category_idx").on(t.categoryId, t.published, t.sortOrder)],
 );
 
+// ---------- Thành viên & hoa hồng giới thiệu ----------
+
+export const memberType = pgEnum("member_type", ["driver", "cooperative", "collaborator", "partner"]);
+export const memberStatus = pgEnum("member_status", ["pending", "active", "locked", "rejected"]);
+export const commissionStatus = pgEnum("commission_status", ["pending", "approved", "paid", "cancelled"]);
+
+/**
+ * Thành viên (tài xế, xã viên, cộng tác viên, đối tác): tự đăng ký ở /thanh-vien, quản trị viên duyệt.
+ * Tách riêng với `users` (nhân viên / quản trị viên), đăng nhập bằng số điện thoại.
+ */
+export const members = pgTable(
+  "members",
+  {
+    id: id(),
+    phone: text("phone").notNull().unique(),
+    name: text("name").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    type: memberType("type").notNull(),
+    status: memberStatus("status").notNull().default("pending"),
+    /** Mã giới thiệu, dùng trong link `?ref=MÃ`. */
+    refCode: text("ref_code").notNull().unique(),
+    /** Người đã mời thành viên này (chỉ để biết, không tính hoa hồng nhiều tầng). */
+    invitedById: uuid("invited_by_id"),
+    email: text("email"),
+    /** CCCD / mã số thuế, dùng khi chi trả hoa hồng. */
+    idNumber: text("id_number"),
+    bankName: text("bank_name"),
+    bankAccount: text("bank_account"),
+    bankHolder: text("bank_holder"),
+    /** Ghi chú nội bộ của quản trị viên, thành viên không thấy. */
+    note: text("note"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references(() => users.id, { onDelete: "set null" }),
+    lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("members_status_idx").on(t.status, t.createdAt)],
+);
+
+/**
+ * Hoa hồng giới thiệu: mỗi khách tiềm năng chốt thành công có người giới thiệu sinh một khoản.
+ * Chờ duyệt → Đã duyệt → Đã chi trả (hoặc Huỷ). Số tiền = giá trị đơn × % lúc tạo; quản trị viên sửa được % khi chưa chi trả.
+ */
+export const commissions = pgTable(
+  "commissions",
+  {
+    id: id(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    leadId: uuid("lead_id")
+      .unique()
+      .references(() => leads.id, { onDelete: "set null" }),
+    /** Mô tả ngắn: dịch vụ / sản phẩm và tên khách (đã che số), giữ lại kể cả khi phiếu khách bị xoá. */
+    title: text("title").notNull(),
+    baseAmount: bigint("base_amount", { mode: "number" }).notNull(),
+    rate: numeric("rate", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    status: commissionStatus("status").notNull().default("pending"),
+    note: text("note"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    /** Mã chuyển khoản / đợt chi trả. */
+    payoutRef: text("payout_ref"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("commissions_member_idx").on(t.memberId, t.createdAt), index("commissions_status_idx").on(t.status)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
@@ -644,3 +730,8 @@ export type CustomerIntent = (typeof customerIntent.enumValues)[number];
 export type SiteService = typeof siteServices.$inferSelect;
 export type Product = typeof products.$inferSelect;
 export type ProductCategory = typeof productCategories.$inferSelect;
+export type Member = typeof members.$inferSelect;
+export type MemberType = (typeof memberType.enumValues)[number];
+export type MemberStatus = (typeof memberStatus.enumValues)[number];
+export type CommissionStatus = (typeof commissionStatus.enumValues)[number];
+export type Commission = typeof commissions.$inferSelect;
