@@ -684,6 +684,11 @@ export const members = pgTable(
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: uuid("approved_by").references(() => users.id, { onDelete: "set null" }),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    /** Nhận báo chuyến đi qua bot Zalo / Telegram của HTX (thành viên tự kết nối bằng mã). */
+    notifyChannelId: uuid("notify_channel_id").references(() => channels.id, { onDelete: "set null" }),
+    notifyChatId: text("notify_chat_id"),
+    notifyName: text("notify_name"),
+    notifyLinkedAt: timestamp("notify_linked_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

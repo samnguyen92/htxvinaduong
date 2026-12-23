@@ -5,7 +5,17 @@ import { Check, Copy, Share2 } from "lucide-react";
 import { cn } from "cn";
 
 /** Nút sao chép link giới thiệu (điện thoại có nút Chia sẻ của hệ thống). */
-export function CopyLink({ url, label = "Copy link", className }: { url: string; label?: string; className?: string }) {
+export function CopyLink({
+  url,
+  label = "Copy link",
+  className,
+  share = true,
+}: {
+  url: string;
+  label?: string;
+  className?: string;
+  share?: boolean;
+}) {
   const [done, setDone] = useState(false);
   async function copy() {
     try {
@@ -27,7 +37,7 @@ export function CopyLink({ url, label = "Copy link", className }: { url: string;
         {done ? <Check className="size-3.5 text-emerald-600" /> : <Copy className="size-3.5" />}
         {done ? "Đã copy" : label}
       </button>
-      <ShareButton url={url} />
+      {share && <ShareButton url={url} />}
     </span>
   );
 }

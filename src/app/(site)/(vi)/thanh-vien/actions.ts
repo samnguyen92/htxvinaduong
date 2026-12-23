@@ -18,6 +18,7 @@ import {
   requireActiveMember,
 } from "@/lib/members";
 import { MEMBER_TYPES, MEMBER_TYPE_LABELS, VN_PHONE_RE, normalizePhone } from "@/lib/members-shared";
+import { createMemberLinkCode, unlinkMemberNotify } from "@/lib/member-notify";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -218,4 +219,19 @@ export async function respondTrip(input: z.input<typeof TripAction>): Promise<Tr
   );
   const msg = { accept: "Đã nhận chuyến", decline: "Đã từ chối chuyến", complete: "Đã hoàn thành chuyến" };
   return { ok: true, message: msg[action] };
+}
+
+// ---------- Nhận báo chuyến đi qua bot Zalo / Telegram ----------
+
+export async function startNotifyLink(): Promise<{ ok: true; code: string; expiresAt: number } | { ok: false; error: string }> {
+  const me = await requireActiveMember();
+  const c = await createMemberLinkCode(me.id);
+  return { ok: true, code: c.code, expiresAt: c.expiresAt };
+}
+
+export async function stopNotify(): Promise<TripActionResult> {
+  const me = await requireActiveMember();
+  await unlinkMemberNotify(me.id);
+  revalidatePath("/thanh-vien", "layout");
+  return { ok: true, message: "Đã tắt nhận báo" };
 }

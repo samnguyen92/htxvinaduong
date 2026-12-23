@@ -37,11 +37,17 @@ export async function getTripSettings(): Promise<TripSettings> {
 /** Thành viên đang hoạt động để chọn khi tạo hợp đồng / giao chuyến. */
 export async function memberOptions() {
   const rows = await db
-    .select({ id: schema.members.id, name: schema.members.name, phone: schema.members.phone, type: schema.members.type })
+    .select({
+      id: schema.members.id,
+      name: schema.members.name,
+      phone: schema.members.phone,
+      type: schema.members.type,
+      notify: sql<boolean>`${schema.members.notifyChatId} is not null`,
+    })
     .from(schema.members)
     .where(eq(schema.members.status, "active"))
     .orderBy(asc(schema.members.name));
-  return rows as { id: string; name: string; phone: string; type: MemberType }[];
+  return rows as { id: string; name: string; phone: string; type: MemberType; notify: boolean }[];
 }
 export type MemberOption = Awaited<ReturnType<typeof memberOptions>>[number];
 

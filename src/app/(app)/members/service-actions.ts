@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@/db";
 import { requireAdmin } from "@/lib/auth";
+import { NOTIFY_RESULT_TEXT, notifyTrip } from "@/lib/member-notify";
 import { TRIP_SETTINGS_KEY, TripSettingsSchema, generateCode } from "@/lib/member-services";
 import { buildSchedule, tripFee } from "@/lib/member-services-shared";
 import type { ActionResult } from "./actions";
@@ -192,24 +193,43 @@ export async function saveTrip(input: z.input<typeof TripInput>): Promise<Action
   if (id) {
     const t = await db.query.trips.findFirst({ where: eq(schema.trips.id, id) });
     if (!t) return { ok: false, error: "Không tìm thấy chuyến" };
+    const open = t.status !== "completed" && t.status !== "cancelled";
     // Đổi tài xế (hoặc giao lại sau khi bị từ chối): chuyến về "chờ tài xế nhận".
-    const reassigned = v.memberId !== t.memberId || (t.status === "declined" && v.memberId);
-    await db
+    const reassigned = open && (v.memberId !== t.memberId || (t.status === "declined" && !!v.memberId));
+    const [saved] = await db
       .update(schema.trips)
-      .set({
-        ...values,
-        ...(reassigned && t.status !== "completed" && t.status !== "cancelled"
-          ? { status: "assigned" as const, acceptedAt: null, declineReason: null }
-          : {}),
-      })
-      .where(eq(schema.trips.id, id));
+      .set({ ...values, ...(reassigned ? { status: "assigned" as const, acceptedAt: null, declineReason: null } : {}) })
+      .where(eq(schema.trips.id, id))
+      .returning();
     refresh();
-    return { ok: true, message: reassigned ? "Đã lưu và giao lại chuyến" : "Đã lưu chuyến" };
+    if (!saved) return { ok: false, error: "Không tìm thấy chuyến" };
+    // Báo tài xế: tài xế mới được giao; tài xế cũ (đang giữ chuyến) bị gỡ; chuyến đổi giờ / chỗ / giá.
+    if (reassigned) {
+      if (t.memberId && t.memberId !== v.memberId && (t.status === "assigned" || t.status === "accepted")) {
+        await notifyTrip({ ...t }, "cancelled");
+      }
+      if (!saved.memberId) return { ok: true, message: "Đã lưu, chuyến chưa giao tài xế" };
+      return { ok: true, message: `Đã giao lại chuyến · ${NOTIFY_RESULT_TEXT[await notifyTrip(saved, "assigned")]}` };
+    }
+    const changed =
+      t.pickupAt.getTime() !== saved.pickupAt.getTime() ||
+      t.pickup !== saved.pickup ||
+      t.dropoff !== saved.dropoff ||
+      t.price !== saved.price ||
+      t.fee !== saved.fee;
+    if (changed && saved.memberId && (saved.status === "assigned" || saved.status === "accepted")) {
+      return { ok: true, message: `Đã lưu chuyến · ${NOTIFY_RESULT_TEXT[await notifyTrip(saved, "changed")]}` };
+    }
+    return { ok: true, message: "Đã lưu chuyến" };
   }
   const code = await generateCode("CX");
-  await db.insert(schema.trips).values({ ...values, code, createdBy: admin.id });
+  const [created] = await db
+    .insert(schema.trips)
+    .values({ ...values, code, createdBy: admin.id })
+    .returning();
   refresh();
-  return { ok: true, message: `Đã tạo chuyến ${code}` };
+  if (!created!.memberId) return { ok: true, message: `Đã tạo chuyến ${code} (chưa giao tài xế)` };
+  return { ok: true, message: `Đã tạo chuyến ${code} · ${NOTIFY_RESULT_TEXT[await notifyTrip(created!, "assigned")]}` };
 }
 
 /** Nhân viên đổi trạng thái: hoàn thành thay tài xế, huỷ, mở lại. */
@@ -217,19 +237,28 @@ export async function setTripStatus(id: string, status: string): Promise<ActionR
   await requireAdmin();
   const s = z.enum(["assigned", "completed", "cancelled"]).safeParse(status);
   if (!Id.safeParse(id).success || !s.success) return { ok: false, error: "Dữ liệu không hợp lệ" };
-  const t = await db.query.trips.findFirst({ where: eq(schema.trips.id, id), columns: { memberId: true } });
+  const t = await db.query.trips.findFirst({ where: eq(schema.trips.id, id) });
   if (!t) return { ok: false, error: "Không tìm thấy chuyến" };
   if (s.data === "completed" && !t.memberId) return { ok: false, error: "Chuyến chưa giao tài xế" };
-  await db
+  const [saved] = await db
     .update(schema.trips)
     .set({
       status: s.data,
       completedAt: s.data === "completed" ? new Date() : null,
       ...(s.data === "assigned" ? { acceptedAt: null, declineReason: null } : {}),
     })
-    .where(eq(schema.trips.id, id));
+    .where(eq(schema.trips.id, id))
+    .returning();
   refresh();
   const msg = { assigned: "Đã mở lại chuyến", completed: "Đã đánh dấu hoàn thành", cancelled: "Đã huỷ chuyến" };
+  // Huỷ chuyến tài xế đang giữ, hoặc mở lại chuyến đã giao: nhắn tài xế.
+  const notice =
+    s.data === "cancelled" && (t.status === "assigned" || t.status === "accepted")
+      ? "cancelled"
+      : s.data === "assigned" && saved?.memberId
+        ? "assigned"
+        : null;
+  if (notice && saved?.memberId) return { ok: true, message: `${msg[s.data]} · ${NOTIFY_RESULT_TEXT[await notifyTrip(saved, notice)]}` };
   return { ok: true, message: msg[s.data] };
 }
 

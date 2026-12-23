@@ -437,7 +437,7 @@ function ContractDialog({
   const set = (patch: Partial<typeof v>) => setV({ ...v, ...patch });
   // Thành viên đã bị khoá vẫn hiện trong ô chọn khi sửa hợp đồng cũ.
   const opts = initial && !members.some((m) => m.id === initial.memberId)
-    ? [{ id: initial.memberId, name: initial.memberName, phone: initial.memberPhone, type: "driver" as const }, ...members]
+    ? [{ id: initial.memberId, name: initial.memberName, phone: initial.memberPhone, type: "driver" as const, notify: false }, ...members]
     : members;
   const preview = !initial && v.autoSchedule
     ? buildSchedule({ startDate: v.startDate, endDate: v.endDate || null, amount: money(v.amount), cycle: v.cycle })
