@@ -1,8 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db, schema } from "@/db";
@@ -159,4 +160,62 @@ export async function changePassword(_prev: FormState, fd: FormData): Promise<Fo
     .set({ passwordHash: await bcrypt.hash(parsed.data.next, 10) })
     .where(eq(schema.members.id, me.id));
   return { ok: "Đã đổi mật khẩu" };
+}
+
+// ---------- Chuyến đi: tài xế nhận / từ chối / hoàn thành ----------
+
+export type TripActionResult = { ok: true; message: string } | { ok: false; error: string };
+
+const TripAction = z.object({
+  id: z.uuid(),
+  action: z.enum(["accept", "decline", "complete"]),
+  reason: z.string().trim().max(300).optional(),
+});
+
+export async function respondTrip(input: z.input<typeof TripAction>): Promise<TripActionResult> {
+  const me = await requireActiveMember();
+  const p = TripAction.safeParse(input);
+  if (!p.success) return { ok: false, error: "Dữ liệu không hợp lệ" };
+  const { id, action, reason } = p.data;
+  if (action === "decline" && !reason) return { ok: false, error: "Vui lòng ghi lý do từ chối" };
+  // Chỉ chuyển trạng thái hợp lệ, và chỉ chuyến được giao cho chính mình.
+  const from = { accept: ["assigned"], decline: ["assigned", "accepted"], complete: ["accepted"] } as const;
+  const now = new Date();
+  const [t] = await db
+    .update(schema.trips)
+    .set(
+      action === "accept"
+        ? { status: "accepted", acceptedAt: now }
+        : action === "decline"
+          ? { status: "declined", declineReason: reason, acceptedAt: null }
+          : { status: "completed", completedAt: now },
+    )
+    .where(
+      and(eq(schema.trips.id, id), eq(schema.trips.memberId, me.id), inArray(schema.trips.status, [...from[action]])),
+    )
+    .returning();
+  if (!t) return { ok: false, error: "Chuyến đã thay đổi, vui lòng tải lại trang" };
+  revalidatePath("/thanh-vien", "layout");
+  revalidatePath("/members/trips");
+
+  const head = { accept: "✅ <b>Tài xế đã nhận chuyến</b>", decline: "⛔ <b>Tài xế từ chối chuyến</b>", complete: "🏁 <b>Tài xế đã hoàn thành chuyến</b>" };
+  after(() =>
+    sendGroupAlert({
+      event: "trip_update",
+      intent: "other",
+      channelType: "web",
+      path: `/members/trips?q=${t.code}&status=all`,
+      buttonText: "Xem chuyến",
+      render: () =>
+        [
+          `${head[action]} · ${t.code}`,
+          `🚗 ${escapeHtml(me.name)} (${me.refCode})`,
+          `📍 ${escapeHtml(t.pickup)} → ${escapeHtml(t.dropoff)}`,
+          `🕒 ${t.pickupAt.toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" })}`,
+          ...(action === "decline" ? [`💬 Lý do: ${escapeHtml(reason!)}`, "👉 Cần giao lại cho tài xế khác"] : []),
+        ].join("\n"),
+    }),
+  );
+  const msg = { accept: "Đã nhận chuyến", decline: "Đã từ chối chuyến", complete: "Đã hoàn thành chuyến" };
+  return { ok: true, message: msg[action] };
 }

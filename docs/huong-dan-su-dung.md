@@ -189,6 +189,32 @@ Tài xế, xã viên, cộng tác viên và đối tác tự đăng ký ở webs
 
 Trang **Điều khoản chương trình thành viên** (`/thanh-vien/dieu-khoan`) đang là nội dung mẫu: một cấp giới thiệu, 30 ngày, khấu trừ thuế TNCN khi chi trả. HTX cần đọc lại và điều chỉnh trước khi mời thành viên.
 
+### Hợp đồng
+
+**Thành viên → Hợp đồng**: hợp đồng thuê xe, phù hiệu, bảo hiểm, đơn mua hàng… của từng thành viên.
+
+- **Tạo hợp đồng**: chọn thành viên, tên hợp đồng, dịch vụ / sản phẩm, xe / biển số, ngày bắt đầu – kết thúc, cách trả (theo tháng hoặc một lần), giá, tiền cọc. Hệ thống tự lập lịch thanh toán: mỗi tháng một kỳ tới trước ngày kết thúc. Hợp đồng không thời hạn được lập trước 12 tháng.
+- Bấm vào hợp đồng để mở **lịch thanh toán**: bấm **Đã trả** khi nhận tiền, thêm / sửa / xoá kỳ, hoặc **Lập lại lịch** sau khi đổi giá hay ngày. Lập lại lịch giữ nguyên các kỳ đã trả.
+- Ô **Hết hạn trong 30 ngày** và **Có kỳ quá hạn** giúp nhắc gia hạn và thu tiền.
+- **Ghi chú cho thành viên**: thành viên đọc được. **Ghi chú nội bộ**: thành viên không thấy.
+
+### Chuyến đi
+
+**Thành viên → Chuyến đi**: chuyến chở khách HTX giới thiệu cho tài xế thành viên.
+
+1. **Tạo chuyến**: điểm đón, điểm đến, giờ đón, khách, giá chuyến, % phí HTX (điền sẵn theo **% phí** mặc định), rồi chọn tài xế.
+2. Tài xế vào **Dịch vụ của tôi**, bấm **Nhận chuyến**. Số điện thoại khách chỉ hiện cho tài xế sau khi nhận. Chạy xong, tài xế bấm **Hoàn thành**.
+3. Tài xế **Từ chối** phải ghi lý do. Chuyến hiện ở ô **Bị từ chối – cần giao lại**: bấm sửa, chọn tài xế khác rồi lưu.
+4. Nhân viên cũng có thể đánh dấu hoàn thành thay tài xế, huỷ chuyến hoặc mở lại chuyến.
+
+Muốn nhận tin vào nhóm Telegram / Zalo khi tài xế nhận, từ chối hoặc hoàn thành chuyến: bật sự kiện **Tài xế nhận / từ chối / hoàn thành chuyến** trong **Cài đặt → Thông báo**.
+
+### Thành viên xem gì ở "Dịch vụ của tôi"
+
+- **Chuyến đi được giao**: nút Nhận / Từ chối / Hoàn thành, số chuyến xong, giá chuyến và tiền thực nhận (sau phí HTX) trong tháng.
+- **Hợp đồng**: thời hạn, giá, tiền cọc, đã trả / còn lại, lịch thanh toán, nhắc sắp hết hạn và kỳ quá hạn.
+- Trang **Tổng quan** của thành viên hiện ô **Việc cần làm**: chuyến chờ nhận, kỳ quá hạn, kỳ đến hạn trong 7 ngày.
+
 ## Dạy bot
 
 Bot chỉ trả lời tốt khi có dữ liệu. Thứ tự nên làm: **Tài liệu → Cặp hỏi – đáp → Chat thử → sửa → thử lại**.
