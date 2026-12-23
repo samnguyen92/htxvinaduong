@@ -7,6 +7,7 @@ import { appUrl } from "@/lib/channels/store";
 import { LEAD_STATUS_LABELS } from "@/lib/labels";
 import { requireActiveMember } from "@/lib/members";
 import { COMMISSION_STATUS_COLORS, COMMISSION_STATUS_LABELS, formatVnd } from "@/lib/members-shared";
+import { memberAttention } from "@/lib/member-services";
 import { invitedCount, memberCommissions, memberReferrals, referralItems } from "@/lib/member-portal";
 import { formatPrice } from "@/lib/site/catalog-shared";
 import { Container } from "../../_components/parts";
@@ -47,13 +48,19 @@ export default async function MemberHome() {
   const base = appUrl();
   const link = (path: string) => `${base}${path}${path.includes("?") ? "&" : "?"}ref=${me.refCode}`;
   const homeLink = link("/");
-  const [items, referrals, commissions, invited, qr] = await Promise.all([
+  const [items, referrals, commissions, invited, qr, todo] = await Promise.all([
     referralItems(),
     memberReferrals(me.id),
     memberCommissions(me.id),
     invitedCount(me.id),
     QRCode.toDataURL(homeLink, { margin: 1, width: 360 }),
+    memberAttention(me.id),
   ]);
+  const todoLines = [
+    todo.tripsToAccept > 0 && { href: "/thanh-vien/dich-vu#chuyen-di", text: `${todo.tripsToAccept} chuyến đi đang chờ bạn nhận` },
+    todo.overdue > 0 && { href: "/thanh-vien/dich-vu#hop-dong", text: `${todo.overdue} kỳ thanh toán quá hạn` },
+    todo.dueSoon > 0 && { href: "/thanh-vien/dich-vu#hop-dong", text: `${todo.dueSoon} kỳ thanh toán đến hạn trong 7 ngày` },
+  ].filter((x): x is { href: string; text: string } => Boolean(x));
   const won = referrals.filter((r) => r.status === "won").length;
   const t = commissions.totals;
   const missingBank = !me.bankAccount || !me.bankName || !me.idNumber;
@@ -62,6 +69,22 @@ export default async function MemberHome() {
     <>
       <MemberHeader me={me} active="home" />
       <Container className="grid gap-6 py-8 sm:py-10">
+        {todoLines.length > 0 && (
+          <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="flex items-center gap-1.5 font-semibold">
+              <AlertTriangle className="size-4" /> Việc cần làm
+            </p>
+            <ul className="mt-1 list-inside list-disc">
+              {todoLines.map((x) => (
+                <li key={x.text}>
+                  <Link href={x.href} className="underline underline-offset-2">
+                    {x.text}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {missingBank && (
           <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />

@@ -2,6 +2,7 @@ import {
   bigint,
   boolean,
   customType,
+  date,
   index,
   integer,
   jsonb,
@@ -720,6 +721,105 @@ export const commissions = pgTable(
   (t) => [index("commissions_member_idx").on(t.memberId, t.createdAt), index("commissions_status_idx").on(t.status)],
 );
 
+// ---------- Dịch vụ của thành viên: hợp đồng và chuyến đi ----------
+
+export const contractStatus = pgEnum("contract_status", ["pending", "active", "ended", "cancelled"]);
+export const contractCycle = pgEnum("contract_cycle", ["once", "monthly"]);
+export const tripStatus = pgEnum("trip_status", ["assigned", "accepted", "declined", "completed", "cancelled"]);
+
+/**
+ * Hợp đồng / dịch vụ thành viên đang dùng: thuê xe, phù hiệu, bảo hiểm, đơn mua hàng...
+ * Nhân viên tạo; thành viên xem ở /thanh-vien/dich-vu kèm lịch thanh toán.
+ */
+export const contracts = pgTable(
+  "contracts",
+  {
+    id: id(),
+    code: text("code").notNull().unique(),
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => members.id, { onDelete: "cascade" }),
+    /** Tên hợp đồng, ví dụ "Thuê xe VinFast VF5 – ca 24h". */
+    title: text("title").notNull(),
+    serviceId: uuid("service_id").references(() => siteServices.id, { onDelete: "set null" }),
+    productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
+    /** Xe / biển số (thuê xe). */
+    vehicle: text("vehicle"),
+    startDate: date("start_date").notNull(),
+    /** Để trống = không thời hạn. */
+    endDate: date("end_date"),
+    /** Số tiền mỗi kỳ (monthly) hoặc tổng tiền (once), đồng. */
+    amount: bigint("amount", { mode: "number" }).notNull().default(0),
+    cycle: contractCycle("cycle").notNull().default("monthly"),
+    deposit: bigint("deposit", { mode: "number" }).notNull().default(0),
+    status: contractStatus("status").notNull().default("active"),
+    /** Ghi chú thành viên đọc được. */
+    note: text("note"),
+    /** Ghi chú nội bộ, thành viên không thấy. */
+    internalNote: text("internal_note"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("contracts_member_idx").on(t.memberId, t.status), index("contracts_status_idx").on(t.status, t.endDate)],
+);
+
+/** Các kỳ thanh toán của hợp đồng. Quá hạn = đến hạn mà chưa trả (tính khi hiển thị). */
+export const contractPayments = pgTable(
+  "contract_payments",
+  {
+    id: id(),
+    contractId: uuid("contract_id")
+      .notNull()
+      .references(() => contracts.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    dueDate: date("due_date").notNull(),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    note: text("note"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("contract_payments_contract_idx").on(t.contractId, t.dueDate), index("contract_payments_due_idx").on(t.dueDate)],
+);
+
+/**
+ * Chuyến đi chở khách do HTX giới thiệu, giao cho tài xế thành viên.
+ * Đã giao → tài xế Nhận / Từ chối → Hoàn thành (hoặc nhân viên Huỷ).
+ */
+export const trips = pgTable(
+  "trips",
+  {
+    id: id(),
+    code: text("code").notNull().unique(),
+    memberId: uuid("member_id").references(() => members.id, { onDelete: "set null" }),
+    pickup: text("pickup").notNull(),
+    dropoff: text("dropoff").notNull(),
+    pickupAt: timestamp("pickup_at", { withTimezone: true }).notNull(),
+    passengerName: text("passenger_name"),
+    /** Chỉ hiện cho tài xế sau khi nhận chuyến. */
+    passengerPhone: text("passenger_phone"),
+    passengers: integer("passengers"),
+    vehicleType: text("vehicle_type"),
+    /** Giá khách trả (đồng). */
+    price: bigint("price", { mode: "number" }).notNull().default(0),
+    /** % phí HTX giữ lại; phí = giá × %. Tài xế nhận = giá − phí. */
+    feeRate: numeric("fee_rate", { precision: 5, scale: 2, mode: "number" }).notNull().default(0),
+    fee: bigint("fee", { mode: "number" }).notNull().default(0),
+    status: tripStatus("status").notNull().default("assigned"),
+    /** Ghi chú cho tài xế. */
+    note: text("note"),
+    internalNote: text("internal_note"),
+    declineReason: text("decline_reason"),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("trips_member_idx").on(t.memberId, t.pickupAt), index("trips_status_idx").on(t.status, t.pickupAt)],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
@@ -735,3 +835,9 @@ export type MemberType = (typeof memberType.enumValues)[number];
 export type MemberStatus = (typeof memberStatus.enumValues)[number];
 export type CommissionStatus = (typeof commissionStatus.enumValues)[number];
 export type Commission = typeof commissions.$inferSelect;
+export type Contract = typeof contracts.$inferSelect;
+export type ContractStatus = (typeof contractStatus.enumValues)[number];
+export type ContractCycle = (typeof contractCycle.enumValues)[number];
+export type ContractPayment = typeof contractPayments.$inferSelect;
+export type Trip = typeof trips.$inferSelect;
+export type TripStatus = (typeof tripStatus.enumValues)[number];
