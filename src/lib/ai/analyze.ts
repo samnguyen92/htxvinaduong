@@ -5,6 +5,7 @@ import { db, schema } from "@/db";
 import { getOpenRouterConfig } from "./config";
 import { chatCompletion } from "./openrouter";
 import { recordUsage } from "./usage";
+import { referrerFromContact } from "@/lib/members";
 
 // ---------- Chuyển cho nhân viên ----------
 
@@ -144,10 +145,14 @@ export async function analyzeConversation(conversationId: string) {
     });
     const data = { ...details, ...(a.summary ? { "Tóm tắt": a.summary } : {}) };
     const type = a.intent === "unknown" ? "other" : a.intent;
+    // Khách đến từ link giới thiệu của thành viên rồi chat: gắn người giới thiệu (không ghi đè khi nhân viên đã nhập).
+    const leadPhone = existing?.phone || phone;
+    const referrerId = existing?.referrerId ?? (await referrerFromContact(conv.contactId, leadPhone));
     if (existing) {
       await db
         .update(schema.leads)
         .set({
+          referrerId,
           type: existing.type === "other" || type !== "other" ? type : existing.type,
           name: existing.name || name,
           phone: existing.phone || phone,
@@ -164,6 +169,7 @@ export async function analyzeConversation(conversationId: string) {
         name,
         phone,
         data,
+        referrerId,
       });
     }
   }

@@ -75,9 +75,19 @@ async function upsertContact(channel: Channel, msg: IncomingMessage) {
   const existing = await db.query.contacts.findFirst({
     where: and(eq(schema.contacts.channelId, channel.id), eq(schema.contacts.externalId, msg.externalUserId)),
   });
+  // Người giới thiệu: lần bấm link sau cùng được tính.
+  const referral = msg.referralCode ? { ref: msg.referralCode, refAt: new Date().toISOString() } : null;
   if (existing) {
-    if (msg.profile?.name && msg.profile.name !== existing.name) {
-      await db.update(schema.contacts).set({ name: msg.profile.name }).where(eq(schema.contacts.id, existing.id));
+    const meta = (existing.metadata ?? {}) as Record<string, unknown>;
+    const newRef = referral && meta.ref !== referral.ref;
+    if ((msg.profile?.name && msg.profile.name !== existing.name) || newRef) {
+      await db
+        .update(schema.contacts)
+        .set({
+          ...(msg.profile?.name ? { name: msg.profile.name } : {}),
+          ...(newRef ? { metadata: { ...meta, ...referral } } : {}),
+        })
+        .where(eq(schema.contacts.id, existing.id));
     }
     return existing;
   }
@@ -89,6 +99,7 @@ async function upsertContact(channel: Channel, msg: IncomingMessage) {
       externalId: msg.externalUserId,
       name: profile?.name,
       avatarUrl: profile?.avatarUrl,
+      ...(referral ? { metadata: referral } : {}),
     })
     .onConflictDoUpdate({
       target: [schema.contacts.channelId, schema.contacts.externalId],

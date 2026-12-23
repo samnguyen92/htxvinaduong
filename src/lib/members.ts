@@ -12,6 +12,7 @@ import {
   REF_CODE_CHARS,
   REF_CODE_RE,
   REF_COOKIE,
+  REF_COOKIE_DAYS,
   commissionAmount,
   maskName,
 } from "./members-shared";
@@ -94,6 +95,22 @@ export async function findActiveMemberByCode(code: string | undefined | null) {
 export async function readRefCookie() {
   const v = (await cookies()).get(REF_COOKIE)?.value?.toUpperCase();
   return v && REF_CODE_RE.test(v) ? v : null;
+}
+
+/**
+ * Người giới thiệu của khách chat trên website: mã lưu trong contacts.metadata khi khách đến từ link `?ref=`
+ * (còn trong 30 ngày). Bỏ qua khi thành viên tự chat cho chính mình (trùng số điện thoại).
+ */
+export async function referrerFromContact(contactId: string | null, leadPhone: string | null) {
+  if (!contactId) return null;
+  const c = await db.query.contacts.findFirst({ where: eq(schema.contacts.id, contactId), columns: { metadata: true } });
+  const meta = (c?.metadata ?? {}) as { ref?: unknown; refAt?: unknown };
+  if (typeof meta.ref !== "string") return null;
+  const at = typeof meta.refAt === "string" ? Date.parse(meta.refAt) : NaN;
+  if (!Number.isFinite(at) || Date.now() - at > REF_COOKIE_DAYS * 24 * 60 * 60 * 1000) return null;
+  const m = await findActiveMemberByCode(meta.ref);
+  if (!m || (leadPhone && m.phone === leadPhone)) return null;
+  return m.id;
 }
 
 // ---------- Tỷ lệ hoa hồng ----------

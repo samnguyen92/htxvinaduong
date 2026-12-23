@@ -177,7 +177,7 @@ Tài xế, xã viên, cộng tác viên và đối tác tự đăng ký ở webs
 - ✎ sửa tên, loại thành viên, ghi chú nội bộ. 🔑 tạo mật khẩu tạm khi thành viên quên mật khẩu (hiện một lần, báo lại cho họ). ⛔ khoá tài khoản.
 - Cột Giới thiệu: bấm để xem các khách thành viên đó đã giới thiệu. Cột Nhận tiền: CCCD và tài khoản ngân hàng thành viên tự khai.
 
-**Trang của thành viên** (`/thanh-vien`): link giới thiệu chung và mã QR; danh sách dịch vụ, sản phẩm kèm % hoa hồng và nút **Copy link** riêng từng mục; khách đã giới thiệu (tên, số điện thoại đã che); lịch sử hoa hồng. Khách bấm link rồi đăng ký tư vấn trong **30 ngày** được tính cho thành viên có link được bấm sau cùng. Không tính khi thành viên tự đăng ký cho chính mình.
+**Trang của thành viên** (`/thanh-vien`): link giới thiệu chung và mã QR; danh sách dịch vụ, sản phẩm kèm % hoa hồng và nút **Copy link** riêng từng mục; khách đã giới thiệu (tên, số điện thoại đã che); lịch sử hoa hồng. Khách bấm link rồi **đăng ký tư vấn** hoặc **chat với bot** trên website trong **30 ngày** được tính cho thành viên có link được bấm sau cùng. Không tính khi thành viên tự đăng ký hay tự chat cho chính mình. Khách chat: Hộp thư hiện dòng tím "Khách đến từ link giới thiệu của…", và phiếu khách tiềm năng bot tạo từ hội thoại tự ghi người giới thiệu.
 
 **Mục Thành viên → Hoa hồng**
 - Hoa hồng tự tạo ở trạng thái **Chờ duyệt** khi phiếu khách có người giới thiệu chuyển **Thành công** và có giá trị đơn. Đổi phiếu khỏi Thành công thì khoản chờ duyệt tự huỷ.

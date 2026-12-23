@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db, schema } from "@/db";
 import { processIncoming } from "@/lib/channels/inbound";
 import { findChannelByKey } from "@/lib/channels/store";
+import { REF_CODE_RE, REF_COOKIE } from "@/lib/members-shared";
 
 // Trả lời bằng AI có thể mất vài giây.
 export const maxDuration = 60;
@@ -66,7 +67,16 @@ const PostBody = z.object({
   name: z.string().trim().max(80).optional(),
   /** Ngôn ngữ giao diện widget, chỉ là gợi ý: bot vẫn theo ngôn ngữ khách thật sự viết. */
   lang: z.enum(["vi", "en"]).optional().catch(undefined),
+  /** Mã thành viên giới thiệu (widget.js chuyển từ cookie của website). */
+  ref: z.string().regex(REF_CODE_RE).optional().catch(undefined),
 });
+
+/** Mã giới thiệu: widget gửi kèm, hoặc cookie khi khung chat cùng tên miền với website. */
+function referralCode(request: Request, fromBody?: string) {
+  if (fromBody) return fromBody;
+  const m = request.headers.get("cookie")?.match(new RegExp(`(?:^|; )${REF_COOKIE}=([A-Z0-9]{6})(?:;|$)`));
+  return m && REF_CODE_RE.test(m[1]!) ? m[1] : undefined;
+}
 
 export async function POST(request: Request, ctx: RouteContext<"/api/widget/[key]">) {
   const { key } = await ctx.params;
@@ -86,6 +96,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/widget/[key
     text: parsed.data.text,
     profile: parsed.data.name ? { name: parsed.data.name } : undefined,
     langHint: parsed.data.lang,
+    referralCode: referralCode(request, parsed.data.ref),
   });
   return Response.json({ ok: true, reply: result.reply ?? null, waitingForStaff: result.skipped === "human" });
 }

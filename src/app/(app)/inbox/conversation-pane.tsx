@@ -220,6 +220,12 @@ export function ConversationPane({
       )}
 
       {data.lead && <LeadStrip lead={data.lead} />}
+      {data.referrer && (
+        <div className="border-b bg-violet-50 px-4 py-1.5 text-xs text-violet-900">
+          🤝 Khách đến từ link giới thiệu của <b>{data.referrer.name}</b> ({data.referrer.code}). Chốt đơn thì nhập giá trị đơn ở
+          Khách tiềm năng để tính hoa hồng.
+        </div>
+      )}
 
       {/* Tin nhắn */}
       <div className="flex-1 space-y-3 overflow-y-auto bg-muted/30 px-3 py-4 sm:px-6">
