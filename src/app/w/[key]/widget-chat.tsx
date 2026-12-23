@@ -52,6 +52,7 @@ export function WidgetChat({
   color,
   welcome,
   embedded,
+  referralCode,
 }: {
   lang: "vi" | "en";
   channelKey: string;
@@ -59,6 +60,8 @@ export function WidgetChat({
   color: string;
   welcome: string | null;
   embedded: boolean;
+  /** Mã thành viên giới thiệu khách (từ link ?ref= trên website). */
+  referralCode?: string;
 }) {
   const [visitor, setVisitor] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
@@ -135,7 +138,7 @@ export function WidgetChat({
       const res = await fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ visitor, text, lang }),
+        body: JSON.stringify({ visitor, text, lang, ref: referralCode }),
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => ({}))) as { error?: string };

@@ -16,6 +16,8 @@ export type IncomingMessage = {
   isStart?: boolean;
   /** Ngôn ngữ gợi ý (khách mở chat từ website tiếng Anh). Bot vẫn ưu tiên ngôn ngữ khách thật sự viết. */
   langHint?: Lang;
+  /** Mã thành viên giới thiệu (khách đến website từ link ?ref= rồi chat). Lưu vào contacts.metadata. */
+  referralCode?: string;
 };
 
 // ---------- Cấu hình (bí mật) của từng kênh ----------

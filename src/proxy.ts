@@ -18,8 +18,10 @@ export function proxy(request: NextRequest) {
     const res = NextResponse.next();
     const ref = searchParams.get("ref")?.trim().toUpperCase();
     if (ref && REF_CODE_RE.test(ref)) {
+      // Không đặt httpOnly: widget.js đọc mã này để chuyển vào khung chat (iframe có thể khác tên miền).
+      // Mã giới thiệu không phải thông tin bí mật.
       res.cookies.set(REF_COOKIE, ref, {
-        httpOnly: true,
+        httpOnly: false,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
         path: "/",

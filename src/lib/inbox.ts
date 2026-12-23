@@ -132,6 +132,17 @@ export async function getConversationDetail(id: string, afterIso?: string) {
     db.query.leads.findFirst({ where: eq(schema.leads.conversationId, conv.id) }),
   ]);
 
+  // Thành viên giới thiệu: theo phiếu khách, hoặc mã lưu khi khách đến từ link ?ref= (chưa có phiếu).
+  const refCode = (contact?.metadata as { ref?: unknown } | null)?.ref;
+  const referrer = await db.query.members.findFirst({
+    where: lead?.referrerId
+      ? eq(schema.members.id, lead.referrerId)
+      : typeof refCode === "string"
+        ? eq(schema.members.refCode, refCode)
+        : sql`false`,
+    columns: { name: true, refCode: true },
+  });
+
   const after = afterIso ? new Date(afterIso) : null;
   const messages = await db
     .select({
@@ -166,6 +177,7 @@ export async function getConversationDetail(id: string, afterIso?: string) {
     lead: lead
       ? { id: lead.id, status: lead.status, type: lead.type, name: lead.name, phone: lead.phone, data: lead.data as Record<string, string> }
       : null,
+    referrer: referrer ? { name: referrer.name, code: referrer.refCode } : null,
     messages: messages.map((m) => ({
       ...m,
       createdAt: m.createdAt.toISOString(),

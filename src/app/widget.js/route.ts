@@ -25,7 +25,9 @@ export function GET() {
   btn.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
   // Khung chat chỉ được tạo khi khách bấm nút lần đầu: khách không mở chat thì không tốn lượt gọi máy chủ.
   var frame = null;
-  function src(l){ return base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin) + (l === 'en' ? '&lang=en' : ''); }
+  // Mã thành viên giới thiệu (cookie vd_ref do link ?ref= đặt): chuyển vào khung chat để ghi người giới thiệu.
+  function ref(){ var m = document.cookie.match(/(?:^|; )vd_ref=([A-Z0-9]{6})(?:;|$)/); return m ? '&ref=' + m[1] : ''; }
+  function src(l){ return base + '/w/' + encodeURIComponent(key) + '?origin=' + encodeURIComponent(location.origin) + (l === 'en' ? '&lang=en' : '') + ref(); }
   var mb = parseInt(s.getAttribute('data-mobile-bottom') || '', 10);
   var mq = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
   function bottom(){ return (!isNaN(mb) && mq && mq.matches) ? mb : 20; }

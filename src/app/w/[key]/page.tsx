@@ -4,6 +4,7 @@ import { db, schema } from "@/db";
 import { appUrl, findChannelByKey, readConfig } from "@/lib/channels/store";
 import type { WebConfig } from "@/lib/channels/types";
 import { cannedMessages } from "@/lib/ai/messages";
+import { REF_CODE_RE } from "@/lib/members-shared";
 import { WidgetChat } from "./widget-chat";
 
 export const metadata = { title: "Chat", robots: { index: false } };
@@ -23,7 +24,7 @@ function originAllowed(cfg: WebConfig, origin: string | undefined) {
 
 export default async function WidgetPage(props: PageProps<"/w/[key]">) {
   const { key } = await props.params;
-  const { origin, preview, lang: langParam } = await props.searchParams;
+  const { origin, preview, lang: langParam, ref } = await props.searchParams;
   const lang = langParam === "en" ? "en" : "vi";
   const channel = await findChannelByKey("web", key);
   if (!channel || !channel.enabled) notFound();
@@ -47,6 +48,7 @@ export default async function WidgetPage(props: PageProps<"/w/[key]">) {
       color={cfg.color || "#d71f26"}
       welcome={bot ? cannedMessages(bot, lang).welcome : null}
       embedded={!isPreview}
+      referralCode={typeof ref === "string" && REF_CODE_RE.test(ref) ? ref : undefined}
     />
   );
 }
