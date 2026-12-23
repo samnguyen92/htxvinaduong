@@ -353,6 +353,7 @@ function TripDialog({
                 {drivers.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name} · {m.phone}
+                    {m.notify ? " · 🔔 nhận báo" : " · chưa bật báo"}
                   </option>
                 ))}
               </optgroup>
@@ -361,6 +362,7 @@ function TripDialog({
                   {others.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.name} · {m.phone}
+                      {m.notify ? " · 🔔 nhận báo" : ""}
                     </option>
                   ))}
                 </optgroup>

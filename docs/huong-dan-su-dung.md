@@ -207,6 +207,14 @@ Trang **Điều khoản chương trình thành viên** (`/thanh-vien/dieu-khoan`
 3. Tài xế **Từ chối** phải ghi lý do. Chuyến hiện ở ô **Bị từ chối – cần giao lại**: bấm sửa, chọn tài xế khác rồi lưu.
 4. Nhân viên cũng có thể đánh dấu hoàn thành thay tài xế, huỷ chuyến hoặc mở lại chuyến.
 
+**Báo cho tài xế:** tài xế tự bật nhận báo ở trang thành viên (**Tài khoản → Nhận báo chuyến đi**, hoặc ô nhắc ở **Dịch vụ của tôi**). Trang hiện một mã. Tài xế nhắn **KETNOI MÃ** cho bot Zalo của HTX, hoặc bấm nút mở Telegram rồi bấm Start. Sau đó bot nhắn riêng cho tài xế khi:
+
+- được giao chuyến mới, hoặc được giao lại chuyến;
+- chuyến đang giữ bị đổi giờ, điểm đón / đến hoặc giá;
+- chuyến bị huỷ hoặc chuyển cho tài xế khác.
+
+Tin báo không có số điện thoại khách. Khi chọn tài xế, ô chọn ghi **🔔 nhận báo** hoặc **chưa bật báo**. Sau khi lưu, thông báo cho biết đã nhắn được cho tài xế hay chưa; chưa nhắn được thì hãy gọi điện báo.
+
 Muốn nhận tin vào nhóm Telegram / Zalo khi tài xế nhận, từ chối hoặc hoàn thành chuyến: bật sự kiện **Tài xế nhận / từ chối / hoàn thành chuyến** trong **Cài đặt → Thông báo**.
 
 ### Thành viên xem gì ở "Dịch vụ của tôi"

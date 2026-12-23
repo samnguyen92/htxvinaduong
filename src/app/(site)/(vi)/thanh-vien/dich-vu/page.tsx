@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { cn } from "cn";
+import { CHANNEL_LABELS } from "@/lib/channels/types";
+import { notifyChannels, pendingMemberLinkCode } from "@/lib/member-notify";
 import { requireActiveMember } from "@/lib/members";
 import { formatVnd } from "@/lib/members-shared";
 import { memberContracts, memberTrips } from "@/lib/member-services";
@@ -13,6 +15,7 @@ import {
 } from "@/lib/member-services-shared";
 import { Container } from "../../../_components/parts";
 import { MemberHeader } from "../_parts/member-nav";
+import { NotifyLink } from "../_parts/notify-link";
 import { TripList } from "./trip-list";
 
 export const metadata: Metadata = { title: "Dịch vụ của tôi", robots: { index: false } };
@@ -29,7 +32,13 @@ function Section({ id, title, text, children }: { id?: string; title: string; te
 
 export default async function MyServicesPage() {
   const me = await requireActiveMember();
-  const [contracts, trips] = await Promise.all([memberContracts(me.id), memberTrips(me.id)]);
+  const [contracts, trips, bots, code] = await Promise.all([
+    memberContracts(me.id),
+    memberTrips(me.id),
+    notifyChannels(),
+    pendingMemberLinkCode(me.id),
+  ]);
+  const linkedBot = me.notifyChatId ? bots.find((b) => b.id === me.notifyChannelId) : undefined;
   const month = todayVn().slice(0, 7);
   const doneThisMonth = trips.filter((t) => t.status === "completed" && t.completedAt && t.completedAt.slice(0, 7) === month);
   const isDriver = me.type === "driver" || me.type === "cooperative" || trips.length > 0;
@@ -44,6 +53,14 @@ export default async function MyServicesPage() {
             title="Chuyến đi được giao"
             text="Chuyến chở khách do HTX giới thiệu. Bấm Nhận chuyến để xem số điện thoại khách; chạy xong bấm Hoàn thành."
           >
+            <div className="mb-4">
+              <NotifyLink
+                compact
+                bots={bots}
+                linked={linkedBot ? { channel: CHANNEL_LABELS[linkedBot.type], name: me.notifyName } : null}
+                initialCode={code}
+              />
+            </div>
             <div className="mb-4 grid gap-3 sm:grid-cols-3">
               <div className="rounded-xl border p-3">
                 <p className="text-xs text-muted-foreground">Chuyến xong tháng này</p>

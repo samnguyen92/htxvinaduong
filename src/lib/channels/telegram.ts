@@ -274,6 +274,13 @@ export function parseStaffLinkStart(body: unknown): StaffLinkStart | null {
   return { chatId: String(m.chat.id), telegramUserId: String(m.from.id), name: displayName(m.from), token: match[1]! };
 }
 
+/** Tin chữ trong chat riêng với bot (chưa chuẩn hoá như parseUpdate), dùng cho lệnh kết nối của thành viên. */
+export function parsePrivateText(body: unknown): { chatId: string; name: string; text: string } | null {
+  const m = (body as Update).message;
+  if (!m || m.chat.type !== "private" || !m.text) return null;
+  return { chatId: String(m.chat.id), name: displayName(m.from ?? {}), text: m.text.trim() };
+}
+
 /** Lượt bấm nút dưới tin bot gửi. */
 export type CallbackQuery = {
   id: string;

@@ -3,6 +3,7 @@ import { processIncoming } from "@/lib/channels/inbound";
 import { findChannelByKey, readConfig } from "@/lib/channels/store";
 import * as telegram from "@/lib/channels/telegram";
 import type { TelegramConfig } from "@/lib/channels/types";
+import { handleMemberLink, parseMemberLinkText } from "@/lib/member-notify";
 import { handleGroupLink } from "@/lib/notify-groups";
 import { handleCallback, handleStaffLinkStart } from "@/lib/telegram-staff";
 import { handleStatsCommand } from "@/lib/telegram-stats";
@@ -44,6 +45,17 @@ export async function POST(request: Request, ctx: RouteContext<"/api/webhooks/te
   if (staffLink) {
     after(() =>
       handleStaffLinkStart(channel, staffLink).catch((e) => console.error("[telegram] Lỗi liên kết tài khoản nhân viên:", e)),
+    );
+    return Response.json({ ok: true });
+  }
+  // Thành viên (tài xế) kết nối nhận báo chuyến: "/start tv_MÃ" hoặc "KETNOI MÃ" (không tạo hội thoại khách).
+  const priv = body ? telegram.parsePrivateText(body) : null;
+  const memberCode = priv ? parseMemberLinkText(priv.text) : null;
+  if (priv && memberCode) {
+    after(() =>
+      handleMemberLink(channel, { chatId: priv.chatId, name: priv.name, code: memberCode }).catch((e) =>
+        console.error("[telegram] Lỗi kết nối thành viên:", e),
+      ),
     );
     return Response.json({ ok: true });
   }
