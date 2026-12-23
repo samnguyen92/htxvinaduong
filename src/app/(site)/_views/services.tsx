@@ -8,6 +8,7 @@ import type { Lang } from "@/lib/lang";
 import { getServices } from "@/lib/site/catalog";
 import type { Service } from "@/lib/site/catalog-shared";
 import { alternates, pagePath, serviceAlternates } from "@/lib/site/i18n";
+import { getContactForm } from "@/lib/site/contact-form";
 import { getSiteInfo } from "@/lib/site/info";
 
 export function servicesMetadata(lang: Lang): Metadata {
@@ -39,7 +40,7 @@ export function serviceMetadata(lang: Lang, service: Service): Metadata {
 
 export async function ServiceView({ lang, service }: { lang: Lang; service: Service }) {
   const d = t(lang);
-  const [all, info] = await Promise.all([getServices(lang), getSiteInfo(lang)]);
+  const [all, info, form] = await Promise.all([getServices(lang), getSiteInfo(lang), getContactForm(lang, "service")]);
   const others = all.filter((s) => s.id !== service.id);
 
   return (
@@ -134,9 +135,17 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
 
           <aside>
             <div className="rounded-2xl border bg-card p-6 shadow-sm">
-              <h2 className="text-lg font-bold">{d.signUp}</h2>
-              <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">{d.signUpText}</p>
-              <ContactForm lang={lang} compact service={service.id} need={service.intent} hotlineDisplay={info.hotlineDisplay} />
+              <h2 className="text-lg font-bold">{form.title}</h2>
+              <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">{form.text}</p>
+              <ContactForm
+                lang={lang}
+                config={form}
+                placement="service"
+                compact
+                service={service.id}
+                need={service.intent}
+                hotlineDisplay={info.hotlineDisplay}
+              />
               <div className="mt-5 grid gap-2 border-t pt-5">
                 <a
                   href={info.telHref}

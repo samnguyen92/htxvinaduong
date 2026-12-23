@@ -13,6 +13,7 @@ export default async function Page(props: PageProps<"/leads">) {
   const sp = await props.searchParams;
   const filter = LeadFilter.parse({
     type: sp.type,
+    source: sp.source,
     status: sp.status,
     q: typeof sp.q === "string" ? sp.q : "",
   });
@@ -28,7 +29,7 @@ export default async function Page(props: PageProps<"/leads">) {
     <>
       <PageHeader
         title="Khách tiềm năng"
-        description="Bot tự tạo phiếu khi khách thuộc một trong ba nhóm (tài xế thuê xe, chủ xe gia nhập, công ty thuê xe) hoặc để lại số điện thoại."
+        description="Bot tự tạo phiếu khi khách chat nêu nhu cầu hoặc để lại số điện thoại; khách gửi form đăng ký trên website cũng vào đây (lọc Nguồn: Form trên website)."
       />
       <LeadsTable rows={rows} filter={filter} totals={totals} isAdmin={user.role === "admin"} />
     </>

@@ -32,8 +32,9 @@ async function loadTelegramAccount(userId: string) {
 
 /** Dữ liệu cho mục Nhóm Telegram nhận báo (chỉ quản trị viên). */
 async function loadGroupSettings() {
-  const [channel, groups, link, staff] = await Promise.all([
+  const [channel, zaloBot, groups, link, staff] = await Promise.all([
     db.query.channels.findFirst({ where: eq(schema.channels.type, "telegram") }),
+    db.query.channels.findFirst({ where: eq(schema.channels.type, "zalo_bot") }),
     db.query.notifyGroups.findMany({ orderBy: asc(schema.notifyGroups.createdAt) }),
     getLinkCode(),
     db.query.users.findMany({
@@ -45,6 +46,7 @@ async function loadGroupSettings() {
   const botUsername = channel ? ((readConfig(channel) as TelegramConfig).botUsername ?? null) : null;
   const views: GroupView[] = groups.map((g) => ({
     id: g.id,
+    platform: g.channelId === zaloBot?.id ? "zalo_bot" : "telegram",
     title: g.title,
     threadId: g.threadId,
     enabled: g.enabled,
@@ -57,6 +59,7 @@ async function loadGroupSettings() {
   }));
   return {
     hasTelegram: !!channel,
+    hasZaloBot: !!zaloBot,
     botUsername,
     groups: views,
     link,
@@ -83,7 +86,7 @@ export default async function NotificationsPage() {
     <>
       <PageHeader
         title="Thông báo"
-        description="Nhận thông báo trên điện thoại, máy tính hoặc trong nhóm Telegram khi bot chuyển khách cho nhân viên, kể cả khi không mở trang quản trị."
+        description="Nhận thông báo trên điện thoại, máy tính hoặc trong nhóm Telegram / Zalo khi bot chuyển khách cho nhân viên, kể cả khi không mở trang quản trị."
       />
       <NotificationSettings
         publicKey={publicKey}

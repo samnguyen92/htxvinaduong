@@ -4,13 +4,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { CheckCircle2, ChevronDown, Loader2, Send } from "lucide-react";
 import { cn } from "cn";
 import type { Lang } from "@/lib/lang";
+import type { ContactFormView, FormPlacement, NeedIntent } from "@/lib/site/contact-form-shared";
 import { pagePath } from "@/lib/site/i18n";
 import { submitContact } from "../actions";
 import { t } from "./dict";
-
-type Need = "driver_rent" | "owner_join" | "company_rent" | "other";
-
-const NEEDS: Need[] = ["driver_rent", "owner_join", "company_rent", "other"];
 
 const field =
   "w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-3 focus-visible:ring-primary/20";
@@ -18,9 +15,12 @@ const field =
 /**
  * Form đăng ký tư vấn: gửi xong tạo khách tiềm năng, nhân viên gọi lại.
  * `service` (slug) và `need` dùng khi đặt form trong trang dịch vụ; `product` (slug) trong trang sản phẩm.
+ * Chữ, lựa chọn "Bạn cần" và các ô hỏi thêm lấy từ `config` (admin sửa ở Website → Form đăng ký).
  */
 export function ContactForm({
   lang,
+  config,
+  placement,
   service,
   product,
   need,
@@ -28,9 +28,11 @@ export function ContactForm({
   hotlineDisplay,
 }: {
   lang: Lang;
+  config: ContactFormView;
+  placement: FormPlacement;
   service?: string;
   product?: string;
-  need?: Need;
+  need?: NeedIntent;
   compact?: boolean;
   hotlineDisplay: string;
 }) {
@@ -47,8 +49,8 @@ export function ContactForm({
     return (
       <div role="status" className="flex flex-col items-center gap-3 rounded-2xl bg-muted/60 px-5 py-8 text-center">
         <CheckCircle2 className="size-10 text-primary" aria-hidden />
-        <p className="text-lg font-semibold">{f.sentTitle}</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">{f.sentText(hotlineDisplay)}</p>
+        <p className="text-lg font-semibold">{config.sentTitle}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{config.sentText.replaceAll("{hotline}", hotlineDisplay)}</p>
       </div>
     );
   }
@@ -63,6 +65,7 @@ export function ContactForm({
         const input = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)]));
         input.startedAt = String(startedAt.current);
         input.lang = lang;
+        input.placement = placement;
         setError(null);
         start(async () => {
           try {
@@ -100,10 +103,10 @@ export function ContactForm({
         <label className="block space-y-1.5">
           <span className="text-sm font-medium">{f.need}</span>
           <span className="relative block">
-            <select name="need" defaultValue="driver_rent" className={cn(field, "appearance-none pr-10")}>
-              {NEEDS.map((n) => (
-                <option key={n} value={n}>
-                  {f.needs[n]}
+            <select name="need" defaultValue={config.needs[0]?.id} className={cn(field, "appearance-none pr-10")}>
+              {config.needs.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.label}
                 </option>
               ))}
             </select>
@@ -111,16 +114,40 @@ export function ContactForm({
           </span>
         </label>
       )}
+      {config.fields.map((x) => (
+        <label key={x.id} className="block space-y-1.5">
+          <span className="text-sm font-medium">
+            {x.label} {!x.required && <span className="font-normal text-muted-foreground">{f.optional}</span>}
+          </span>
+          {x.kind === "select" ? (
+            <span className="relative block">
+              <select name={`x_${x.id}`} required={x.required} defaultValue="" className={cn(field, "appearance-none pr-10")}>
+                <option value="" disabled={x.required}>
+                  {x.placeholder || f.choose}
+                </option>
+                {x.options.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            </span>
+          ) : (
+            <input name={`x_${x.id}`} required={x.required} maxLength={300} className={field} placeholder={x.placeholder} />
+          )}
+        </label>
+      ))}
       <label className="block space-y-1.5">
         <span className="text-sm font-medium">
-          {f.message} <span className="font-normal text-muted-foreground">{f.optional}</span>
+          {config.messageLabel} <span className="font-normal text-muted-foreground">{f.optional}</span>
         </span>
         <textarea
           name="message"
           rows={compact ? 2 : 4}
           maxLength={1000}
           className={cn(field, "resize-y")}
-          placeholder={f.messagePlaceholder}
+          placeholder={config.messagePlaceholder}
         />
       </label>
       {service && <input type="hidden" name="service" value={service} />}
@@ -139,7 +166,7 @@ export function ContactForm({
         className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {pending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-        {pending ? f.sending : f.submit}
+        {pending ? f.sending : config.submit}
       </button>
       <p className="text-center text-xs text-muted-foreground">
         {f.privacyNote[0]}

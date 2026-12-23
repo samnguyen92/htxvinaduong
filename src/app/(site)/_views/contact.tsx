@@ -6,6 +6,7 @@ import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
 import { siteText } from "@/lib/site/content";
 import { alternates } from "@/lib/site/i18n";
+import { getContactForm } from "@/lib/site/contact-form";
 import { getSiteInfo } from "@/lib/site/info";
 
 export function contactMetadata(lang: Lang): Metadata {
@@ -15,7 +16,7 @@ export function contactMetadata(lang: Lang): Metadata {
 
 export async function ContactView({ lang }: { lang: Lang }) {
   const d = t(lang);
-  const info = await getSiteInfo(lang);
+  const [info, form] = await Promise.all([getSiteInfo(lang), getContactForm(lang, "contact")]);
   // Bản đồ luôn tìm theo địa chỉ tiếng Việt cho chính xác.
   const viAddress = (await getSiteInfo("vi")).address;
   const mapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(viAddress)}&z=16&output=embed&hl=${lang}`;
@@ -35,9 +36,9 @@ export async function ContactView({ lang }: { lang: Lang }) {
       <section className="py-12 sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
           <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold">{d.signUp}</h2>
-            <p className="mt-1 mb-6 text-sm text-muted-foreground">{d.contactFormNote}</p>
-            <ContactForm lang={lang} hotlineDisplay={info.hotlineDisplay} />
+            <h2 className="text-xl font-bold">{form.title}</h2>
+            <p className="mt-1 mb-6 text-sm text-muted-foreground">{form.text}</p>
+            <ContactForm lang={lang} config={form} placement="contact" hotlineDisplay={info.hotlineDisplay} />
           </div>
 
           <ul className="space-y-3">

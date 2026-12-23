@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { LeadFilter, LeadRow } from "@/lib/leads";
+import { LEAD_SOURCE_LABELS } from "@/lib/lead-sources";
 import { CHANNEL_LABELS } from "@/lib/channels/types";
 import {
   INTENT_COLORS,
@@ -48,6 +49,7 @@ export function LeadsTable({
     const next = { ...filter, ...patch };
     const sp = new URLSearchParams();
     if (next.type !== "all") sp.set("type", next.type);
+    if (next.source !== "all") sp.set("source", next.source);
     if (next.status !== "all") sp.set("status", next.status);
     if (next.q) sp.set("q", next.q);
     router.replace(sp.size ? `${pathname}?${sp}` : pathname);
@@ -60,7 +62,7 @@ export function LeadsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi người dùng gõ
   }, [query]);
 
-  const exportSp = new URLSearchParams({ type: filter.type, status: filter.status, q: filter.q });
+  const exportSp = new URLSearchParams({ type: filter.type, source: filter.source, status: filter.status, q: filter.q });
 
   return (
     <div className="grid gap-4">
@@ -93,6 +95,11 @@ export function LeadsTable({
             </option>
           ))}
         </NativeSelect>
+        <NativeSelect aria-label="Nguồn" value={filter.source} onChange={(e) => apply({ source: e.target.value as LeadFilter["source"] })} className="w-auto">
+          <option value="all">Mọi nguồn</option>
+          <option value="web">{LEAD_SOURCE_LABELS.web}</option>
+          <option value="chat">{LEAD_SOURCE_LABELS.chat}</option>
+        </NativeSelect>
         <Button variant="outline" nativeButton={false} render={<a href={`/api/leads/export?${exportSp}`} />}>
           <Download /> Xuất Excel (CSV)
         </Button>
@@ -102,7 +109,7 @@ export function LeadsTable({
         {rows.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-12 text-center text-sm text-muted-foreground">
             <UserRoundPlus className="size-8 opacity-40" />
-            {filter.q || filter.type !== "all" || filter.status !== "all"
+            {filter.q || filter.type !== "all" || filter.status !== "all" || filter.source !== "all"
               ? "Không có khách nào khớp bộ lọc"
               : "Chưa có khách tiềm năng. Bot sẽ tự tạo khi khách nêu nhu cầu thuê xe, gia nhập HTX hoặc để lại số điện thoại."}
           </div>
@@ -132,6 +139,11 @@ export function LeadsTable({
                         <p className="mt-0.5 text-xs text-muted-foreground">Chưa có SĐT</p>
                       )}
                       {r.channelType && <p className="mt-0.5 text-[11px] text-muted-foreground">{CHANNEL_LABELS[r.channelType]}</p>}
+                      {r.data["Nguồn"] === LEAD_SOURCE_LABELS.web && (
+                        <p className="mt-1 inline-block rounded bg-sky-600/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-700">
+                          Form website
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <span className={cn("rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap", INTENT_COLORS[r.type as Intent])}>
