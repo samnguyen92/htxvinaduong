@@ -130,7 +130,16 @@ export async function getReferralSettings(): Promise<ReferralSettings> {
 }
 
 /** % áp cho một phiếu khách: sản phẩm → dịch vụ → mặc định. */
-async function rateForLead(lead: { productId: string | null; serviceId: string | null }) {
+async function rateForLead(lead: { productId: string | null; serviceId: string | null; offerId: string | null }) {
+  // Đơn qua ưu đãi đối tác: % của ưu đãi, trống thì % mặc định.
+  if (lead.offerId) {
+    const [o] = await db
+      .select({ rate: schema.partnerOffers.commissionRate, title: schema.partnerOffers.title, partner: schema.partners.name })
+      .from(schema.partnerOffers)
+      .innerJoin(schema.partners, eq(schema.partnerOffers.partnerId, schema.partners.id))
+      .where(eq(schema.partnerOffers.id, lead.offerId));
+    if (o) return { rate: o.rate ?? (await getReferralSettings()).defaultRate, item: `${o.partner}: ${o.title}` };
+  }
   if (lead.productId) {
     const p = await db.query.products.findFirst({
       where: eq(schema.products.id, lead.productId),

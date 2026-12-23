@@ -120,6 +120,13 @@
       "when": 1798020048277,
       "tag": "0016_member_notify",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798052750361,
+      "tag": "0017_partners",
+      "breakpoints": true
     }
   ]
 }

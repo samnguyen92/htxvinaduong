@@ -5,7 +5,9 @@ import { AlertTriangle, Download, Link2 } from "lucide-react";
 import { cn } from "cn";
 import { appUrl } from "@/lib/channels/store";
 import { LEAD_STATUS_LABELS } from "@/lib/labels";
-import { requireActiveMember } from "@/lib/members";
+import { getReferralSettings, requireActiveMember } from "@/lib/members";
+import { offersForMember } from "@/lib/partners";
+import { partnerPath } from "@/lib/partners-shared";
 import { COMMISSION_STATUS_COLORS, COMMISSION_STATUS_LABELS, formatVnd } from "@/lib/members-shared";
 import { memberAttention } from "@/lib/member-services";
 import { invitedCount, memberCommissions, memberReferrals, referralItems } from "@/lib/member-portal";
@@ -48,13 +50,14 @@ export default async function MemberHome() {
   const base = appUrl();
   const link = (path: string) => `${base}${path}${path.includes("?") ? "&" : "?"}ref=${me.refCode}`;
   const homeLink = link("/");
-  const [items, referrals, commissions, invited, qr, todo] = await Promise.all([
+  const [items, referrals, commissions, invited, qr, todo, offers] = await Promise.all([
     referralItems(),
     memberReferrals(me.id),
     memberCommissions(me.id),
     invitedCount(me.id),
     QRCode.toDataURL(homeLink, { margin: 1, width: 360 }),
     memberAttention(me.id),
+    getReferralSettings().then((s) => offersForMember(me.id, s.defaultRate)),
   ]);
   const todoLines = [
     todo.tripsToAccept > 0 && { href: "/thanh-vien/dich-vu#chuyen-di", text: `${todo.tripsToAccept} chuyến đi đang chờ bạn nhận` },
@@ -179,6 +182,33 @@ export default async function MemberHome() {
             )}
           </div>
         </Section>
+
+        {offers.length > 0 && (
+          <Section
+            id="uu-dai"
+            title="Ưu đãi đối tác"
+            text="Gửi link cho khách: khách bấm link sẽ thấy mã ưu đãi, và lượt bấm được ghi cho bạn. Khi đối tác báo đơn, HTX ghi nhận và tính hoa hồng."
+          >
+            <ul className="divide-y rounded-xl border">
+              {offers.map((o) => (
+                <li key={o.id} className="flex flex-wrap items-center gap-3 p-3">
+                  <div className="min-w-0 flex-1">
+                    <Link href={`${partnerPath(o.partnerSlug)}#uu-dai-${o.id}`} target="_blank" className="font-medium hover:text-primary">
+                      {o.partnerName}: {o.title}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                      {[o.discountText, o.couponCode && `Mã ${o.couponCode}`, `Khách của bạn bấm: ${o.clicks.total} (30 ngày: ${o.clicks.last30})`]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{o.rate}%</span>
+                  <CopyLink url={`${link(partnerPath(o.partnerSlug))}#uu-dai-${o.id}`} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         <Section id="khach" title="Khách đã giới thiệu" text="Tên và số điện thoại khách được rút gọn để bảo vệ thông tin cá nhân.">
           {referrals.length === 0 ? (

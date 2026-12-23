@@ -46,6 +46,7 @@ export const NOTIFY_EVENT_LABELS = {
   web_lead: "Đăng ký tư vấn trên website",
   member_signup: "Thành viên mới đăng ký (chờ duyệt)",
   trip_update: "Tài xế nhận / từ chối / hoàn thành chuyến",
+  partner_offer: "Đối tác gửi ưu đãi chờ duyệt",
 } as const;
 export type NotifyEvent = keyof typeof NOTIFY_EVENT_LABELS;
 export const NOTIFY_EVENTS = Object.keys(NOTIFY_EVENT_LABELS) as NotifyEvent[];

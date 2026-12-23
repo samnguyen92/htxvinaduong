@@ -1,4 +1,7 @@
 import "server-only";
+import { eq } from "drizzle-orm";
+import { db, schema } from "@/db";
+import { PARTNERS_PATH } from "@/lib/partners-shared";
 import type { Lang } from "@/lib/lang";
 import { getProductCategories, getServices } from "./catalog";
 import { PRODUCTS_PATH } from "./catalog-shared";
@@ -15,13 +18,21 @@ export type MenuItem = MenuLink & { children?: MenuLink[] };
  * và mục News không thả xuống.
  */
 export async function getSiteMenu(lang: Lang): Promise<MenuItem[]> {
-  const [services, categories] = await Promise.all([getServices(lang), lang === "vi" ? getProductCategories() : []]);
+  const [services, categories, partner] = await Promise.all([
+    getServices(lang),
+    lang === "vi" ? getProductCategories() : [],
+    lang === "vi"
+      ? db.query.partners.findFirst({ where: eq(schema.partners.status, "active"), columns: { id: true } }).catch(() => undefined)
+      : undefined,
+  ]);
   const items: MenuItem[] = [];
   for (const n of NAV) {
     const label = n.label[lang];
     if (n.page === "products") {
       if (lang !== "vi") continue;
       items.push({ href: PRODUCTS_PATH, label, children: categories.map((c) => ({ href: c.href, label: c.name })) });
+      // Mục "Đối tác" chỉ hiện khi đã có đối tác đang hiện.
+      if (partner) items.push({ href: PARTNERS_PATH, label: "Đối tác" });
     } else if (n.page === "services") {
       items.push({ href: pagePath(lang, "services"), label, children: services.map((s) => ({ href: s.href, label: s.title })) });
     } else if (n.page === "news" && lang === "vi") {
