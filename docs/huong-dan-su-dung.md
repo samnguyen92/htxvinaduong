@@ -223,6 +223,22 @@ Muốn nhận tin vào nhóm Telegram / Zalo khi tài xế nhận, từ chối h
 - **Hợp đồng**: thời hạn, giá, tiền cọc, đã trả / còn lại, lịch thanh toán, nhắc sắp hết hạn và kỳ quá hạn.
 - Trang **Tổng quan** của thành viên hiện ô **Việc cần làm**: chuyến chờ nhận, kỳ quá hạn, kỳ đến hạn trong 7 ngày.
 
+### Đối tác & ưu đãi
+
+**Thành viên → Đối tác**: đối tác liên kết (cửa hàng lốp, dầu nhớt, bảo hiểm…) và ưu đãi của họ. Đối tác đang hiện có trang riêng trên website tại **/doi-tac**, và menu website có thêm mục **Đối tác**.
+
+1. **Thêm đối tác**: tên, logo, website, giới thiệu. Nếu đối tác có tài khoản thành viên loại **Đối tác**, chọn tài khoản đó để họ tự gửi ưu đãi.
+2. **Thêm ưu đãi** (nút **+ Ưu đãi** trên thẻ đối tác): tên, mức ưu đãi (ví dụ "Giảm 15%"), mã coupon, link sang trang đối tác, ngày bắt đầu / kết thúc, **% hoa hồng** cho thành viên (để trống thì dùng % mặc định). Hết ngày kết thúc, ưu đãi tự ẩn khỏi website.
+3. **Ai thấy mã coupon:** khách lạ chỉ thấy ưu đãi và lời mời đăng ký thành viên. Mã hiện cho thành viên đang đăng nhập, và cho khách đến từ link giới thiệu của thành viên.
+4. **Đếm lượt bấm:** nút **Lấy ưu đãi** đi qua website HTX rồi mới sang trang đối tác, nên mỗi lần bấm được đếm (một người bấm nhiều lần trong 30 phút chỉ tính một). Lượt bấm của khách được thành viên giới thiệu ghi cho thành viên đó. Nếu đối tác theo dõi được mã giới thiệu, điền tên tham số (ví dụ `ref`) ở ô **Gắn mã thành viên vào link**: link sang đối tác sẽ có thêm `?ref=MÃ_THÀNH_VIÊN`.
+5. **Ghi nhận đơn** (nút biên lai 🧾 trên dòng ưu đãi): khi đối tác báo có đơn, nhập mã thành viên giới thiệu (ô gợi ý các thành viên có khách đã bấm), tên và số điện thoại khách, giá trị đơn. Hệ thống tạo phiếu khách **Thành công** và hoa hồng **chờ duyệt** theo % của ưu đãi. Duyệt và trả hoa hồng như bình thường ở **Hoa hồng**.
+
+**Đối tác tự gửi ưu đãi:** đối tác đăng nhập trang thành viên, mở tab **Đối tác của tôi**, bấm **Thêm ưu đãi** rồi **Gửi duyệt**. Ưu đãi vào ô **Chờ duyệt** ở trang Đối tác. Bấm **Duyệt** để hiện lên website, hoặc ✕ để từ chối kèm lý do (đối tác thấy lý do, sửa rồi gửi lại). Đối tác sửa một ưu đãi đã duyệt thì ưu đãi về lại chờ duyệt. Đối tác xem được số lượt bấm của mình, nhưng không sửa được % hoa hồng.
+
+Muốn nhận tin vào nhóm khi đối tác gửi ưu đãi: bật sự kiện **Đối tác gửi ưu đãi chờ duyệt** trong **Cài đặt → Thông báo**.
+
+**Thành viên chia sẻ ưu đãi:** trang **Tổng quan** của thành viên có mục **Ưu đãi đối tác**: mã coupon, % hoa hồng, nút sao chép link (đã gắn mã giới thiệu) và số lượt bấm từ khách của mình.
+
 ## Dạy bot
 
 Bot chỉ trả lời tốt khi có dữ liệu. Thứ tự nên làm: **Tài liệu → Cặp hỏi – đáp → Chat thử → sửa → thử lại**.

@@ -126,23 +126,25 @@ export function SiteHeader({
           </span>
         </Link>
 
-        <nav aria-label={d.mainMenu} className="hidden items-center lg:flex">
+        <nav aria-label={d.mainMenu} className="hidden items-center xl:flex">
           {menu.map((item) => (
             <DesktopNavItem key={item.href} item={item} pathname={pathname} />
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <LangSwitch lang={lang} pathname={pathname} services={services} short className="hidden lg:inline-flex" />
+          <LangSwitch lang={lang} pathname={pathname} services={services} short className="hidden xl:inline-flex" />
           {lang === "vi" && (
             <Link
               href="/thanh-vien"
+              aria-label="Thành viên"
+              title="Khu vực thành viên"
               className={cn(
                 "hidden items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-muted md:flex",
                 pathname.startsWith("/thanh-vien") && "border-primary text-primary",
               )}
             >
-              <UserRound className="size-4" /> Thành viên
+              <UserRound className="size-4" /> <span className="xl:hidden 2xl:inline">Thành viên</span>
             </Link>
           )}
           <a
@@ -154,7 +156,7 @@ export function SiteHeader({
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
               aria-label={d.openMenu}
-              className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted lg:hidden"
+              className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted xl:hidden"
             >
               <Menu className="size-5" />
             </SheetTrigger>

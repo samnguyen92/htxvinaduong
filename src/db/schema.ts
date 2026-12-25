@@ -15,6 +15,7 @@ import {
   uniqueIndex,
   uuid,
   vector,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 /** Số chiều embedding. 1536 khớp với openai/text-embedding-3-small. */
@@ -292,6 +293,8 @@ export const leads = pgTable(
     productId: uuid("product_id").references(() => products.id, { onDelete: "set null" }),
     /** Giá trị đơn (đồng) khi chốt thành công; thuê xe dài hạn = tiền tháng đầu. Dùng tính hoa hồng. */
     orderValue: bigint("order_value", { mode: "number" }),
+    /** Đơn mua qua ưu đãi đối tác (nhân viên ghi nhận tay), để lấy % hoa hồng của ưu đãi. */
+    offerId: uuid("offer_id").references((): AnyPgColumn => partnerOffers.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -825,6 +828,89 @@ export const trips = pgTable(
   (t) => [index("trips_member_idx").on(t.memberId, t.pickupAt), index("trips_status_idx").on(t.status, t.pickupAt)],
 );
 
+// ---------- Đối tác và ưu đãi ----------
+
+export const partnerStatus = pgEnum("partner_status", ["active", "hidden"]);
+export const offerStatus = pgEnum("offer_status", ["pending", "approved", "rejected", "hidden"]);
+
+/** Đối tác cung cấp sản phẩm / dịch vụ; quản trị tạo, có thể gắn một tài khoản thành viên loại "Đối tác". */
+export const partners = pgTable(
+  "partners",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    logoId: uuid("logo_id").references(() => media.id, { onDelete: "set null" }),
+    description: text("description"),
+    website: text("website"),
+    /** Tài khoản thành viên của đối tác: tự đăng ưu đãi (chờ duyệt) và xem lượt bấm. */
+    memberId: uuid("member_id")
+      .unique()
+      .references(() => members.id, { onDelete: "set null" }),
+    status: partnerStatus("status").notNull().default("active"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    /** Ghi chú nội bộ (thoả thuận hoa hồng, liên hệ...). */
+    note: text("note"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("partners_status_idx").on(t.status, t.sortOrder)],
+);
+
+/** Ưu đãi của đối tác: link sang trang đối tác kèm mã coupon (chỉ thành viên / khách được giới thiệu thấy mã). */
+export const partnerOffers = pgTable(
+  "partner_offers",
+  {
+    id: id(),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partners.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description"),
+    imageId: uuid("image_id").references(() => media.id, { onDelete: "set null" }),
+    /** Trang đích bên đối tác (https). */
+    url: text("url").notNull(),
+    couponCode: text("coupon_code"),
+    /** Ví dụ "Giảm 10%", "Tặng 1 lần thay nhớt". */
+    discountText: text("discount_text"),
+    validFrom: date("valid_from"),
+    validTo: date("valid_to"),
+    /** Tên tham số gắn mã thành viên vào link đối tác (ví dụ "ref"); trống = không gắn. */
+    refParam: text("ref_param"),
+    /** % hoa hồng cho thành viên khi nhân viên ghi nhận đơn; trống = % mặc định. */
+    commissionRate: numeric("commission_rate", { precision: 5, scale: 2, mode: "number" }),
+    status: offerStatus("status").notNull().default("pending"),
+    rejectReason: text("reject_reason"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("partner_offers_partner_idx").on(t.partnerId, t.status), index("partner_offers_status_idx").on(t.status)],
+);
+
+/** Lượt bấm "Lấy ưu đãi" (qua /go/[id]). Một khách bấm nhiều lần trong 30 phút chỉ tính một. */
+export const offerClicks = pgTable(
+  "offer_clicks",
+  {
+    id: id(),
+    offerId: uuid("offer_id")
+      .notNull()
+      .references(() => partnerOffers.id, { onDelete: "cascade" }),
+    /** Thành viên giới thiệu (cookie link ?ref=), không tính khi thành viên tự bấm. */
+    referrerId: uuid("referrer_id").references(() => members.id, { onDelete: "set null" }),
+    /** Thành viên đang đăng nhập bấm (nếu có). */
+    viewerId: uuid("viewer_id").references(() => members.id, { onDelete: "set null" }),
+    /** Băm IP + trình duyệt, chỉ để lọc bấm trùng. */
+    visitor: text("visitor").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("offer_clicks_offer_idx").on(t.offerId, t.createdAt),
+    index("offer_clicks_referrer_idx").on(t.referrerId, t.createdAt),
+    index("offer_clicks_visitor_idx").on(t.visitor, t.createdAt),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
@@ -846,3 +932,8 @@ export type ContractCycle = (typeof contractCycle.enumValues)[number];
 export type ContractPayment = typeof contractPayments.$inferSelect;
 export type Trip = typeof trips.$inferSelect;
 export type TripStatus = (typeof tripStatus.enumValues)[number];
+
+export type Partner = typeof partners.$inferSelect;
+export type PartnerStatus = (typeof partnerStatus.enumValues)[number];
+export type PartnerOffer = typeof partnerOffers.$inferSelect;
+export type OfferStatus = (typeof offerStatus.enumValues)[number];

@@ -5,7 +5,7 @@ import { MEMBER_TYPE_LABELS } from "@/lib/members-shared";
 import { Container } from "../../../_components/parts";
 import { logoutMember } from "../actions";
 
-export function MemberHeader({ me, active }: { me: Member; active: "home" | "services" | "account" }) {
+export function MemberHeader({ me, active }: { me: Member; active: "home" | "services" | "partner" | "account" }) {
   const tab = (href: string, label: string, on: boolean) => (
     <Link
       href={href}
@@ -26,6 +26,7 @@ export function MemberHeader({ me, active }: { me: Member; active: "home" | "ser
         <nav className="flex flex-wrap items-center gap-1.5">
           {tab("/thanh-vien", "Tổng quan", active === "home")}
           {tab("/thanh-vien/dich-vu", "Dịch vụ của tôi", active === "services")}
+          {me.type === "partner" && tab("/thanh-vien/doi-tac", "Đối tác của tôi", active === "partner")}
           {tab("/thanh-vien/tai-khoan", "Tài khoản", active === "account")}
           <form action={logoutMember}>
             <button className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm whitespace-nowrap text-muted-foreground hover:bg-muted">

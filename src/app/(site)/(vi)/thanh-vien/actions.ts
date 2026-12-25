@@ -18,7 +18,10 @@ import {
   requireActiveMember,
 } from "@/lib/members";
 import { MEMBER_TYPES, MEMBER_TYPE_LABELS, VN_PHONE_RE, normalizePhone } from "@/lib/members-shared";
+import { saveUploadedImage } from "@/lib/media-upload";
 import { createMemberLinkCode, unlinkMemberNotify } from "@/lib/member-notify";
+import { partnerOfMember } from "@/lib/partners";
+import { safeHttpUrl } from "@/lib/partners-shared";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
 
 export type FormState = { error?: string; ok?: string } | undefined;
@@ -234,4 +237,94 @@ export async function stopNotify(): Promise<TripActionResult> {
   await unlinkMemberNotify(me.id);
   revalidatePath("/thanh-vien", "layout");
   return { ok: true, message: "Đã tắt nhận báo" };
+}
+
+// ---------- Đối tác tự đăng ưu đãi (chờ quản trị duyệt) ----------
+
+async function requireOwnPartner() {
+  const me = await requireActiveMember();
+  const partner = await partnerOfMember(me);
+  if (!partner) throw new Error("Tài khoản chưa được gắn với đối tác");
+  return { me, partner };
+}
+
+export async function uploadPartnerImage(fd: FormData): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
+  const { partner } = await requireOwnPartner().catch(() => ({ partner: null }));
+  if (!partner) return { ok: false, error: "Tài khoản chưa được gắn với đối tác" };
+  return saveUploadedImage(fd, null);
+}
+
+const Day = z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal("")]).transform((v) => v || null);
+const OwnOffer = z
+  .object({
+    id: z.uuid().optional(),
+    title: z.string().trim().min(3, "Nhập tên ưu đãi").max(160),
+    description: z.string().trim().max(2000).transform((v) => v || null),
+    imageId: z.union([z.uuid(), z.literal("")]).transform((v) => v || null),
+    url: z
+      .string()
+      .trim()
+      .transform((v, ctx) => safeHttpUrl(v) ?? (ctx.addIssue({ code: "custom", message: "Link phải bắt đầu bằng https://" }), z.NEVER)),
+    couponCode: z.string().trim().max(40).transform((v) => v || null),
+    discountText: z.string().trim().max(60).transform((v) => v || null),
+    validFrom: Day,
+    validTo: Day,
+  })
+  .refine((v) => !v.validFrom || !v.validTo || v.validTo >= v.validFrom, { message: "Ngày kết thúc phải sau ngày bắt đầu" });
+
+export async function saveOwnOffer(input: z.input<typeof OwnOffer>): Promise<TripActionResult> {
+  const own = await requireOwnPartner().catch(() => null);
+  if (!own) return { ok: false, error: "Tài khoản chưa được gắn với đối tác" };
+  const p = OwnOffer.safeParse(input);
+  if (!p.success) return { ok: false, error: p.error.issues[0]!.message };
+  const { id, ...v } = p.data;
+  // Mỗi lần đối tác sửa, ưu đãi chờ duyệt lại (ẩn khỏi website cho tới khi được duyệt).
+  const values = { ...v, status: "pending" as const, rejectReason: null };
+  let title = v.title;
+  if (id) {
+    const [row] = await db
+      .update(schema.partnerOffers)
+      .set(values)
+      .where(and(eq(schema.partnerOffers.id, id), eq(schema.partnerOffers.partnerId, own.partner.id)))
+      .returning({ title: schema.partnerOffers.title });
+    if (!row) return { ok: false, error: "Không tìm thấy ưu đãi" };
+    title = row.title;
+  } else {
+    await db.insert(schema.partnerOffers).values({ ...values, partnerId: own.partner.id });
+  }
+  revalidatePath("/thanh-vien/doi-tac");
+  revalidatePath("/members/partners");
+  revalidatePath("/doi-tac", "layout");
+  after(() =>
+    sendGroupAlert({
+      event: "partner_offer",
+      intent: "other",
+      channelType: "web",
+      path: "/members/partners?status=pending",
+      buttonText: "Duyệt ưu đãi",
+      render: () =>
+        [
+          `🏷 <b>Đối tác ${id ? "sửa" : "gửi"} ưu đãi</b> · chờ duyệt`,
+          `🤝 ${escapeHtml(own.partner.name)}`,
+          `📝 ${escapeHtml(title)}`,
+        ].join("\n"),
+    }),
+  );
+  return { ok: true, message: "Đã gửi, ưu đãi sẽ hiện sau khi HTX duyệt" };
+}
+
+export async function setOwnOfferHidden(id: string, hidden: boolean): Promise<TripActionResult> {
+  const own = await requireOwnPartner().catch(() => null);
+  if (!own || !z.uuid().safeParse(id).success) return { ok: false, error: "Dữ liệu không hợp lệ" };
+  // Ẩn: luôn được. Hiện lại: chuyển về chờ duyệt.
+  const [row] = await db
+    .update(schema.partnerOffers)
+    .set(hidden ? { status: "hidden" } : { status: "pending", rejectReason: null })
+    .where(and(eq(schema.partnerOffers.id, id), eq(schema.partnerOffers.partnerId, own.partner.id)))
+    .returning({ id: schema.partnerOffers.id });
+  if (!row) return { ok: false, error: "Không tìm thấy ưu đãi" };
+  revalidatePath("/thanh-vien/doi-tac");
+  revalidatePath("/members/partners");
+  revalidatePath("/doi-tac", "layout");
+  return { ok: true, message: hidden ? "Đã ẩn ưu đãi" : "Đã gửi duyệt lại" };
 }

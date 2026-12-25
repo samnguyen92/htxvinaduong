@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { PARTNERS_PATH, partnerPath } from "@/lib/partners-shared";
 import { desc, eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { appUrl } from "@/lib/channels/store";
@@ -42,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
     { url: abs(PRODUCTS_PATH), changeFrequency: "weekly", priority: 0.8 },
     ...(await listProducts()).map((p) => ({ url: abs(p.href), changeFrequency: "monthly" as const, priority: 0.6 })),
+    ...(await partnerEntries()),
     ...entry("news", "daily", 0.7),
     ...entry("about", "yearly", 0.6),
     ...entry("contact", "yearly", 0.6),
@@ -61,4 +63,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     console.error("[sitemap] Không đọc được tin tức:", err);
   }
   return pages;
+}
+
+async function partnerEntries(): Promise<MetadataRoute.Sitemap> {
+  try {
+    const rows = await db.select({ slug: schema.partners.slug }).from(schema.partners).where(eq(schema.partners.status, "active"));
+    if (!rows.length) return [];
+    const base = appUrl();
+    return [
+      { url: `${base}${PARTNERS_PATH}`, changeFrequency: "weekly", priority: 0.6 },
+      ...rows.map((r) => ({ url: `${base}${partnerPath(r.slug)}`, changeFrequency: "weekly" as const, priority: 0.5 })),
+    ];
+  } catch (err) {
+    console.error("[sitemap] Không đọc được đối tác:", err);
+    return [];
+  }
 }
