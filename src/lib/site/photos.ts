@@ -56,6 +56,6 @@ export const PHOTOS: Record<PhotoName, PhotoInfo> = {
     ],
     "width": 1920,
     "height": 1080,
-    "blur": "data:image/webp;base64,UklGRrYAAABXRUJQVlA4IKoAAACQBACdASoYAA4APu1yrU+pp6QiMAgBMB2JbACsAYxE329cIvgG2UnfknHrq3gA/vKg3srp/Zad7RLc72NSsmL6xhB9rYIjNwR4W1PYmZJ7dYZvG7XShfiUKAvHAqGHk+TE+w/7+Ou9Cml3QMIeIQayogRmD8j8S2YiB/WMLITN6To0HIhlCO7VT1jDJ100uLUScHsW8IfhhXJiUrgxcFvOEgnvuKfFKF4AAA=="
+    "blur": "data:image/webp;base64,UklGRr4AAABXRUJQVlA4ILIAAAAwBACdASoYAA4APu1iqU2ppaQiMAgBMB2JbACdMoADZtlWt2XsHU2fyQAA/t2QH/ZJy77wk0NgWpLv3K4L9GN2gyGVUe9wqdFfNaMrNZHJN9RHdZfOOcSPbThyRVB7fMSZ98u6yAfHkAJKsAvT7uTR/oqzgDSy1hJJuOyXeZVdl5DoVC0FEiRcK80C5KBIvpF67JrHMGqcVm9zSF9tfoGCkfg4A0iS/qcacPT7+PUAdUAA"
   }
 };

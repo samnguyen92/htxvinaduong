@@ -396,7 +396,7 @@ Nội dung mẫu về hồ sơ và điều kiện hoàn cọc chỉ là gợi ý
 - ưu điểm `1600320254374-ce2d293c324e`;
 - nền các bước `1583417319070-4a69db38a482`;
 - hồ sơ `1450101499163-c8848c66ca85`;
-- nền form `1556122071-e404eaedb77f`.
+- nền form `1493238792000-8113da705763`.
 
 Ảnh được nén sẵn sang AVIF/WebP nhiều kích thước trong `public/photos/`. Website tắt tối ưu ảnh của Vercel nên không nén lại lần nữa.
 

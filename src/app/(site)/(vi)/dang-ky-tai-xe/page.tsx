@@ -186,7 +186,7 @@ export default async function DriverSignupPage() {
         </Container>
       </section>
 
-      {/* Form: nền ảnh xe ban đêm */}
+      {/* Form: nền ảnh xe trên phố lúc chiều tối */}
       <section id="dang-ky" className="relative isolate scroll-mt-20 overflow-hidden bg-neutral-900 py-14 sm:py-20">
         <Photo name="driver-night" alt="" sizes="100vw" className="absolute inset-0 -z-10 size-full" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-neutral-950/90 to-neutral-950/60" />
