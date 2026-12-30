@@ -43,7 +43,7 @@ const DriverSchema = z.object({
   startedAt: z.coerce.number().optional(),
 });
 
-/** Form trang "Đăng ký tài xế" → khách tiềm năng (Khách tiềm năng) + báo nhóm "Đăng ký tư vấn trên website". */
+/** Form trang "Đăng ký tài xế" → khách tiềm năng (Khách tiềm năng) + báo nhóm "Tài xế đăng ký". */
 export async function submitDriverSignup(input: Record<string, string | string[]>): Promise<ContactResult> {
   const parsed = DriverSchema.safeParse(input);
   if (!parsed.success) {
@@ -108,11 +108,11 @@ export async function submitDriverSignup(input: Record<string, string | string[]
   revalidatePath("/dashboard");
   after(() =>
     sendGroupAlert({
-      event: "web_lead",
+      event: "driver_signup",
       intent: car.intent,
       channelType: "web",
-      path: "/leads",
-      buttonText: "Mở Khách tiềm năng",
+      path: "/leads/drivers",
+      buttonText: "Mở danh sách tài xế",
       render: ({ hidePhone }) =>
         [
           "🚖 <b>Tài xế đăng ký mới</b> · Website",

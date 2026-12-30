@@ -342,6 +342,17 @@ export function NotifyGroups({ hasTelegram, hasZaloBot, botUsername, groups, lin
                         </li>
                         <li>Bot trả lời “Đã liên kết nhóm” và nhóm hiện ở danh sách trên.</li>
                       </ol>
+                      <p className="rounded-md bg-background px-3 py-2 text-muted-foreground">
+                        <b className="text-foreground">Muốn nhận báo riêng cho mình, không cần nhóm?</b> Mở chat riêng với{" "}
+                        {botUsername ? (
+                          <a href={`https://t.me/${botUsername}`} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
+                            @{botUsername}
+                          </a>
+                        ) : (
+                          "bot của HTX"
+                        )}{" "}
+                        và gửi đúng lệnh trên. Dòng “Cá nhân: tên bạn” sẽ hiện ở danh sách, chọn loại tin như một nhóm.
+                      </p>
                     </>
                   )}
                   {hasZaloBot && link && (

@@ -536,8 +536,8 @@ export const notifyGroups = pgTable(
     threadId: text("thread_id").notNull().default(""),
     title: text("title").notNull(),
     enabled: boolean("enabled").notNull().default(true),
-    /** Sự kiện nhận báo: handoff | reminder | message | web_lead. */
-    events: text("events").array().notNull().default(["handoff", "reminder", "web_lead"]),
+    /** Sự kiện nhận báo (NOTIFY_EVENT_LABELS), ví dụ handoff | reminder | message | web_lead | driver_signup. */
+    events: text("events").array().notNull().default(["handoff", "reminder", "web_lead", "driver_signup"]),
     /** Nhóm khách (customer_intent) được báo; rỗng = mọi nhóm. */
     intents: text("intents").array().notNull().default([]),
     /** Kênh khách nhắn (channel_type) được báo; rỗng = mọi kênh. */

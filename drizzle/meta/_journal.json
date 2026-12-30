@@ -127,6 +127,13 @@
       "when": 1798052750361,
       "tag": "0017_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798610346098,
+      "tag": "0018_notify_driver_signup",
+      "breakpoints": true
     }
   ]
 }

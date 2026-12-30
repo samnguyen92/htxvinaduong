@@ -65,7 +65,7 @@ export async function linkGroup(channel: Channel, g: { chatId: string; threadId:
   return true;
 }
 
-/** Xử lý lệnh `/lienket MÃ` gửi trong một nhóm Telegram có bot của kênh. */
+/** Xử lý lệnh `/lienket MÃ` gửi trong một nhóm Telegram có bot của kênh, hoặc trong chat riêng với bot. */
 export async function handleGroupLink(channel: Channel, cmd: telegram.GroupLinkCommand) {
   const cfg = readConfig(channel) as TelegramConfig;
   const reply = (html: string) =>
@@ -75,6 +75,17 @@ export async function handleGroupLink(channel: Channel, cmd: telegram.GroupLinkC
 
   if (!(await linkGroup(channel, cmd))) {
     await reply(LINK_CODE_INVALID);
+    return;
+  }
+  if (cmd.isPrivate) {
+    // Chat riêng: một người nhận báo cho mình (không có lệnh nhóm).
+    await reply(
+      "✅ Đã bật nhận báo riêng qua Telegram cho bạn.\n" +
+        "Bạn sẽ nhận tin khi khách cần nhân viên, khách hoặc tài xế đăng ký trên website… " +
+        "Chọn loại tin muốn nhận trong <b>Cài đặt → Thông báo</b> (dòng “" +
+        telegram.escapeHtml(cmd.title) +
+        "”).",
+    );
     return;
   }
   await reply(
@@ -252,7 +263,7 @@ async function needsIntent(event: NotifyEvent) {
   return groups.some(({ group }) => group.events.includes(event) && group.intents.length > 0);
 }
 
-const HEADINGS: Record<Exclude<NotifyEvent, "web_lead" | "member_signup" | "trip_update" | "partner_offer">, string> = {
+const HEADINGS: Record<Exclude<NotifyEvent, "web_lead" | "driver_signup" | "member_signup" | "trip_update" | "partner_offer">, string> = {
   handoff: "🔔 <b>Khách cần nhân viên</b>",
   message: "💬 <b>Khách nhắn thêm</b>",
   reminder: "⏰ <b>Khách vẫn đang chờ</b>",
@@ -272,7 +283,7 @@ async function waitAtMost(p: Promise<unknown>, ms: number) {
  */
 export async function notifyGroupsForConversation(
   conversationId: string,
-  kind: Exclude<NotifyEvent, "web_lead" | "member_signup" | "trip_update" | "partner_offer">,
+  kind: Exclude<NotifyEvent, "web_lead" | "driver_signup" | "member_signup" | "trip_update" | "partner_offer">,
   reason?: string,
   waitFor?: Promise<unknown>,
 ) {

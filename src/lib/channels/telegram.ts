@@ -199,24 +199,31 @@ export function parseUpdate(body: unknown): IncomingMessage[] {
   return [{ ...base, text }];
 }
 
-/** Lệnh liên kết nhóm nhận báo: `/lienket MÃ` (hoặc `/lienket@tenbot MÃ`) gửi trong nhóm. */
-export type GroupLinkCommand = { chatId: string; threadId: string; title: string; code: string };
+/**
+ * Lệnh liên kết nơi nhận báo: `/lienket MÃ` (hoặc `/lienket@tenbot MÃ`) gửi trong nhóm,
+ * hoặc gửi trong chat riêng với bot để một người nhận báo cho riêng mình.
+ */
+export type GroupLinkCommand = { chatId: string; threadId: string; title: string; code: string; isPrivate: boolean };
 
 /**
- * Đọc lệnh `/lienket` trong nhóm. Các tin khác trong nhóm bị bỏ qua (bot không trả lời khách trong nhóm).
- * Lệnh gọi đích danh bot khác (`/lienket@botkhac`) cũng bị bỏ qua.
+ * Đọc lệnh `/lienket` trong nhóm hoặc chat riêng. Các tin khác trong nhóm bị bỏ qua (bot không trả lời khách trong nhóm);
+ * tin khác trong chat riêng đi tiếp luồng trả lời khách. Lệnh gọi đích danh bot khác (`/lienket@botkhac`) bị bỏ qua.
  */
 export function parseGroupLinkCommand(body: unknown, botUsername?: string): GroupLinkCommand | null {
   const m = (body as Update).message;
-  if (!m || (m.chat.type !== "group" && m.chat.type !== "supergroup")) return null;
+  if (!m) return null;
+  const isPrivate = m.chat.type === "private";
+  if (!isPrivate && m.chat.type !== "group" && m.chat.type !== "supergroup") return null;
   const match = (m.text ?? "").trim().match(/^\/lienket(?:@(\w+))?(?:\s+(\S+))?/i);
   if (!match) return null;
   if (match[1] && botUsername && match[1].toLowerCase() !== botUsername.toLowerCase()) return null;
+  const person = [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") || m.from?.username || "Telegram";
   return {
     chatId: String(m.chat.id),
-    threadId: m.is_topic_message && m.message_thread_id ? String(m.message_thread_id) : "",
-    title: m.chat.title || "Nhóm Telegram",
+    threadId: !isPrivate && m.is_topic_message && m.message_thread_id ? String(m.message_thread_id) : "",
+    title: isPrivate ? `Cá nhân: ${person}` : m.chat.title || "Nhóm Telegram",
     code: match[2] ?? "",
+    isPrivate,
   };
 }
 
