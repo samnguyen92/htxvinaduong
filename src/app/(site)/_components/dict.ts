@@ -41,26 +41,18 @@ const vi = {
   // Giới thiệu
   aboutTitle: "Giới thiệu",
   aboutDescription: (name: string) => `Giới thiệu ${name}: lĩnh vực hoạt động, giá trị và thông tin pháp lý.`,
-  aboutHero:
-    "Hợp tác xã vận tải tại TP.HCM, kết nối tài xế, chủ xe và doanh nghiệp để cùng kinh doanh vận tải hiệu quả, đúng quy định.",
+  aboutHero: "Kết nối tài xế, chủ xe và doanh nghiệp để kinh doanh vận tải hiệu quả, đúng quy định.",
   whoEyebrow: "Chúng tôi là ai",
   whoTitle: "Hợp tác xã của những người làm vận tải",
-  whoText: (name: string) => [
-    `${name} được thành lập để giúp các chủ xe ô tô và tài xế kinh doanh vận tải một cách hợp pháp, thuận tiện. Hợp tác xã đứng ra làm thủ tục phù hiệu, quản lý hồ sơ xe và hỗ trợ thành viên trong suốt quá trình hoạt động.`,
-    "Bên cạnh đó, Vinaduong cho tài xế thuê xe để chạy dịch vụ và cung cấp xe cho doanh nghiệp có nhu cầu đưa đón, công tác hoặc thuê dài hạn.",
-  ],
+  whoText: (name: string) =>
+    `${name} giúp chủ xe và tài xế kinh doanh vận tải hợp pháp, thuận tiện: làm phù hiệu, quản lý hồ sơ xe, cho thuê xe và cung cấp xe cho doanh nghiệp.`,
+  whoPhotoAlt: "Văn phòng hợp tác xã",
   valuesEyebrow: "Giá trị",
   valuesTitle: "Điều chúng tôi theo đuổi",
   values: [
-    {
-      title: "Đúng quy định",
-      text: "Mọi xe và thành viên đều có hồ sơ, hợp đồng rõ ràng, kinh doanh vận tải theo đúng quy định của pháp luật.",
-    },
-    {
-      title: "Cùng có lợi",
-      text: "Hợp tác xã hoạt động vì quyền lợi chung của các thành viên: chi phí hợp lý, thông tin minh bạch.",
-    },
-    { title: "Luôn đồng hành", text: "Đội ngũ văn phòng hỗ trợ thủ tục, giấy tờ và xử lý sự cố cùng tài xế, chủ xe." },
+    { title: "Đúng quy định", text: "Hồ sơ, hợp đồng rõ ràng cho mọi xe và thành viên." },
+    { title: "Cùng có lợi", text: "Chi phí hợp lý, thông tin minh bạch." },
+    { title: "Luôn đồng hành", text: "Hỗ trợ thủ tục và xử lý sự cố cùng bạn." },
   ],
   fieldsEyebrow: "Lĩnh vực",
   fieldsTitle: "Lĩnh vực hoạt động",
@@ -102,8 +94,7 @@ const vi = {
   contactTitle: "Liên hệ",
   contactDescription: (name: string) => `Địa chỉ, hotline, Zalo và form đăng ký tư vấn của ${name}.`,
   contactHeroTitle: "Liên hệ với Vinaduong",
-  contactHeroText:
-    "Để lại thông tin, nhân viên sẽ gọi lại tư vấn. Bạn cũng có thể gọi, nhắn Zalo hoặc chat với trợ lý tự động ở góc màn hình.",
+  contactHeroText: "Gọi, nhắn Zalo hoặc để lại số, nhân viên gọi lại ngay.",
   zaloValue: "Nhắn tin qua Zalo",
   office: "Văn phòng",
   mapTitle: (address: string) => `Bản đồ: ${address}`,
@@ -174,26 +165,18 @@ const en: Dict = {
   learnMore: "More about the cooperative",
   aboutTitle: "About us",
   aboutDescription: (name) => `About ${name}: what we do, our values and company details.`,
-  aboutHero:
-    "A transport cooperative in Ho Chi Minh City that brings drivers, car owners and businesses together to run transport services efficiently and legally.",
+  aboutHero: "Bringing drivers, car owners and businesses together to run transport services efficiently and legally.",
   whoEyebrow: "Who we are",
   whoTitle: "A cooperative run by transport people",
-  whoText: (name) => [
-    `${name} was founded to help car owners and drivers run transport businesses legally and conveniently. The cooperative applies for transport badges, manages vehicle records and supports members throughout.`,
-    "We also rent cars to drivers and provide vehicles to businesses for staff shuttles, business trips and long-term rental.",
-  ],
+  whoText: (name) =>
+    `${name} helps car owners and drivers run transport businesses legally and easily: transport badges, vehicle records, car rental for drivers and vehicles for businesses.`,
+  whoPhotoAlt: "The cooperative office",
   valuesEyebrow: "Values",
   valuesTitle: "What we stand for",
   values: [
-    {
-      title: "Fully compliant",
-      text: "Every vehicle and member has clear records and contracts, and operates in line with Vietnamese transport law.",
-    },
-    {
-      title: "Shared benefit",
-      text: "The cooperative works for the common interest of its members: fair costs and transparent information.",
-    },
-    { title: "Always there", text: "Our office team helps drivers and owners with paperwork and when things go wrong." },
+    { title: "Fully compliant", text: "Clear records and contracts for every vehicle and member." },
+    { title: "Shared benefit", text: "Fair costs and transparent information." },
+    { title: "Always there", text: "Help with paperwork and when things go wrong." },
   ],
   fieldsEyebrow: "What we do",
   fieldsTitle: "Our services",
@@ -232,8 +215,7 @@ const en: Dict = {
   contactTitle: "Contact",
   contactDescription: (name) => `Address, hotline, Zalo and call-back form for ${name}.`,
   contactHeroTitle: "Contact Vinaduong",
-  contactHeroText:
-    "Leave your details and our staff will call you back. You can also call, message us on Zalo or chat with our assistant in the corner of the screen.",
+  contactHeroText: "Call, message us on Zalo or leave your number and we will call you back.",
   zaloValue: "Message us on Zalo",
   office: "Office",
   mapTitle: (address) => `Map: ${address}`,

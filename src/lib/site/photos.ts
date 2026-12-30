@@ -1,5 +1,5 @@
 // Tệp do scripts/optimize-photos.ts tạo. Không sửa tay: chạy lại công cụ khi đổi ảnh.
-export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta" | "services-hero" | "svc-cho-doanh-nghiep-thue-xe" | "svc-chung-chi-tap-huan" | "svc-dang-ky-bao-hiem" | "svc-dang-ky-grab" | "svc-gia-nhap-hop-tac-xa" | "svc-ho-tro-vay-von-mua-xe" | "svc-lam-phu-hieu" | "svc-thue-xe-cho-tai-xe";
+export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta" | "services-hero" | "svc-cho-doanh-nghiep-thue-xe" | "svc-chung-chi-tap-huan" | "svc-dang-ky-bao-hiem" | "svc-dang-ky-grab" | "svc-gia-nhap-hop-tac-xa" | "svc-ho-tro-vay-von-mua-xe" | "svc-lam-phu-hieu" | "svc-thue-xe-cho-tai-xe" | "about-hero" | "about-who" | "contact-hero";
 
 export type PhotoInfo = { widths: number[]; width: number; height: number; blur: string };
 
@@ -196,5 +196,36 @@ export const PHOTOS: Record<PhotoName, PhotoInfo> = {
     "width": 1920,
     "height": 1080,
     "blur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JZwDCgYww4GmOCxyRdMb42SgA/uGnkCSfucC2CGSdi5rmIqJWxTyNB/fFVdCHYsVRyLafymamMQXHrbICuIT2Sm3Df34lnfsPWpAgWs0VP6AbITN9v/5m/qdNHNKhMlMgvQMKvzyH6NTrmrcM9swBllrUZrGRAAA="
+  },
+  "about-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAAAwBACdASoYAAoAPu1iqk2ppaQiMAgBMB2JQBOgBDoLgEedCRXmIUqddAAA/sX9LEJ6VrcXsi9eht4U1y45COXC8mcNvaXDNt1Mlq2qVE7C7E+rrNowB3RHiHd9z+XopKN0X0diWiVhLS7FXdxT77dG8b4nVMS38hPYiaErWYEZxCYTlAhEAHgA"
+  },
+  "about-who": {
+    "widths": [
+      400,
+      640,
+      960,
+      1200
+    ],
+    "width": 1200,
+    "height": 900,
+    "blur": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAACQBACdASoYABIAPuVgpk2pJaOiMAwBIByJZwDKtCIa8CuXeX/RHioKx0YulaAAy0M2UZh0ajnf6OmBRKihxLhTvCBe8A3mxvPtRJvVeyiJIPlnJuz4ff9zJ1ImIJQQMD5ESHQV7+wGCQ+Sx0qKKMBylX8oAAAA"
+  },
+  "contact-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoYAAoAPu1iqU2ppaOiMAgBMB2JQBOgBEP0V0TreNEfpOAAAP6RbO3U48FmNW/RX0Lri9Hu7SVXNn5IkBrca20n/IOe+T+BxaBNrTXhYd9h45XuH3LkZvBe/aATlHCgNkKcaU/Gt/DM2SqohEHtbGqc6Q7gAA=="
   }
 };

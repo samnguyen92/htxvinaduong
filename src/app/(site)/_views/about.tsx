@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Handshake, ShieldCheck, Users } from "lucide-react";
-import { Container, ContactCta, PageHero, SectionHeading } from "../_components/parts";
+import { Container, ContactCta, PageHero, SectionHeading, ServiceGlyph } from "../_components/parts";
+import { Photo, servicePhoto } from "../_components/photo";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
 import { siteText } from "@/lib/site/content";
@@ -22,15 +24,19 @@ export async function AboutView({ lang }: { lang: Lang }) {
   const [info, services] = await Promise.all([getSiteInfo(lang), getServices(lang)]);
   return (
     <>
-      <PageHero eyebrow={d.aboutTitle} title={s.fullName} text={d.aboutHero} />
+      <PageHero eyebrow={d.aboutTitle} title={s.fullName} text={d.aboutHero} photo="about-hero" />
 
       <section className="py-16 sm:py-20">
-        <Container className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:gap-16">
-          <SectionHeading eyebrow={d.whoEyebrow} title={d.whoTitle} />
-          <div className="space-y-4 text-[15px] leading-relaxed text-muted-foreground sm:text-base">
-            {d.whoText(s.fullName).map((p) => (
-              <p key={p}>{p}</p>
-            ))}
+        <Container className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+          <Photo
+            name="about-who"
+            alt={d.whoPhotoAlt}
+            sizes="(min-width: 1152px) 528px, (min-width: 768px) 45vw, 100vw"
+            className="aspect-[4/3] w-full rounded-3xl shadow-lg"
+          />
+          <div className="space-y-4">
+            <SectionHeading eyebrow={d.whoEyebrow} title={d.whoTitle} />
+            <p className="text-[15px] leading-relaxed text-muted-foreground sm:text-base">{d.whoText(s.fullName)}</p>
           </div>
         </Container>
       </section>
@@ -38,14 +44,18 @@ export async function AboutView({ lang }: { lang: Lang }) {
       <section className="border-y bg-muted/50 py-16 sm:py-20">
         <Container className="space-y-10">
           <SectionHeading eyebrow={d.valuesEyebrow} title={d.valuesTitle} />
-          <ul className="grid gap-5 md:grid-cols-3">
+          <ul className="grid gap-3 sm:gap-5 md:grid-cols-3">
             {d.values.map((v, i) => {
               const Icon = icons[i] ?? ShieldCheck;
               return (
-                <li key={v.title} className="rounded-2xl border bg-background p-6">
-                  <Icon className="size-7 text-primary" aria-hidden />
-                  <h3 className="mt-4 text-lg font-semibold">{v.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{v.text}</p>
+                <li key={v.title} className="flex gap-4 rounded-2xl border bg-background p-5 md:flex-col md:p-6">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-6" aria-hidden />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-semibold">{v.title}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{v.text}</p>
+                  </div>
                 </li>
               );
             })}
@@ -57,16 +67,27 @@ export async function AboutView({ lang }: { lang: Lang }) {
         <Container className="grid gap-10 md:grid-cols-2 md:gap-16">
           <div className="space-y-4">
             <SectionHeading eyebrow={d.fieldsEyebrow} title={d.fieldsTitle} />
-            <ul className="space-y-3 text-[15px]">
-              {services.map((sv) => (
-                <li key={sv.id} className="flex gap-3">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
-                  <span>
-                    <span className="font-semibold">{sv.title}:</span>{" "}
-                    <span className="text-muted-foreground">{sv.summary}</span>
-                  </span>
-                </li>
-              ))}
+            <ul className="grid grid-cols-2 gap-3">
+              {services.map((sv) => {
+                const photo = servicePhoto(sv.id);
+                return (
+                  <li key={sv.id}>
+                    <Link
+                      href={sv.href}
+                      className="group flex items-center gap-3 rounded-xl border p-2 pr-3 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-muted/50"
+                    >
+                      <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-primary/10 text-primary">
+                        {photo ? (
+                          <Photo name={photo} alt="" sizes="48px" className="size-full" />
+                        ) : (
+                          <ServiceGlyph icon={sv.icon} className="size-5" />
+                        )}
+                      </span>
+                      <span className="leading-snug group-hover:text-primary">{sv.title}</span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
           <div className="space-y-4">
