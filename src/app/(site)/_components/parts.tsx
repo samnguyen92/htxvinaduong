@@ -20,7 +20,8 @@ import type { Service, ServiceIcon } from "@/lib/site/catalog-shared";
 import { getSiteInfo } from "@/lib/site/info";
 import type { Lang } from "@/lib/lang";
 import { t } from "./dict";
-import { Photo } from "./photo";
+import { Photo, servicePhoto } from "./photo";
+import type { PhotoName } from "@/lib/site/photos";
 
 /** Vô lăng (lucide không có sẵn nên vẽ bằng SVG cùng phong cách nét). */
 function SteeringWheel(props: React.SVGProps<SVGSVGElement>) {
@@ -75,8 +76,21 @@ export function SectionHeading({
   );
 }
 
-/** Tiêu đề đầu trang cho các trang con. */
-export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: string; text?: string }) {
+/** Tiêu đề đầu trang cho các trang con. Có `photo`: ảnh nền phủ màu tối, chữ trắng. */
+export function PageHero({ eyebrow, title, text, photo }: { eyebrow?: string; title: string; text?: string; photo?: PhotoName }) {
+  if (photo) {
+    return (
+      <section className="relative isolate overflow-hidden bg-brand-black text-white">
+        <Photo name={photo} alt="" sizes="100vw" priority className="absolute inset-0 -z-10 size-full" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-black/90 via-brand-black/70 to-brand-black/30" />
+        <Container className="py-16 sm:py-24">
+          {eyebrow && <p className="mb-3 text-sm font-semibold tracking-wide text-primary uppercase">{eyebrow}</p>}
+          <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-5xl">{title}</h1>
+          {text && <p className="mt-4 max-w-2xl text-base text-white/80 sm:text-lg">{text}</p>}
+        </Container>
+      </section>
+    );
+  }
   return (
     <section className="border-b bg-muted/50">
       <Container className="py-12 sm:py-16">
@@ -89,21 +103,39 @@ export function PageHero({ eyebrow, title, text }: { eyebrow?: string; title: st
 }
 
 export function ServiceCard({ service, lang }: { service: Service; lang: Lang }) {
+  const photo = servicePhoto(service.id);
   return (
     <Link
       href={service.href}
-      className="group flex flex-col rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg sm:p-6"
+      className="group flex flex-col overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary sm:size-12">
-        <ServiceGlyph icon={service.icon} className="size-5 sm:size-6" />
-      </span>
-      {/* Điện thoại: chỉ biểu tượng + tên dịch vụ (2 cột) */}
-      <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase max-sm:hidden">{service.audience}</p>
-      <h3 className="mt-3 leading-snug font-bold sm:mt-1 sm:text-lg">{service.title}</h3>
-      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground max-sm:hidden">{service.summary}</p>
-      <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-primary sm:pt-5">
-        {t(lang).viewDetails} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-      </span>
+      {photo && (
+        <div className="relative aspect-[16/9] overflow-hidden">
+          <Photo
+            name={photo}
+            alt=""
+            sizes="(min-width: 1024px) 360px, 50vw"
+            className="size-full transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </div>
+      )}
+      <div className="flex flex-1 flex-col p-4 sm:p-6">
+        <span
+          className={cn(
+            "flex size-10 items-center justify-center rounded-xl sm:size-12",
+            photo ? "relative z-10 -mt-9 bg-primary text-primary-foreground shadow-md sm:-mt-12" : "bg-primary/10 text-primary",
+          )}
+        >
+          <ServiceGlyph icon={service.icon} className="size-5 sm:size-6" />
+        </span>
+        {/* Điện thoại: chỉ ảnh, biểu tượng + tên dịch vụ (2 cột) */}
+        <p className="mt-4 text-xs font-semibold tracking-wide text-muted-foreground uppercase max-sm:hidden">{service.audience}</p>
+        <h3 className="mt-3 leading-snug font-bold sm:mt-1 sm:text-lg">{service.title}</h3>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground max-sm:hidden">{service.summary}</p>
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-primary sm:pt-5">
+          {t(lang).viewDetails} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </span>
+      </div>
     </Link>
   );
 }

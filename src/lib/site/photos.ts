@@ -1,5 +1,5 @@
 // Tệp do scripts/optimize-photos.ts tạo. Không sửa tay: chạy lại công cụ khi đổi ảnh.
-export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta";
+export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta" | "services-hero" | "svc-cho-doanh-nghiep-thue-xe" | "svc-chung-chi-tap-huan" | "svc-dang-ky-bao-hiem" | "svc-dang-ky-grab" | "svc-gia-nhap-hop-tac-xa" | "svc-ho-tro-vay-von-mua-xe" | "svc-lam-phu-hieu" | "svc-thue-xe-cho-tai-xe";
 
 export type PhotoInfo = { widths: number[]; width: number; height: number; blur: string };
 
@@ -90,5 +90,111 @@ export const PHOTOS: Record<PhotoName, PhotoInfo> = {
     "width": 1920,
     "height": 823,
     "blur": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAwCdASoYAAoAPu1iqU2ppaOiMAgBMB2JaQAAW4UBMc/TFdqkYAAA/vQlVDLcna1vikeN9S3HuCcFUEqvI2jAlJKns7A4njsqqwAA"
+  },
+  "services-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASoYAAoAPu1iqk2ppaQiMAgBMB2JZwDCgCHM49BFEXNgma2AAP7ymzcdEUVAGBlhM2j3ygVGJZqMy+8/m7kjne2AxqnebrVSUp2Ln6GSw/+WSk8vzadQbsTWU0eiHmS1WO9JfaJS0KAAAA=="
+  },
+  "svc-cho-doanh-nghiep-thue-xe": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRqwAAABXRUJQVlA4IKAAAABQBACdASoYAA4APu1iqU2ppaQiMAgBMB2JYwCdAYuQuhoiGPP4ZtW0KgQAAP6arsR8JMmUeugnfSA6MldiQYjE4KexVHDD9SCzcRuq8INiJzklsZMxbiaBGtEkOhMtQeHADJ+fNOFriHuNYdDaghWEx6lwN6isEIEtivIHK1bGev5+isyDuiO7K9pOn8krF8RabkCkL+xvD9YjUgnEoCAA"
+  },
+  "svc-chung-chi-tap-huan": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRqQAAABXRUJQVlA4IJgAAABwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JZQCuLf/l2AKcqdO/5wxubMLCAAD9JO6yN+QUitrX1fulh1HoWwar/KKmN11k1rDz/M/f8VZBLgcX3fVMRS0j9yI+1DbdBWQR29VLMCotUz2XC+uSYHsB0+IFUzHBrda9NViFrn5OcJxgBB7vxEyOwU3xieVwiWbm1V+RaHbgAA=="
+  },
+  "svc-dang-ky-bao-hiem": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRrQAAABXRUJQVlA4IKgAAACwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JbACdLwAVi81OZ4T02YNPHxw/kbugAP7o7ogHiiDRZ1IMX2r2bD/oK75uJgwk0rTa8stXdsCQCBqKpBBAe+IgdGTYGKsOWUzmfK9oxNzMXewFoc4qj/6bfTGVmoyFM4icRovKct5o2EwUKg5Jxs2fLSR3UGpyDesOQlKe5iv2nvQV42fh0XNFG49DD/xAAAA="
+  },
+  "svc-dang-ky-grab": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRqoAAABXRUJQVlA4IJ4AAABwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JQBYdsYJbbQc3kZ4KPRwcHebDmAD+i9oZudgmz45NYTmGIimFfNH2m2HtErxSVkpqwr0uvaRP8IKjtoPwhxo9xhrh0CSRfmDQg4Ne11taSkhBw+GuMGnHG35MyErDjgN2Pa0voNRXDnGOl+BLY1N9KD6F++WawxfPFQpfCIxK+EhqV6gAAA=="
+  },
+  "svc-gia-nhap-hop-tac-xa": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JaQAAXvc5VKe1KLPO2y9uAAD+pnkC5ul35KkJqDEVOoPg64ypMpmxXfGfBYWAAM9gl+ChdY/+bHAXpWr22f7Q3deDdMpAc1RhdNzW2lVcebMffEx/IvKj6gAAAA=="
+  },
+  "svc-ho-tro-vay-von-mua-xe": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRm4AAABXRUJQVlA4IGIAAACwAwCdASoYAA4APu1iqU2ppaOiMAgBMB2JYwC2yBT6TDvqMHLCoAD3CCangUf5ct+oXOCgAN81pU2sJ9Kqjwcm0gZ76sQrTyVHkqRN7TtTLsGTXpmjSL8/reUR/JsKY0AAAA=="
+  },
+  "svc-lam-phu-hieu": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoYAA4APu1iqU2ppaOiMAgBMB2JZQAAUpwdOTXMs1AlcjGkAAD+8RGma/JWW6gB29vCWgfkbT+NC22gM++rln7q1QyM70VUA4rli7S5e6Uj4JPQ6rmtQFciufPAz8i0dFel2GAdxwtTpZ9i1ALj6mKFYYAAAA=="
+  },
+  "svc-thue-xe-cho-tai-xe": {
+    "widths": [
+      400,
+      640,
+      960,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 1080,
+    "blur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAwBACdASoYAA4APu1iqU2ppaOiMAgBMB2JZwDCgYww4GmOCxyRdMb42SgA/uGnkCSfucC2CGSdi5rmIqJWxTyNB/fFVdCHYsVRyLafymamMQXHrbICuIT2Sm3Df34lnfsPWpAgWs0VP6AbITN9v/5m/qdNHNKhMlMgvQMKvzyH6NTrmrcM9swBllrUZrGRAAA="
   }
 };

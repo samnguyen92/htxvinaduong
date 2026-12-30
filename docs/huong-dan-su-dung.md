@@ -404,13 +404,25 @@ Muốn thay bằng ảnh thật của HTX (nên dùng ảnh xe và tài xế c�
 1. Đặt ảnh vào một thư mục, đặt tên theo khung ảnh (đuôi .jpg, .png hoặc .webp). Nên dùng ảnh ngang, rộng từ 2400px. Tên khung:
    - trang tài xế: `driver-hero`, `driver-fleet`, `driver-road`, `driver-docs`, `driver-night`;
    - trang chủ: `home-hero` (ảnh nền đầu trang), `home-about` (ảnh cạnh phần giới thiệu);
-   - `cta`: nền khối "Cần tư vấn thêm?" ở cuối nhiều trang.
+   - `cta`: nền khối "Cần tư vấn thêm?" ở cuối nhiều trang;
+   - trang Dịch vụ: `services-hero` (nền đầu trang danh sách); mỗi dịch vụ một ảnh tên `svc-<đường dẫn dịch vụ>`, ví dụ `svc-dang-ky-grab`. Ảnh này hiện trên thẻ dịch vụ và làm nền đầu trang chi tiết. Dịch vụ mới thêm mà chưa có ảnh vẫn hiện biểu tượng như trước.
 2. Chạy `npx tsx scripts/optimize-photos.ts <thư mục>`. Công cụ tự cắt, nén và cập nhật danh sách ảnh. Chỉ cần đưa ảnh muốn đổi, các ảnh khác giữ nguyên.
 
 Ảnh trang chủ cũng lấy từ Unsplash. Mã ảnh gốc:
 - `home-hero` `1583417319070-4a69db38a482` (toàn cảnh TP.HCM);
 - `home-about` `1521791136064-7986c2920216` (bắt tay);
 - `cta` `1485291571150-772bcfc10da5` (xe trong bóng tối).
+
+Ảnh trang Dịch vụ (Unsplash):
+- `services-hero` `1573348722427-f1d6819fdf98` (hầm đỗ xe);
+- `svc-thue-xe-cho-tai-xe` `1503376780353-7e6692767b70`;
+- `svc-gia-nhap-hop-tac-xa` `1506521781263-d8422e82f27a`;
+- `svc-cho-doanh-nghiep-thue-xe` `1486406146926-c627a92ad1ab`;
+- `svc-dang-ky-grab` `1512941937669-90a1b58e7e9c`;
+- `svc-lam-phu-hieu` `1554224154-26032ffc0d07`;
+- `svc-ho-tro-vay-von-mua-xe` `1579621970563-ebec7560ff3e`;
+- `svc-dang-ky-bao-hiem` `1600880292089-90a7e086ee0c`;
+- `svc-chung-chi-tap-huan` `1524178232363-1fb2b075b655`.
 
 ### Website tiếng Anh
 

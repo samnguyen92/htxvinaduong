@@ -38,7 +38,15 @@ const SLOTS: Record<string, Slot> = {
   "home-about": { ratio: [4, 3], widths: [400, 640, 960, 1200], focus: "attention" },
   // Khối liên hệ cuối trang (dùng chung nhiều trang, phủ màu tối).
   cta: { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center" },
+  // Trang danh sách dịch vụ: ảnh nền đầu trang (phủ màu tối).
+  "services-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
 };
+
+/**
+ * Ảnh từng dịch vụ: tệp `svc-<đường dẫn dịch vụ>` (ví dụ `svc-dang-ky-grab.jpg`).
+ * Dùng ở thẻ dịch vụ (nhỏ) và nền đầu trang chi tiết (toàn màn hình, phủ màu tối).
+ */
+const SERVICE_SLOT: Slot = { ratio: [16, 9], widths: [400, 640, 960, 1280, 1920], focus: "attention", quality: 45 };
 
 const OUT_DIR = path.join("public", "photos");
 const MANIFEST = path.join("src", "lib", "site", "photos.ts");
@@ -57,7 +65,11 @@ async function main() {
   }
   let total = 0;
 
-  for (const [name, slot] of Object.entries(SLOTS)) {
+  const slots: Record<string, Slot> = { ...SLOTS };
+  for (const name of [...files.map((f) => path.parse(f).name), ...Object.keys(out)]) {
+    if (/^svc-[a-z0-9-]+$/.test(name)) slots[name] = SERVICE_SLOT;
+  }
+  for (const [name, slot] of Object.entries(slots)) {
     const file = files.find((f) => path.parse(f).name === name && /\.(jpe?g|png|webp|avif)$/i.test(f));
     if (!file) {
       console.log(`- ${name}: ${out[name] ? "giữ ảnh đã nén" : "chưa có ảnh, bỏ qua"}`);

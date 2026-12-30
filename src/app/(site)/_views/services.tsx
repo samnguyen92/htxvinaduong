@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Check, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, CheckCircle2, MessageCircle, Phone } from "lucide-react";
 import { Container, ContactCta, PageHero, ServiceCard, ServiceGlyph } from "../_components/parts";
 import { ContactForm } from "../_components/contact-form";
+import { Photo, servicePhoto } from "../_components/photo";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
 import { getServices } from "@/lib/site/catalog";
@@ -21,7 +22,7 @@ export async function ServicesView({ lang }: { lang: Lang }) {
   const services = await getServices(lang);
   return (
     <>
-      <PageHero eyebrow={d.servicesPageTitle} title={d.servicesHeroTitle} text={d.servicesHeroText} />
+      <PageHero eyebrow={d.servicesPageTitle} title={d.servicesHeroTitle} text={d.servicesHeroText} photo="services-hero" />
       <section className="py-16 sm:py-20">
         <Container className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {services.map((s) => (
@@ -41,26 +42,42 @@ export function serviceMetadata(lang: Lang, service: Service): Metadata {
 export async function ServiceView({ lang, service }: { lang: Lang; service: Service }) {
   const d = t(lang);
   const [all, info, form] = await Promise.all([getServices(lang), getSiteInfo(lang), getContactForm(lang, "service")]);
-  const others = all.filter((s) => s.id !== service.id);
+  // Gợi ý 3 dịch vụ kế tiếp (vòng lại đầu danh sách) để trang không quá dài.
+  const at = all.findIndex((s) => s.id === service.id);
+  const others = [...all.slice(at + 1), ...all.slice(0, Math.max(at, 0))].slice(0, 3);
+  const photo = servicePhoto(service.id);
 
   return (
     <>
-      <section className="border-b bg-muted/50">
-        <Container className="py-10 sm:py-14">
-          <Link
-            href={pagePath(lang, "services")}
-            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
+      <section className="relative isolate overflow-hidden bg-brand-black text-white">
+        {photo && <Photo name={photo} alt="" sizes="100vw" priority className="absolute inset-0 -z-10 size-full" />}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-black/95 via-brand-black/75 to-brand-black/30" />
+        <Container className="py-10 sm:py-16">
+          <Link href={pagePath(lang, "services")} className="inline-flex items-center gap-1.5 text-sm text-white/70 hover:text-white">
             <ArrowLeft className="size-4" /> {d.allServices}
           </Link>
           <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start">
-            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">
               <ServiceGlyph icon={service.icon} className="size-7" />
             </span>
             <div>
               <p className="text-sm font-semibold tracking-wide text-primary uppercase">{service.audience}</p>
-              <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">{service.title}</h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">{service.intro}</p>
+              <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-5xl">{service.title}</h1>
+              <p className="mt-4 max-w-2xl text-base text-white/80 sm:text-lg">{service.intro}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href="#dang-ky-dich-vu"
+                  className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-90"
+                >
+                  {form.title}
+                </a>
+                <a
+                  href={info.telHref}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold backdrop-blur hover:bg-white/20"
+                >
+                  <Phone className="size-4" /> {info.hotlineDisplay}
+                </a>
+              </div>
             </div>
           </div>
         </Container>
@@ -69,55 +86,52 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
       <section className="py-12 sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-[1fr_20rem] lg:gap-14">
           <div className="space-y-12">
-            <div className="grid gap-8 md:grid-cols-2">
-              {service.benefits.length > 0 && (
+            {service.benefits.length > 0 && (
               <div>
-                <h2 className="text-xl font-bold">{d.benefits}</h2>
-                <ul className="mt-4 space-y-3">
+                <h2 className="text-xl font-bold sm:text-2xl">{d.benefits}</h2>
+                <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                   {service.benefits.map((b, i) => (
-                    <li key={`${i}-${b}`} className="flex gap-3 text-[15px]">
-                      <Check className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> {b}
+                    <li key={`${i}-${b}`} className="flex items-start gap-3 rounded-2xl border bg-card p-4 text-[15px] font-medium">
+                      <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden /> {b}
                     </li>
                   ))}
                 </ul>
               </div>
-              )}
-              {service.requirements.length > 0 && (
-              <div>
-                <h2 className="text-xl font-bold">{d.requirements}</h2>
-                <ul className="mt-4 space-y-3">
-                  {service.requirements.map((r, i) => (
-                    <li key={`${i}-${r}`} className="flex gap-3 text-[15px]">
-                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/50" /> {r}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              )}
-            </div>
+            )}
 
             {service.steps.length > 0 && (
-            <div>
-              <h2 className="text-xl font-bold">{d.process}</h2>
-              <ol className="mt-5 grid gap-4 sm:grid-cols-2">
-                {service.steps.map((step, i) => (
-                  <li key={`${i}-${step.title}`} className="flex gap-4 rounded-2xl border p-5">
-                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-black text-sm font-bold text-white">
-                      {i + 1}
-                    </span>
-                    <div>
-                      <h3 className="font-semibold">{step.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.text}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+              <div className="rounded-3xl bg-brand-black p-6 text-white sm:p-8">
+                <h2 className="text-xl font-bold sm:text-2xl">{d.process}</h2>
+                <ol className="mt-6 grid gap-6 sm:grid-cols-2">
+                  {service.steps.map((step, i) => (
+                    <li key={`${i}-${step.title}`} className="flex gap-4">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-bold">{i + 1}</span>
+                      <div>
+                        <h3 className="font-semibold">{step.title}</h3>
+                        {step.text && <p className="mt-1 text-sm text-white/65">{step.text}</p>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
+            {service.requirements.length > 0 && (
+              <div>
+                <h2 className="text-xl font-bold sm:text-2xl">{d.requirements}</h2>
+                <ul className="mt-4 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+                  {service.requirements.map((r, i) => (
+                    <li key={`${i}-${r}`} className="flex gap-2.5 text-[15px]">
+                      <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" /> {r}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {service.faqs.length > 0 && (
             <div>
-              <h2 className="text-xl font-bold">{d.faq}</h2>
+              <h2 className="text-xl font-bold sm:text-2xl">{d.faq}</h2>
               <div className="mt-4 divide-y rounded-2xl border">
                 {service.faqs.map((f, i) => (
                   <details key={`${i}-${f.q}`} className="group px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
@@ -133,8 +147,8 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
             )}
           </div>
 
-          <aside>
-            <div className="rounded-2xl border bg-card p-6 shadow-sm">
+          <aside id="dang-ky-dich-vu" className="scroll-mt-24">
+            <div className="rounded-2xl border bg-card p-6 shadow-sm lg:sticky lg:top-24">
               <h2 className="text-lg font-bold">{form.title}</h2>
               <p className="mt-1 mb-5 text-sm leading-relaxed text-muted-foreground">{form.text}</p>
               <ContactForm
