@@ -20,6 +20,7 @@ import type { Service, ServiceIcon } from "@/lib/site/catalog-shared";
 import { getSiteInfo } from "@/lib/site/info";
 import type { Lang } from "@/lib/lang";
 import { t } from "./dict";
+import { Photo } from "./photo";
 
 /** Vô lăng (lucide không có sẵn nên vẽ bằng SVG cùng phong cách nét). */
 function SteeringWheel(props: React.SVGProps<SVGSVGElement>) {
@@ -91,15 +92,16 @@ export function ServiceCard({ service, lang }: { service: Service; lang: Lang })
   return (
     <Link
       href={service.href}
-      className="group flex flex-col rounded-2xl border bg-card p-6 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+      className="group flex flex-col rounded-2xl border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg sm:p-6"
     >
-      <span className="flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-        <ServiceGlyph icon={service.icon} className="size-6" />
+      <span className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary sm:size-12">
+        <ServiceGlyph icon={service.icon} className="size-5 sm:size-6" />
       </span>
-      <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{service.audience}</p>
-      <h3 className="mt-1 text-lg font-bold">{service.title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{service.summary}</p>
-      <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+      {/* Điện thoại: chỉ biểu tượng + tên dịch vụ (2 cột) */}
+      <p className="mt-5 text-xs font-semibold tracking-wide text-muted-foreground uppercase max-sm:hidden">{service.audience}</p>
+      <h3 className="mt-3 leading-snug font-bold sm:mt-1 sm:text-lg">{service.title}</h3>
+      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground max-sm:hidden">{service.summary}</p>
+      <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-primary sm:pt-5">
         {t(lang).viewDetails} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
@@ -111,8 +113,10 @@ export async function ContactCta({ lang, title, text }: { lang: Lang; title?: st
   const info = await getSiteInfo(lang);
   const d = t(lang);
   return (
-    <section className="bg-brand-black text-white">
-      <Container className="flex flex-col items-start gap-6 py-12 sm:py-14 md:flex-row md:items-center md:justify-between">
+    <section className="relative isolate overflow-hidden bg-brand-black text-white">
+      <Photo name="cta" alt="" sizes="100vw" className="absolute inset-0 -z-10 size-full" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-black via-brand-black/85 to-brand-black/40" />
+      <Container className="flex flex-col items-start gap-6 py-14 sm:py-16 md:flex-row md:items-center md:justify-between">
         <div className="max-w-xl space-y-2">
           <h2 className="text-2xl font-bold tracking-tight">{title ?? d.ctaTitle}</h2>
           <p className="text-white/70">{text ?? d.ctaText(info.hotlineDisplay, Boolean(info.zaloUrl))}</p>

@@ -401,8 +401,16 @@ Nội dung mẫu về hồ sơ và điều kiện hoàn cọc chỉ là gợi ý
 Ảnh được nén sẵn sang AVIF/WebP nhiều kích thước trong `public/photos/`. Website tắt tối ưu ảnh của Vercel nên không nén lại lần nữa.
 
 Muốn thay bằng ảnh thật của HTX (nên dùng ảnh xe và tài xế của HTX):
-1. Đặt ảnh vào một thư mục, đặt tên `driver-hero`, `driver-fleet`, `driver-road`, `driver-docs`, `driver-night` (đuôi .jpg, .png hoặc .webp). Nên dùng ảnh ngang, rộng từ 2400px.
-2. Chạy `npx tsx scripts/optimize-photos.ts <thư mục>`. Công cụ tự cắt, nén và cập nhật danh sách ảnh.
+1. Đặt ảnh vào một thư mục, đặt tên theo khung ảnh (đuôi .jpg, .png hoặc .webp). Nên dùng ảnh ngang, rộng từ 2400px. Tên khung:
+   - trang tài xế: `driver-hero`, `driver-fleet`, `driver-road`, `driver-docs`, `driver-night`;
+   - trang chủ: `home-hero` (ảnh nền đầu trang), `home-about` (ảnh cạnh phần giới thiệu);
+   - `cta`: nền khối "Cần tư vấn thêm?" ở cuối nhiều trang.
+2. Chạy `npx tsx scripts/optimize-photos.ts <thư mục>`. Công cụ tự cắt, nén và cập nhật danh sách ảnh. Chỉ cần đưa ảnh muốn đổi, các ảnh khác giữ nguyên.
+
+Ảnh trang chủ cũng lấy từ Unsplash. Mã ảnh gốc:
+- `home-hero` `1583417319070-4a69db38a482` (toàn cảnh TP.HCM);
+- `home-about` `1521791136064-7986c2920216` (bắt tay);
+- `cta` `1485291571150-772bcfc10da5` (xe trong bóng tối).
 
 ### Website tiếng Anh
 
