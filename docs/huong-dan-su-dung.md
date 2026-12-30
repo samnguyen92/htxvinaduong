@@ -98,10 +98,12 @@ Ngoài thông báo trên từng thiết bị, bot Telegram có thể **nhắn v�
 3. Gửi lệnh vừa chép vào nhóm. Bot trả lời "Đã liên kết nhóm…" và nhóm hiện trong danh sách. Mã dùng một lần, hết hạn sau 30 phút.
    - Nhóm chia theo **chủ đề (topic)**: gửi lệnh trong đúng chủ đề muốn nhận báo. Mỗi chủ đề liên kết riêng được.
 
+**Nhận báo riêng cho mình, không cần nhóm:** làm bước 1 để lấy lệnh, rồi mở **chat riêng với bot** trên Telegram (có link trong khung hướng dẫn) và gửi đúng lệnh đó. Bot trả lời "Đã bật nhận báo riêng…". Trong danh sách nhóm hiện dòng **Cá nhân: tên bạn**; chọn loại tin cho dòng này như một nhóm. Ví dụ chỉ chọn *Tài xế đăng ký* để chỉ nhận tin khi có tài xế đăng ký. Bấm **Gửi thử** để kiểm tra.
+
 **Chọn tin cho từng nhóm:**
 | Mục | Ý nghĩa |
 |---|---|
-| Nhận báo khi | *Khách cần nhân viên*, *Nhắc lại sau 5 phút chưa ai tiếp nhận*, *Khách nhắn thêm* (mặc định tắt để nhóm đỡ ồn), *Đăng ký tư vấn trên website* |
+| Nhận báo khi | *Khách cần nhân viên*, *Nhắc lại sau 5 phút chưa ai tiếp nhận*, *Khách nhắn thêm* (mặc định tắt để nhóm đỡ ồn), *Đăng ký tư vấn trên website*, *Tài xế đăng ký* (form trang Đăng ký tài xế), *Thành viên mới đăng ký*, *Tài xế nhận / từ chối / hoàn thành chuyến*, *Đối tác gửi ưu đãi chờ duyệt* |
 | Nhóm khách | *Tất cả* hoặc chọn nhóm: ví dụ nhóm **Kinh doanh** chỉ nhận *Công ty thuê xe*, nhóm **Đội xe** chỉ nhận *Chủ xe gia nhập* |
 | Kênh khách nhắn | *Tất cả* hoặc chọn Zalo / Facebook / Telegram / Website (form đăng ký tư vấn tính là Website) |
 | Che số điện thoại khách | Hiện dạng `0912***678`, dùng cho nhóm có người ngoài |
@@ -366,7 +368,7 @@ Tài xế phải tick ô xác nhận đã đọc yêu cầu hồ sơ và khoản
 - tài xế có xe riêng → nhóm **Chủ xe gia nhập**;
 - tài xế chưa có xe → nhóm **Tài xế thuê xe**.
 
-Các nhóm Zalo/Telegram đã bật **Đăng ký tư vấn trên website** sẽ nhận tin báo.
+Các nhóm Zalo/Telegram (hoặc Telegram cá nhân) đã bật loại tin **Tài xế đăng ký** sẽ nhận tin báo, kèm đủ thông tin tài xế và nút mở trang quản lý. Các nhóm đã bật *Đăng ký tư vấn trên website* từ trước được tự bật thêm loại tin này.
 
 **Quản lý tài xế đăng ký** ở mục **Tài xế đăng ký** (dưới Khách tiềm năng). Mỗi tài xế là một thẻ có:
 - họ tên, số điện thoại (bấm để gọi), ngày đăng ký, người giới thiệu (nếu có);

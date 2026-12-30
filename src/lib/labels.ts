@@ -44,6 +44,7 @@ export const NOTIFY_EVENT_LABELS = {
   reminder: "Nhắc lại sau 5 phút chưa ai tiếp nhận",
   message: "Khách nhắn thêm (khi đang chờ / đang xử lý)",
   web_lead: "Đăng ký tư vấn trên website",
+  driver_signup: "Tài xế đăng ký (trang Đăng ký tài xế)",
   member_signup: "Thành viên mới đăng ký (chờ duyệt)",
   trip_update: "Tài xế nhận / từ chối / hoàn thành chuyến",
   partner_offer: "Đối tác gửi ưu đãi chờ duyệt",
