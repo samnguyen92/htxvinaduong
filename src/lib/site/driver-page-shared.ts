@@ -29,8 +29,7 @@ export type DriverPage = z.infer<typeof DriverPageSchema>;
 export const DEFAULT_DRIVER_PAGE: DriverPage = {
   enabled: true,
   heroTitle: "Đăng ký làm tài xế cùng HTX Vận tải Vinaduong",
-  heroText:
-    "Hồ sơ rõ ràng, thủ tục nhanh, được hỗ trợ đăng ký Grab, Be, Xanh SM miễn phí. Để lại thông tin, nhân viên HTX gọi lại tư vấn trong giờ làm việc.",
+  heroText: "Hồ sơ rõ ràng, thủ tục nhanh. Để lại số điện thoại, HTX gọi lại tư vấn.",
   advantages: [
     { title: "Hồ sơ rõ ràng, minh bạch", text: "Hợp đồng, phù hiệu và giấy tờ xe đầy đủ, đúng quy định. Bạn giữ bản sao mọi giấy tờ đã ký." },
     { title: "Uy tín nhiều năm trong nghề", text: "HTX hoạt động nhiều năm trong ngành vận tải tại TP.HCM, đồng hành cùng nhiều tài xế và chủ xe." },
@@ -40,15 +39,15 @@ export const DEFAULT_DRIVER_PAGE: DriverPage = {
     { title: "Ưu đãi cho thành viên", text: "Xã viên được giảm giá từ các đối tác của HTX: lốp, dầu nhớt, bảo hiểm…" },
   ],
   steps: [
-    { title: "Để lại thông tin", text: "Điền form bên dưới hoặc gọi hotline." },
-    { title: "Nhân viên gọi lại", text: "Tư vấn hình thức phù hợp và hẹn ngày nộp hồ sơ." },
-    { title: "Nộp hồ sơ, đặt cọc", text: "Mang giấy tờ đến văn phòng HTX, ký hợp đồng và đặt cọc {deposit}." },
-    { title: "Đăng ký app, bắt đầu chạy", text: "HTX hỗ trợ đăng ký Grab, Be, Xanh SM miễn phí." },
+    { title: "Để lại thông tin", text: "Điền form hoặc gọi hotline" },
+    { title: "HTX gọi lại", text: "Tư vấn và hẹn ngày nộp hồ sơ" },
+    { title: "Nộp hồ sơ, đặt cọc", text: "Ký hợp đồng, cọc {deposit}" },
+    { title: "Bắt đầu chạy xe", text: "HTX đăng ký app miễn phí" },
   ],
   driverDocs: [
     "Căn cước công dân (CCCD) còn hạn",
     "Giấy phép lái xe ô tô hạng B trở lên, còn hạn",
-    "Giấy khám sức khoẻ dành cho người lái xe",
+    "Giấy khám sức khoẻ lái xe",
     "Phiếu lý lịch tư pháp (nếu ứng dụng yêu cầu)",
     "Ảnh chân dung rõ mặt",
   ],
@@ -56,10 +55,10 @@ export const DEFAULT_DRIVER_PAGE: DriverPage = {
     "Giấy đăng ký xe (cà vẹt)",
     "Giấy chứng nhận đăng kiểm còn hạn",
     "Bảo hiểm trách nhiệm dân sự bắt buộc",
-    "Giấy uỷ quyền hoặc hợp đồng mua bán nếu xe không đứng tên bạn",
+    "Giấy uỷ quyền nếu xe không đứng tên bạn",
   ],
   deposit: 2_000_000,
-  depositNote: "Nộp cho hợp tác xã khi ký hợp đồng. Điều kiện hoàn cọc được ghi rõ trong hợp đồng.",
+  depositNote: "Nộp khi ký hợp đồng, điều kiện hoàn cọc ghi trong hợp đồng.",
   apps: ["Grab", "Be", "Xanh SM"],
   faq: [
     { title: "Tôi chưa có xe có đăng ký được không?", text: "Được. HTX có xe cho tài xế thuê. Nhân viên sẽ tư vấn loại xe và giá thuê phù hợp." },
