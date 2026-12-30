@@ -32,7 +32,7 @@ export async function ContactView({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <PageHero eyebrow={d.contactTitle} title={d.contactHeroTitle} text={d.contactHeroText} />
+      <PageHero eyebrow={d.contactTitle} title={d.contactHeroTitle} text={d.contactHeroText} photo="contact-hero" />
       <section className="py-12 sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-[1fr_24rem] lg:gap-14">
           <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-8">

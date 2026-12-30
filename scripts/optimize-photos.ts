@@ -40,6 +40,11 @@ const SLOTS: Record<string, Slot> = {
   cta: { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center" },
   // Trang danh sách dịch vụ: ảnh nền đầu trang (phủ màu tối).
   "services-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
+  // Trang Giới thiệu: nền đầu trang (phủ màu tối) và ảnh cạnh phần "Chúng tôi là ai".
+  "about-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
+  "about-who": { ratio: [4, 3], widths: [400, 640, 960, 1200], focus: "attention" },
+  // Trang Liên hệ: nền đầu trang (phủ màu tối).
+  "contact-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
 };
 
 /**
