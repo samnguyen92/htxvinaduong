@@ -112,3 +112,26 @@ export const CAR_OPTIONS = {
   unsure: { label: "Chưa chắc, cần tư vấn thêm", intent: "driver_rent" },
 } as const;
 export type CarOption = keyof typeof CAR_OPTIONS;
+
+// ---- Quản lý tài xế đăng ký (Khách tiềm năng → Tài xế đăng ký) ----
+
+/** Giá trị "Nhu cầu" của phiếu khách tạo từ form trang tài xế. */
+export const DRIVER_SIGNUP_NEED = "Đăng ký tài xế";
+
+/** Tên trạng thái phiếu khách theo ngữ cảnh tuyển tài xế. */
+export const DRIVER_STATUS_LABELS = {
+  new: "Mới đăng ký",
+  contacted: "Đang xử lý hồ sơ",
+  won: "Đã nhận vào HTX",
+  lost: "Không phù hợp",
+} as const;
+
+/** Mốc tiến độ, lưu trong leads.data (hiện cả ở Khách tiềm năng và tệp Excel). */
+export const DRIVER_PROGRESS = {
+  docs: { key: "Hồ sơ", done: "Đã nộp đủ", label: "Đã nộp hồ sơ" },
+  deposit: { key: "Tiền cọc", done: "Đã nhận", label: "Đã nhận cọc" },
+} as const;
+export type DriverProgressKey = keyof typeof DRIVER_PROGRESS;
+
+/** Các thông tin form trang tài xế, theo thứ tự hiện ở trang quản lý. */
+export const DRIVER_DETAIL_KEYS = ["Bằng lái", "Kinh nghiệm lái xe", "Năm sinh", "Khu vực", "Xe", "Thông tin xe", "Muốn chạy app"] as const;
