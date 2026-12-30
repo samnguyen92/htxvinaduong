@@ -26,22 +26,17 @@ const vi = {
   city: "TP. Hồ Chí Minh",
   heroTitle: { before: "Hợp tác xã Vận tải ", brand: "Vinaduong", after: "" },
   seeServices: "Xem dịch vụ",
+  heroPhotoAlt: "Toàn cảnh TP. Hồ Chí Minh lúc hoàng hôn",
+  aboutPhotoAlt: "Bắt tay hợp tác cùng Vinaduong",
   servicesEyebrow: "Dịch vụ",
   servicesTitle: "Chúng tôi có thể giúp gì cho bạn?",
-  servicesText:
-    "Từ thuê xe, gia nhập hợp tác xã, đăng ký Grab, làm phù hiệu đến vay vốn mua xe, bảo hiểm và tập huấn: Vinaduong lo thủ tục để bạn yên tâm chạy xe.",
   whyEyebrow: "Vì sao chọn Vinaduong",
   whyTitle: "Minh bạch, đúng quy định và luôn có người hỗ trợ",
-  whyText:
-    "Hợp tác xã là nơi các thành viên cùng làm ăn lâu dài. Chúng tôi đặt sự rõ ràng và hỗ trợ thành viên lên hàng đầu.",
   newsEyebrow: "Tin tức",
   latestNews: "Tin mới từ Vinaduong",
   allNews: "Xem tất cả tin",
   aboutEyebrow: "Về chúng tôi",
-  aboutShort:
-    "Vinaduong là hợp tác xã vận tải hoạt động tại TP.HCM, quản lý xe ô tô kinh doanh vận tải cho các thành viên và cung cấp xe cho tài xế, doanh nghiệp.",
-  officeAt: (address: string, hours: string) =>
-    `Văn phòng tại ${address}.${hours ? ` Làm việc ${hours.toLowerCase()}.` : ""}`,
+  aboutShort: "Hợp tác xã vận tải tại TP.HCM: quản lý xe kinh doanh cho thành viên, cung cấp xe cho tài xế và doanh nghiệp.",
   learnMore: "Tìm hiểu thêm về hợp tác xã",
   // Giới thiệu
   aboutTitle: "Giới thiệu",
@@ -166,21 +161,17 @@ const en: Dict = {
   city: "Ho Chi Minh City",
   heroTitle: { before: "", brand: "Vinaduong", after: " Transport Cooperative" },
   seeServices: "Our services",
+  heroPhotoAlt: "Ho Chi Minh City skyline at sunset",
+  aboutPhotoAlt: "Shaking hands with Vinaduong",
   servicesEyebrow: "Services",
   servicesTitle: "How can we help you?",
-  servicesText:
-    "From car rental and cooperative membership to ride-hailing registration, transport badges, car loans, insurance and training: Vinaduong handles the paperwork so you can keep driving.",
   whyEyebrow: "Why Vinaduong",
   whyTitle: "Transparent, compliant and always someone to help",
-  whyText:
-    "A cooperative is where members work together for the long term. We put clarity and member support first.",
   newsEyebrow: "News",
   latestNews: "Latest from Vinaduong",
   allNews: "All news",
   aboutEyebrow: "About us",
-  aboutShort:
-    "Vinaduong is a transport cooperative in Ho Chi Minh City. We manage commercial vehicles for our members and provide cars to drivers and businesses.",
-  officeAt: (address, hours) => `Our office is at ${address}.${hours ? ` Opening hours: ${hours}.` : ""}`,
+  aboutShort: "A transport cooperative in Ho Chi Minh City: we manage commercial vehicles for members and provide cars to drivers and businesses.",
   learnMore: "More about the cooperative",
   aboutTitle: "About us",
   aboutDescription: (name) => `About ${name}: what we do, our values and company details.`,

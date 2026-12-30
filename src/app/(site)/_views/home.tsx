@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowRight, CheckCircle2, MapPin, Phone, UserPlus } from "lucide-react";
+import { ArrowRight, Clock, FileCheck2, LifeBuoy, MapPin, MessagesSquare, Phone, UserPlus, type LucideIcon } from "lucide-react";
 import { loadDriverPage } from "@/lib/site/driver-page";
 import { DRIVER_PAGE_PATH } from "@/lib/site/driver-page-shared";
 import { Container, ContactCta, PostCardView, ProductCardView, SectionHeading, ServiceCard } from "../_components/parts";
 import { t } from "../_components/dict";
+import { Photo } from "../_components/photo";
 import type { Lang } from "@/lib/lang";
 import { getReasons, siteText } from "@/lib/site/content";
 import { getServices, listProducts } from "@/lib/site/catalog";
@@ -34,6 +34,9 @@ export function homeMetadata(lang: Lang): Metadata {
     alternates: alternates(lang, "home"),
   };
 }
+
+/** Biểu tượng cho các lý do chọn HTX (theo thứ tự). */
+const REASON_ICONS: LucideIcon[] = [FileCheck2, Clock, LifeBuoy, MessagesSquare];
 
 export async function HomeView({ lang }: { lang: Lang }) {
   const d = t(lang);
@@ -73,49 +76,40 @@ export async function HomeView({ lang }: { lang: Lang }) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       {/* Mở đầu */}
-      <section className="relative overflow-hidden bg-brand-black text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-40 -right-40 size-[36rem] rounded-full bg-primary/25 blur-3xl"
-        />
-        <Container className="relative grid items-center gap-10 py-16 sm:py-20 lg:grid-cols-[1.3fr_1fr] lg:py-24">
-          <div className="space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80">
-              <MapPin className="size-3.5 text-primary" /> {d.city}
-            </p>
-            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">
-              {d.heroTitle.before}
-              <span className="text-primary">{d.heroTitle.brand}</span>
-              {d.heroTitle.after}
-            </h1>
-            <p className="max-w-xl text-lg leading-relaxed text-white/75">{s.tagline}.</p>
-            <div className="flex flex-wrap gap-3">
+      <section className="relative isolate overflow-hidden bg-brand-black text-white">
+        <Photo name="home-hero" alt={d.heroPhotoAlt} sizes="100vw" priority className="absolute inset-0 -z-10 size-full" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-black/90 via-brand-black/70 to-brand-black/20" />
+        <Container className="flex min-h-[520px] flex-col justify-center gap-6 py-16 sm:min-h-[600px]">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 bg-black/30 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
+            <MapPin className="size-3.5 text-primary" /> {d.city}
+          </p>
+          <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-6xl">
+            {d.heroTitle.before}
+            <span className="text-primary">{d.heroTitle.brand}</span>
+            {d.heroTitle.after}
+          </h1>
+          <p className="max-w-xl text-lg text-white/80">{s.tagline}.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href={pagePath(lang, "services")}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition-opacity hover:opacity-90"
+            >
+              {d.seeServices} <ArrowRight className="size-4" />
+            </Link>
+            {showDriver && (
               <Link
-                href={pagePath(lang, "services")}
-                className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+                href={DRIVER_PAGE_PATH}
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-black transition-opacity hover:opacity-90"
               >
-                {d.seeServices} <ArrowRight className="size-4" />
+                <UserPlus className="size-4" /> Đăng ký tài xế
               </Link>
-              {showDriver && (
-                <Link
-                  href={DRIVER_PAGE_PATH}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-black transition-opacity hover:opacity-90"
-                >
-                  <UserPlus className="size-4" /> Đăng ký tài xế
-                </Link>
-              )}
-              <a
-                href={info.telHref}
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
-              >
-                <Phone className="size-4" /> {info.hotlineDisplay}
-              </a>
-            </div>
-          </div>
-          <div className="hidden justify-center lg:flex">
-            <div className="relative flex size-80 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-2xl ring-8 ring-white/10">
-              <Image src="/brand/logo-440.webp" alt="Logo Vinaduong" width={220} height={220} priority />
-            </div>
+            )}
+            <a
+              href={info.telHref}
+              className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold backdrop-blur transition-colors hover:bg-white/20"
+            >
+              <Phone className="size-4" /> {info.hotlineDisplay}
+            </a>
           </div>
         </Container>
       </section>
@@ -123,18 +117,20 @@ export async function HomeView({ lang }: { lang: Lang }) {
       {/* Dịch vụ */}
       <section className="py-16 sm:py-20">
         <Container className="space-y-10">
-          <SectionHeading eyebrow={d.servicesEyebrow} title={d.servicesTitle} text={d.servicesText} />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <SectionHeading eyebrow={d.servicesEyebrow} title={d.servicesTitle} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {services.map((sv) => (
               <ServiceCard key={sv.id} service={sv} lang={lang} />
             ))}
           </div>
           {showDriver && driverPage && (
-            <div className="flex flex-col gap-5 rounded-3xl bg-primary px-6 py-7 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">
+            <div className="relative isolate flex flex-col gap-5 overflow-hidden rounded-3xl bg-primary px-6 py-8 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
+              <Photo name="driver-hero" alt="" sizes="(min-width: 1152px) 1104px, 100vw" className="absolute inset-0 -z-10 size-full" />
+              <div className="absolute inset-0 -z-10 bg-gradient-to-r from-primary via-primary/80 to-primary/10" />
               <div className="space-y-1.5">
                 <p className="text-xl font-bold sm:text-2xl">Bạn là tài xế? Đăng ký chạy xe cùng HTX</p>
-                <p className="max-w-2xl text-sm leading-relaxed text-primary-foreground/85 sm:text-[15px]">
-                  Hồ sơ rõ ràng, hỗ trợ đăng ký {driverPage.apps.length ? driverPage.apps.join(", ") : "app"} miễn phí. Có xe hay chưa có xe đều được.
+                <p className="text-sm text-primary-foreground/90 sm:text-[15px]">
+                  Hỗ trợ đăng ký {driverPage.apps.length ? driverPage.apps.join(", ") : "app"} miễn phí
                 </p>
               </div>
               <Link
@@ -153,11 +149,7 @@ export async function HomeView({ lang }: { lang: Lang }) {
         <section className="border-t py-16 sm:py-20">
           <Container className="space-y-10">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHeading
-                eyebrow="Sản phẩm"
-                title="Sản phẩm cho xe của bạn"
-                text="Dầu nhớt, phụ kiện và thiết bị định vị hợp chuẩn, có tư vấn và lắp đặt tại hợp tác xã."
-              />
+              <SectionHeading eyebrow="Sản phẩm" title="Sản phẩm cho xe của bạn" />
               <Link href={PRODUCTS_PATH} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
                 Xem tất cả sản phẩm <ArrowRight className="size-4" />
               </Link>
@@ -173,16 +165,21 @@ export async function HomeView({ lang }: { lang: Lang }) {
 
       {/* Lý do chọn */}
       <section className="border-y bg-muted/50 py-16 sm:py-20">
-        <Container className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
-          <SectionHeading eyebrow={d.whyEyebrow} title={d.whyTitle} text={d.whyText} />
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {getReasons(lang).map((r) => (
-              <li key={r.title} className="rounded-2xl border bg-background p-5">
-                <CheckCircle2 className="size-6 text-primary" aria-hidden />
-                <h3 className="mt-3 font-semibold">{r.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{r.text}</p>
-              </li>
-            ))}
+        <Container className="space-y-10">
+          <SectionHeading eyebrow={d.whyEyebrow} title={d.whyTitle} />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {getReasons(lang).map((r, i) => {
+              const Icon = REASON_ICONS[i % REASON_ICONS.length]!;
+              return (
+                <li key={r.title} className="rounded-2xl border bg-background p-4 sm:p-5">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <h3 className="mt-3 font-semibold">{r.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{r.text}</p>
+                </li>
+              );
+            })}
           </ul>
         </Container>
       </section>
@@ -212,9 +209,17 @@ export async function HomeView({ lang }: { lang: Lang }) {
       {/* Giới thiệu ngắn */}
       <section className="py-16 sm:py-20">
         <Container className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-          <SectionHeading eyebrow={d.aboutEyebrow} title={s.fullName} text={d.aboutShort} />
+          <Photo
+            name="home-about"
+            alt={d.aboutPhotoAlt}
+            sizes="(min-width: 1152px) 528px, (min-width: 768px) 45vw, 100vw"
+            className="aspect-[4/3] w-full rounded-3xl shadow-lg"
+          />
           <div className="space-y-4">
-            <p className="text-[15px] leading-relaxed text-muted-foreground">{d.officeAt(info.address, info.workingHours)}</p>
+            <SectionHeading eyebrow={d.aboutEyebrow} title={s.fullName} text={d.aboutShort} />
+            <p className="flex items-start gap-2 text-sm text-muted-foreground">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-primary" /> {info.address}
+            </p>
             <Link
               href={pagePath(lang, "about")}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"

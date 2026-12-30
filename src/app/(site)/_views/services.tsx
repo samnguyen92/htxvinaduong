@@ -23,7 +23,7 @@ export async function ServicesView({ lang }: { lang: Lang }) {
     <>
       <PageHero eyebrow={d.servicesPageTitle} title={d.servicesHeroTitle} text={d.servicesHeroText} />
       <section className="py-16 sm:py-20">
-        <Container className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Container className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
           {services.map((s) => (
             <ServiceCard key={s.id} service={s} lang={lang} />
           ))}
@@ -173,7 +173,7 @@ export async function ServiceView({ lang, service }: { lang: Lang; service: Serv
       <section className="border-t bg-muted/50 py-12 sm:py-16">
         <Container className="space-y-6">
           <h2 className="text-xl font-bold">{d.otherServices}</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {others.map((s) => (
               <ServiceCard key={s.id} service={s} lang={lang} />
             ))}

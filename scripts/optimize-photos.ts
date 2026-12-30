@@ -8,11 +8,17 @@
  * `public/photos/`, kèm ảnh mờ siêu nhỏ (base64) hiện trong lúc tải. Kết quả ghi vào `src/lib/site/photos.ts`.
  * Ảnh gốc không đưa vào kho mã.
  */
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-type Slot = { ratio: [number, number]; widths: number[]; focus?: "center" | "attention" | "north" | "south" | "east" | "west" };
+type Slot = {
+  ratio: [number, number];
+  widths: number[];
+  focus?: "center" | "attention" | "north" | "south" | "east" | "west";
+  /** Chất lượng AVIF (mặc định 50; WebP tự cộng thêm). Ảnh nền có lớp phủ tối dùng thấp hơn. */
+  quality?: number;
+};
 
 /** Các khung ảnh. Chiều rộng lớn nhất ≈ chiều rộng hiển thị tối đa × 2 (màn hình Retina), không quá ảnh gốc. */
 const SLOTS: Record<string, Slot> = {
@@ -26,6 +32,12 @@ const SLOTS: Record<string, Slot> = {
   "driver-docs": { ratio: [4, 3], widths: [400, 640, 960, 1200], focus: "attention" },
   // Nền phần form đăng ký (phủ màu tối).
   "driver-night": { ratio: [16, 9], widths: [640, 1280, 1920], focus: "center" },
+  // Trang chủ: ảnh nền đầu trang (toàn màn hình).
+  "home-hero": { ratio: [16, 9], widths: [640, 960, 1280, 1920, 2400], focus: "center", quality: 38 },
+  // Trang chủ: ảnh cạnh phần giới thiệu ngắn.
+  "home-about": { ratio: [4, 3], widths: [400, 640, 960, 1200], focus: "attention" },
+  // Khối liên hệ cuối trang (dùng chung nhiều trang, phủ màu tối).
+  cta: { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center" },
 };
 
 const OUT_DIR = path.join("public", "photos");
@@ -36,15 +48,23 @@ async function main() {
   if (!srcDir || !existsSync(srcDir)) throw new Error("Cần đường dẫn thư mục ảnh gốc.");
   mkdirSync(OUT_DIR, { recursive: true });
   const files = readdirSync(srcDir);
-  const out: Record<string, { widths: number[]; width: number; height: number; blur: string }> = {};
+  type Entry = { widths: number[]; width: number; height: number; blur: string };
+  // Giữ ảnh đã nén trước đó khi lần này không có ảnh gốc của khung đó (chỉ cần đưa ảnh muốn đổi).
+  const out: Record<string, Entry> = {};
+  if (existsSync(MANIFEST)) {
+    const m = readFileSync(MANIFEST, "utf8").match(/PHOTOS: Record<PhotoName, PhotoInfo> = (\{[\s\S]*\});\s*$/);
+    if (m) Object.assign(out, JSON.parse(m[1]!) as Record<string, Entry>);
+  }
   let total = 0;
 
   for (const [name, slot] of Object.entries(SLOTS)) {
     const file = files.find((f) => path.parse(f).name === name && /\.(jpe?g|png|webp|avif)$/i.test(f));
     if (!file) {
-      console.log(`- ${name}: chưa có ảnh, bỏ qua`);
+      console.log(`- ${name}: ${out[name] ? "giữ ảnh đã nén" : "chưa có ảnh, bỏ qua"}`);
       continue;
     }
+    // Đổi ảnh: xoá các cỡ cũ của khung này trước khi xuất lại.
+    for (const f of readdirSync(OUT_DIR)) if (f.startsWith(`${name}-`)) rmSync(path.join(OUT_DIR, f));
     const input = sharp(path.join(srcDir, file)).rotate();
     const meta = await input.metadata();
     const [rw, rh] = slot.ratio;
@@ -60,8 +80,8 @@ async function main() {
         .rotate()
         .resize(w, h, { fit: "cover", position: slot.focus === "attention" ? sharp.strategy.attention : (slot.focus ?? "center") })
         .toColorspace("srgb"); // sharp mặc định bỏ EXIF/GPS của ảnh gốc
-      const avif = await base.clone().avif({ quality: 50, effort: 6 }).toBuffer();
-      const webp = await base.clone().webp({ quality: 72, effort: 6 }).toBuffer();
+      const avif = await base.clone().avif({ quality: slot.quality ?? 50, effort: 6 }).toBuffer();
+      const webp = await base.clone().webp({ quality: (slot.quality ?? 50) + 22, effort: 6 }).toBuffer();
       writeFileSync(path.join(OUT_DIR, `${name}-${w}.avif`), avif);
       writeFileSync(path.join(OUT_DIR, `${name}-${w}.webp`), webp);
       total += avif.length + webp.length;
