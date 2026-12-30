@@ -2,6 +2,8 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
 import { PARTNERS_PATH } from "@/lib/partners-shared";
+import { DRIVER_PAGE_PATH } from "./driver-page-shared";
+import { loadDriverPage } from "./driver-page";
 import type { Lang } from "@/lib/lang";
 import { getProductCategories, getServices } from "./catalog";
 import { PRODUCTS_PATH } from "./catalog-shared";
@@ -18,12 +20,13 @@ export type MenuItem = MenuLink & { children?: MenuLink[] };
  * và mục News không thả xuống.
  */
 export async function getSiteMenu(lang: Lang): Promise<MenuItem[]> {
-  const [services, categories, partner] = await Promise.all([
+  const [services, categories, partner, driverPage] = await Promise.all([
     getServices(lang),
     lang === "vi" ? getProductCategories() : [],
     lang === "vi"
       ? db.query.partners.findFirst({ where: eq(schema.partners.status, "active"), columns: { id: true } }).catch(() => undefined)
       : undefined,
+    lang === "vi" ? loadDriverPage() : undefined,
   ]);
   const items: MenuItem[] = [];
   for (const n of NAV) {
@@ -34,7 +37,10 @@ export async function getSiteMenu(lang: Lang): Promise<MenuItem[]> {
       // Mục "Đối tác" chỉ hiện khi đã có đối tác đang hiện.
       if (partner) items.push({ href: PARTNERS_PATH, label: "Đối tác" });
     } else if (n.page === "services") {
-      items.push({ href: pagePath(lang, "services"), label, children: services.map((s) => ({ href: s.href, label: s.title })) });
+      const children = services.map((s) => ({ href: s.href, label: s.title }));
+      // Trang "Đăng ký tài xế" đứng đầu menu thả xuống Dịch vụ (không thêm mục ngang để menu không tràn).
+      if (driverPage?.enabled) children.unshift({ href: DRIVER_PAGE_PATH, label: "Đăng ký tài xế" });
+      items.push({ href: pagePath(lang, "services"), label, children });
     } else if (n.page === "news" && lang === "vi") {
       const cats = Object.entries(CATEGORY_SLUGS) as [keyof typeof CATEGORY_SLUGS, string][];
       items.push({

@@ -5,6 +5,7 @@ import type { Lang } from "@/lib/lang";
 import { siteText } from "@/lib/site/content";
 import { getServiceSlugPairs, getServices } from "@/lib/site/catalog";
 import { PRODUCTS_PATH } from "@/lib/site/catalog-shared";
+import { DRIVER_PAGE_PATH } from "@/lib/site/driver-page-shared";
 import { getSiteMenu, type MenuItem } from "@/lib/site/menu";
 import type { Service } from "@/lib/site/catalog-shared";
 import { pagePath } from "@/lib/site/i18n";
@@ -75,6 +76,14 @@ function SiteFooter({ lang, info, menu, services }: { lang: Lang; info: SiteInfo
         <div className="space-y-3 text-sm">
           <h2 className="font-semibold">{d.footerServices}</h2>
           <ul className="space-y-2 text-muted-foreground">
+            {/* Trang đăng ký tài xế: có trong menu khi đang bật (xem getSiteMenu). */}
+            {menu.some((m) => m.children?.some((c) => c.href === DRIVER_PAGE_PATH)) && (
+              <li>
+                <Link href={DRIVER_PAGE_PATH} className="font-medium text-foreground hover:text-primary">
+                  Đăng ký tài xế
+                </Link>
+              </li>
+            )}
             {services.map((sv) => (
               <li key={sv.id}>
                 <Link href={sv.href} className="hover:text-foreground">
