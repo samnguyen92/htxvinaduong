@@ -99,6 +99,7 @@ export function LeadsTable({
         <NativeSelect aria-label="Nguồn" value={filter.source} onChange={(e) => apply({ source: e.target.value as LeadFilter["source"] })} className="w-auto">
           <option value="all">Mọi nguồn</option>
           <option value="web">{LEAD_SOURCE_LABELS.web}</option>
+          <option value="driver">Trang đăng ký tài xế</option>
           <option value="chat">{LEAD_SOURCE_LABELS.chat}</option>
           <option value="ref">{LEAD_SOURCE_LABELS.ref}</option>
         </NativeSelect>

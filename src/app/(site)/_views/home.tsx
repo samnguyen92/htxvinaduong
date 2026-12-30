@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, CheckCircle2, MapPin, Phone } from "lucide-react";
+import { ArrowRight, CheckCircle2, MapPin, Phone, UserPlus } from "lucide-react";
+import { loadDriverPage } from "@/lib/site/driver-page";
+import { DRIVER_PAGE_PATH } from "@/lib/site/driver-page-shared";
 import { Container, ContactCta, PostCardView, ProductCardView, SectionHeading, ServiceCard } from "../_components/parts";
 import { t } from "../_components/dict";
 import type { Lang } from "@/lib/lang";
@@ -36,13 +38,16 @@ export function homeMetadata(lang: Lang): Metadata {
 export async function HomeView({ lang }: { lang: Lang }) {
   const d = t(lang);
   const s = siteText(lang);
-  const [posts, info, services, products] = await Promise.all([
+  const [posts, info, services, products, driverPage] = await Promise.all([
     safeLatestPosts(),
     getSiteInfo(lang),
     getServices(lang),
     // Sản phẩm chỉ có bản tiếng Việt.
     lang === "vi" ? listProducts(undefined, 4) : [],
+    // Trang đăng ký tài xế chỉ có bản tiếng Việt.
+    lang === "vi" ? loadDriverPage() : undefined,
   ]);
+  const showDriver = Boolean(driverPage?.enabled);
   const base = appUrl();
   // Dữ liệu có cấu trúc giúp Google hiện đúng tên, địa chỉ, số điện thoại của HTX.
   const jsonLd = {
@@ -91,6 +96,14 @@ export async function HomeView({ lang }: { lang: Lang }) {
               >
                 {d.seeServices} <ArrowRight className="size-4" />
               </Link>
+              {showDriver && (
+                <Link
+                  href={DRIVER_PAGE_PATH}
+                  className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-brand-black transition-opacity hover:opacity-90"
+                >
+                  <UserPlus className="size-4" /> Đăng ký tài xế
+                </Link>
+              )}
               <a
                 href={info.telHref}
                 className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-semibold transition-colors hover:bg-white/10"
@@ -116,6 +129,22 @@ export async function HomeView({ lang }: { lang: Lang }) {
               <ServiceCard key={sv.id} service={sv} lang={lang} />
             ))}
           </div>
+          {showDriver && driverPage && (
+            <div className="flex flex-col gap-5 rounded-3xl bg-primary px-6 py-7 text-primary-foreground sm:flex-row sm:items-center sm:justify-between sm:px-10">
+              <div className="space-y-1.5">
+                <p className="text-xl font-bold sm:text-2xl">Bạn là tài xế? Đăng ký chạy xe cùng HTX</p>
+                <p className="max-w-2xl text-sm leading-relaxed text-primary-foreground/85 sm:text-[15px]">
+                  Hồ sơ rõ ràng, hỗ trợ đăng ký {driverPage.apps.length ? driverPage.apps.join(", ") : "app"} miễn phí. Có xe hay chưa có xe đều được.
+                </p>
+              </div>
+              <Link
+                href={DRIVER_PAGE_PATH}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-primary transition-opacity hover:opacity-90"
+              >
+                Đăng ký tài xế <ArrowRight className="size-4" />
+              </Link>
+            </div>
+          )}
         </Container>
       </section>
 

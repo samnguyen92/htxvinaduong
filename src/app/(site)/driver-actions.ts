@@ -12,7 +12,7 @@ import { findActiveMemberByCode, readRefCookie } from "@/lib/members";
 import { MEMBER_TYPE_LABELS } from "@/lib/members-shared";
 import { maskPhone, sendGroupAlert } from "@/lib/notify-groups";
 import { loadDriverPage } from "@/lib/site/driver-page";
-import { CAR_OPTIONS, EXPERIENCE_OPTIONS, LICENSE_OPTIONS, formatVndAmount } from "@/lib/site/driver-page-shared";
+import { CAR_OPTIONS, DRIVER_SIGNUP_NEED, EXPERIENCE_OPTIONS, LICENSE_OPTIONS, formatVndAmount } from "@/lib/site/driver-page-shared";
 import type { ContactResult } from "./actions";
 
 const Opt = (max: number) => z.string().trim().max(max).optional().default("");
@@ -98,7 +98,7 @@ export async function submitDriverSignup(input: Record<string, string | string[]
     referrerId: referrer?.id ?? null,
     data: {
       Nguồn: WEB_FORM_SOURCE,
-      "Nhu cầu": "Đăng ký tài xế",
+      "Nhu cầu": DRIVER_SIGNUP_NEED,
       "Đăng ký từ trang": "Đăng ký tài xế",
       ...Object.fromEntries(details),
       ...(d.message ? { "Lời nhắn": d.message } : {}),

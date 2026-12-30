@@ -349,7 +349,11 @@ Trang **/dang-ky-tai-xe** trên website dành cho tài xế muốn vào HTX. Tra
 - câu hỏi thường gặp;
 - form đăng ký.
 
-Website có liên kết tới trang này ở đầu menu **Dịch vụ và tư vấn** và ở chân trang.
+Website có liên kết tới trang này ở:
+- nút **Đăng ký tài xế** đầu trang chủ;
+- khung "Bạn là tài xế?" dưới phần Dịch vụ của trang chủ;
+- đầu menu **Dịch vụ và tư vấn**;
+- chân trang.
 
 **Form đăng ký** hỏi:
 - họ tên, số điện thoại;
@@ -363,6 +367,18 @@ Tài xế phải tick ô xác nhận đã đọc yêu cầu hồ sơ và khoản
 - tài xế chưa có xe → nhóm **Tài xế thuê xe**.
 
 Các nhóm Zalo/Telegram đã bật **Đăng ký tư vấn trên website** sẽ nhận tin báo.
+
+**Quản lý tài xế đăng ký** ở mục **Tài xế đăng ký** (dưới Khách tiềm năng). Mỗi tài xế là một thẻ có:
+- họ tên, số điện thoại (bấm để gọi), ngày đăng ký, người giới thiệu (nếu có);
+- bằng lái, kinh nghiệm, năm sinh, khu vực, xe, app muốn chạy, lời nhắn.
+
+Các việc làm được trên thẻ:
+- **Trạng thái:** Mới đăng ký → Đang xử lý hồ sơ → Đã nhận vào HTX, hoặc Không phù hợp. Bấm các nút trạng thái ở đầu trang để lọc; ô tìm kiếm tìm theo tên, số điện thoại, ghi chú.
+- **Đã nộp hồ sơ** và **Đã nhận cọc:** bấm để đánh dấu, hệ thống ghi kèm ngày; bấm lại để bỏ. Tài xế đang "Mới đăng ký" mà được đánh dấu thì tự chuyển sang "Đang xử lý hồ sơ".
+- **Ghi chú:** ghi chú nội bộ, ví dụ ngày hẹn hoặc giấy tờ còn thiếu.
+- **Tạo tài khoản thành viên** (chỉ quản trị viên): tạo tài khoản thành viên loại Tài xế đã duyệt và chuyển phiếu sang "Đã nhận vào HTX". Mật khẩu tạm chỉ hiện một lần; bấm **Sao chép để gửi tài xế** để gửi link đăng nhập, số điện thoại và mật khẩu qua Zalo. Nếu số điện thoại đã có tài khoản, thẻ hiện "Đã có tài khoản thành viên".
+
+Trong **Khách tiềm năng**, chọn nguồn **Trang đăng ký tài xế** để xem hoặc xuất Excel riêng các tài xế này.
 
 **Sửa nội dung** ở **Website → Trang tài xế**:
 - **Bật / tắt trang**: tắt thì trang và các liên kết tới trang bị ẩn.

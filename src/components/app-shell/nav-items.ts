@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   Cable,
   CarFront,
+  CarTaxiFront,
   ChartColumn,
   ChartLine,
   ClipboardList,
@@ -41,6 +42,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard", label: "Tổng quan", icon: LayoutDashboard },
       { href: "/inbox", label: "Hộp thư", icon: MessagesSquare },
       { href: "/leads", label: "Khách tiềm năng", icon: UserRoundPlus },
+      { href: "/leads/drivers", label: "Tài xế đăng ký", icon: CarTaxiFront },
     ],
   },
   {
