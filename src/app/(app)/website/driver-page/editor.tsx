@@ -13,7 +13,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { itemsToLines, linesToItems, linesToList, type DriverPage } from "@/lib/site/driver-page-shared";
 import { resetDriverPage, saveDriverPage } from "./actions";
 
-const ITEM_HINT = "Mỗi dòng một mục, viết “Tiêu đề | Mô tả”. Viết {deposit} để chèn số tiền cọc.";
+/** Trang chỉ hiện tiêu đề ưu điểm (mô tả hiện khi rê chuột): nên viết tiêu đề ngắn, đủ ý. */
+const ADV_HINT = "Mỗi dòng một mục, “Tiêu đề | Mô tả”. Trang chỉ hiện tiêu đề (mô tả hiện khi rê chuột), nên viết tiêu đề ngắn, đủ ý.";
+const STEP_HINT = "Mỗi dòng một bước, “Tiêu đề | Mô tả ngắn” (một dòng). Viết {deposit} để chèn số tiền cọc.";
 
 function toForm(p: DriverPage) {
   return {
@@ -97,8 +99,8 @@ export function DriverPageEditor({ initial }: { initial: DriverPage }) {
           <CardDescription>4 ưu điểm đầu tiên cũng hiện ở khung tóm tắt đầu trang.</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <Area id="dp-adv" label="Ưu điểm của HTX" rows={7} hint={ITEM_HINT} value={v.advantages} onChange={(advantages) => set({ advantages })} />
-          <Area id="dp-steps" label="Các bước đăng ký" rows={5} hint={ITEM_HINT} value={v.steps} onChange={(steps) => set({ steps })} />
+          <Area id="dp-adv" label="Ưu điểm của HTX" rows={7} hint={ADV_HINT} value={v.advantages} onChange={(advantages) => set({ advantages })} />
+          <Area id="dp-steps" label="Các bước đăng ký" rows={5} hint={STEP_HINT} value={v.steps} onChange={(steps) => set({ steps })} />
         </CardContent>
       </Card>
 

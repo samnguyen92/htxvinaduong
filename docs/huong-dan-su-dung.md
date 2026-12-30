@@ -384,12 +384,25 @@ Trong **Khách tiềm năng**, chọn nguồn **Trang đăng ký tài xế** đ�
 
 **Sửa nội dung** ở **Website → Trang tài xế**:
 - **Bật / tắt trang**: tắt thì trang và các liên kết tới trang bị ẩn.
-- **Ưu điểm**, **Các bước**, **Câu hỏi thường gặp**: mỗi dòng một mục, viết `Tiêu đề | Mô tả`.
+- **Ưu điểm**, **Các bước**, **Câu hỏi thường gặp**: mỗi dòng một mục, viết `Tiêu đề | Mô tả`. Phần ưu điểm trên trang chỉ hiện tiêu đề (mô tả hiện khi rê chuột), nên viết tiêu đề ngắn, đủ ý. Mô tả của mỗi bước nên gọn trong một dòng.
 - **Giấy tờ tài xế**, **Giấy tờ xe**, **Các app**: mỗi dòng một mục.
 - **Tiền đặt cọc**: nhập 0 để không nhắc tới đặt cọc. Trong mọi ô chữ, viết `{deposit}` để chèn số tiền cọc; đổi số tiền một lần là cả trang cập nhật theo.
 - **Khôi phục nội dung mẫu**: đưa trang về nội dung ban đầu.
 
 Nội dung mẫu về hồ sơ và điều kiện hoàn cọc chỉ là gợi ý. Vui lòng sửa lại cho đúng quy định thực tế của HTX trước khi quảng bá trang.
+
+**Ảnh minh hoạ** (5 ảnh: đầu trang, ưu điểm, nền các bước, hồ sơ, nền form) lấy từ Unsplash, được dùng miễn phí cho mục đích thương mại, không bắt buộc ghi nguồn. Mã ảnh gốc:
+- đầu trang `1449965408869-eaa3f722e40d`;
+- ưu điểm `1600320254374-ce2d293c324e`;
+- nền các bước `1583417319070-4a69db38a482`;
+- hồ sơ `1450101499163-c8848c66ca85`;
+- nền form `1556122071-e404eaedb77f`.
+
+Ảnh được nén sẵn sang AVIF/WebP nhiều kích thước trong `public/photos/`. Website tắt tối ưu ảnh của Vercel nên không nén lại lần nữa.
+
+Muốn thay bằng ảnh thật của HTX (nên dùng ảnh xe và tài xế của HTX):
+1. Đặt ảnh vào một thư mục, đặt tên `driver-hero`, `driver-fleet`, `driver-road`, `driver-docs`, `driver-night` (đuôi .jpg, .png hoặc .webp). Nên dùng ảnh ngang, rộng từ 2400px.
+2. Chạy `npx tsx scripts/optimize-photos.ts <thư mục>`. Công cụ tự cắt, nén và cập nhật danh sách ảnh.
 
 ### Website tiếng Anh
 
