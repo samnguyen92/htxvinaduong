@@ -6,6 +6,8 @@ import { appUrl } from "@/lib/channels/store";
 import { LANGS } from "@/lib/lang";
 import { getServices, listProducts } from "@/lib/site/catalog";
 import { PRODUCTS_PATH } from "@/lib/site/catalog-shared";
+import { loadDriverPage } from "@/lib/site/driver-page";
+import { DRIVER_PAGE_PATH } from "@/lib/site/driver-page-shared";
 import { alternates, serviceAlternates, type PageKey } from "@/lib/site/i18n";
 
 // Làm mới mỗi giờ; đăng/sửa tin cũng làm mới ngay (revalidatePath trong actions).
@@ -41,6 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(languages.en ? [{ url: languages.en, changeFrequency: "monthly" as const, priority: 0.7, alternates: { languages } }] : []),
       ];
     }),
+    ...((await loadDriverPage()).enabled ? [{ url: abs(DRIVER_PAGE_PATH), changeFrequency: "monthly" as const, priority: 0.9 }] : []),
     { url: abs(PRODUCTS_PATH), changeFrequency: "weekly", priority: 0.8 },
     ...(await listProducts()).map((p) => ({ url: abs(p.href), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...(await partnerEntries()),

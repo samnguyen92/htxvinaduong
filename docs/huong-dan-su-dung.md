@@ -339,6 +339,40 @@ Mục **Website → Form đăng ký** sửa form "Đăng ký tư vấn" mà khô
 
 Xoá một lựa chọn hay ô hỏi thêm không làm mất thông tin của khách đã đăng ký trước đó.
 
+### Trang đăng ký tài xế (chỉ quản trị viên)
+
+Trang **/dang-ky-tai-xe** trên website dành cho tài xế muốn vào HTX. Trang có:
+- ưu điểm của HTX;
+- các bước đăng ký;
+- hồ sơ cần chuẩn bị;
+- khoản đặt cọc;
+- câu hỏi thường gặp;
+- form đăng ký.
+
+Website có liên kết tới trang này ở đầu menu **Dịch vụ và tư vấn** và ở chân trang.
+
+**Form đăng ký** hỏi:
+- họ tên, số điện thoại;
+- năm sinh, nơi ở;
+- hạng bằng lái, kinh nghiệm;
+- đã có xe chưa (có xe thì hỏi thêm loại xe, đời xe);
+- muốn chạy app nào.
+
+Tài xế phải tick ô xác nhận đã đọc yêu cầu hồ sơ và khoản đặt cọc. Đăng ký vào mục **Khách tiềm năng** với "Nhu cầu: Đăng ký tài xế" và được xếp nhóm khách theo câu trả lời:
+- tài xế có xe riêng → nhóm **Chủ xe gia nhập**;
+- tài xế chưa có xe → nhóm **Tài xế thuê xe**.
+
+Các nhóm Zalo/Telegram đã bật **Đăng ký tư vấn trên website** sẽ nhận tin báo.
+
+**Sửa nội dung** ở **Website → Trang tài xế**:
+- **Bật / tắt trang**: tắt thì trang và các liên kết tới trang bị ẩn.
+- **Ưu điểm**, **Các bước**, **Câu hỏi thường gặp**: mỗi dòng một mục, viết `Tiêu đề | Mô tả`.
+- **Giấy tờ tài xế**, **Giấy tờ xe**, **Các app**: mỗi dòng một mục.
+- **Tiền đặt cọc**: nhập 0 để không nhắc tới đặt cọc. Trong mọi ô chữ, viết `{deposit}` để chèn số tiền cọc; đổi số tiền một lần là cả trang cập nhật theo.
+- **Khôi phục nội dung mẫu**: đưa trang về nội dung ban đầu.
+
+Nội dung mẫu về hồ sơ và điều kiện hoàn cọc chỉ là gợi ý. Vui lòng sửa lại cho đúng quy định thực tế của HTX trước khi quảng bá trang.
+
 ### Website tiếng Anh
 
 Website có hai ngôn ngữ. Tiếng Việt là mặc định ở địa chỉ cũ; bản tiếng Anh nằm dưới `/en` (ví dụ `/en/services`, `/en/contact`). Nút **English / Tiếng Việt** ở đầu trang chuyển sang đúng trang tương ứng. Nội dung dịch vụ, giới thiệu đã có sẵn bản tiếng Anh; **tin tức chỉ đăng tiếng Việt**, trang tin tiếng Anh vẫn liệt kê và ghi rõ bài viết bằng tiếng Việt. Khung chat trên website tiếng Anh hiện giao diện tiếng Anh. Khách đăng ký tư vấn từ bản tiếng Anh sẽ có dòng "Ngôn ngữ: Tiếng Anh" trong Khách tiềm năng để nhân viên biết gọi lại bằng tiếng Anh.
