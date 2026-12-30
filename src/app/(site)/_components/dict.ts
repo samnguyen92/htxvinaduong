@@ -76,8 +76,7 @@ const vi = {
   servicesPageDescription:
     "Thuê xe, gia nhập hợp tác xã, đăng ký Grab, làm phù hiệu, vay vốn mua xe, bảo hiểm và tập huấn cho tài xế tại TP.HCM.",
   servicesHeroTitle: "Dịch vụ của Vinaduong",
-  servicesHeroText:
-    "Dịch vụ và tư vấn cho tài xế, chủ xe và doanh nghiệp vận tải. Chọn dịch vụ phù hợp để xem điều kiện, thủ tục và câu hỏi thường gặp.",
+  servicesHeroText: "Cho tài xế, chủ xe và doanh nghiệp vận tải.",
   allServices: "Tất cả dịch vụ",
   benefits: "Quyền lợi",
   requirements: "Cần chuẩn bị",
@@ -209,8 +208,7 @@ const en: Dict = {
   servicesPageDescription:
     "Car rental, cooperative membership, ride-hailing registration, transport badges, car loans, insurance and driver training in Ho Chi Minh City.",
   servicesHeroTitle: "Vinaduong services",
-  servicesHeroText:
-    "Services and advice for drivers, car owners and transport businesses. Pick one to see the requirements, process and common questions.",
+  servicesHeroText: "For drivers, car owners and transport businesses.",
   allServices: "All services",
   benefits: "What you get",
   requirements: "What you need",

@@ -40,3 +40,13 @@ export function Photo({
     </picture>
   );
 }
+
+export function hasPhoto(name: string): name is PhotoName {
+  return Object.hasOwn(PHOTOS, name);
+}
+
+/** Ảnh của một dịch vụ (`svc-<đường dẫn tiếng Việt>`), hoặc null khi dịch vụ chưa có ảnh. */
+export function servicePhoto(serviceId: string): PhotoName | null {
+  const name = `svc-${serviceId}`;
+  return hasPhoto(name) ? name : null;
+}
