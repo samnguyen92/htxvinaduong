@@ -34,10 +34,8 @@ export default async function ProductsPage(props: PageProps<"/san-pham">) {
       <PageHero
         eyebrow="Sản phẩm"
         title={category?.name ?? "Sản phẩm cho xe kinh doanh vận tải"}
-        text={
-          category?.description ??
-          "Dầu nhớt, phụ kiện và thiết bị định vị hợp chuẩn. Bấm vào sản phẩm để xem chi tiết và đăng ký tư vấn, nhân viên sẽ gọi lại báo giá và hẹn lắp đặt."
-        }
+        text={category?.description ?? "Dầu nhớt, phụ kiện, định vị hợp chuẩn. Có tư vấn và lắp đặt tại HTX."}
+        photo="products-hero"
       />
       <section className="py-10 sm:py-14">
         <Container className="space-y-8">

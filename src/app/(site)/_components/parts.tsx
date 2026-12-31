@@ -197,8 +197,11 @@ export function PostCardView({
             className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex size-full items-center justify-center bg-brand-black">
-            <span className="text-lg font-bold tracking-widest text-white/80">VINADUONG</span>
+          // Bài chưa có ảnh bìa: ảnh minh hoạ chung, phủ tối, kèm tên HTX.
+          <div className="relative isolate flex size-full items-center justify-center bg-brand-black">
+            <Photo name="news-hero" alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="absolute inset-0 -z-10 size-full" />
+            <div className="absolute inset-0 -z-10 bg-brand-black/70" />
+            <span className="text-lg font-bold tracking-widest text-white/90">VINADUONG</span>
           </div>
         )}
       </div>

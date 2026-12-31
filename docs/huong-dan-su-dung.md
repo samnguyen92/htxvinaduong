@@ -407,6 +407,7 @@ Muốn thay bằng ảnh thật của HTX (nên dùng ảnh xe và tài xế c�
    - `cta`: nền khối "Cần tư vấn thêm?" ở cuối nhiều trang;
    - trang Dịch vụ: `services-hero` (nền đầu trang danh sách); mỗi dịch vụ một ảnh tên `svc-<đường dẫn dịch vụ>`, ví dụ `svc-dang-ky-grab`. Ảnh này hiện trên thẻ dịch vụ và làm nền đầu trang chi tiết. Dịch vụ mới thêm mà chưa có ảnh vẫn hiện biểu tượng như trước.
    - trang Giới thiệu: `about-hero` (nền đầu trang), `about-who` (ảnh cạnh "Chúng tôi là ai"); trang Liên hệ: `contact-hero`. Hai trang này nên dùng ảnh thật văn phòng, đội xe của HTX.
+   - nền đầu trang Sản phẩm, Đối tác, Tin tức: `products-hero`, `partners-hero`, `news-hero`. Bài tin tức chưa có ảnh bìa dùng `news-hero` làm ảnh mặc định.
 2. Chạy `npx tsx scripts/optimize-photos.ts <thư mục>`. Công cụ tự cắt, nén và cập nhật danh sách ảnh. Chỉ cần đưa ảnh muốn đổi, các ảnh khác giữ nguyên.
 
 Ảnh trang chủ cũng lấy từ Unsplash. Mã ảnh gốc:
@@ -429,6 +430,9 @@ Muốn thay bằng ảnh thật của HTX (nên dùng ảnh xe và tài xế c�
 - `about-hero` `1568605117036-5fe5e7bab0b7` (xe trên đường đèo);
 - `about-who` `1497366216548-37526070297c` (văn phòng);
 - `contact-hero` `1556656793-08538906a9f8` (điện thoại).
+- `products-hero` `1487754180451-c456f719a1fc` (thay dầu nhớt);
+- `partners-hero` `1530046339160-ce3e530c7d2f` (cửa hàng dụng cụ, phụ tùng);
+- `news-hero` `1504711434969-e33886168f5c` (chồng báo).
 
 ### Website tiếng Anh
 
