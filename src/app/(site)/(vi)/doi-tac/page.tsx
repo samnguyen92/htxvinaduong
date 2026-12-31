@@ -22,7 +22,8 @@ export default async function PartnersPage(props: PageProps<"/doi-tac">) {
       <PageHero
         eyebrow="Đối tác"
         title="Ưu đãi từ đối tác của HTX"
-        text="Sản phẩm và dịch vụ từ các đối tác liên kết với Vinaduong. Thành viên HTX có mã giảm giá riêng; bấm Lấy ưu đãi để sang trang của đối tác."
+        text="Thành viên HTX có mã giảm giá riêng từ các đối tác liên kết."
+        photo="partners-hero"
       />
       <section className="py-10 sm:py-14">
         <Container className="space-y-12">

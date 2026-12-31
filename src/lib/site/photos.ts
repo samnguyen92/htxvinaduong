@@ -1,5 +1,5 @@
 // Tệp do scripts/optimize-photos.ts tạo. Không sửa tay: chạy lại công cụ khi đổi ảnh.
-export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta" | "services-hero" | "svc-cho-doanh-nghiep-thue-xe" | "svc-chung-chi-tap-huan" | "svc-dang-ky-bao-hiem" | "svc-dang-ky-grab" | "svc-gia-nhap-hop-tac-xa" | "svc-ho-tro-vay-von-mua-xe" | "svc-lam-phu-hieu" | "svc-thue-xe-cho-tai-xe" | "about-hero" | "about-who" | "contact-hero";
+export type PhotoName = "driver-hero" | "driver-fleet" | "driver-road" | "driver-docs" | "driver-night" | "home-hero" | "home-about" | "cta" | "services-hero" | "svc-cho-doanh-nghiep-thue-xe" | "svc-chung-chi-tap-huan" | "svc-dang-ky-bao-hiem" | "svc-dang-ky-grab" | "svc-gia-nhap-hop-tac-xa" | "svc-ho-tro-vay-von-mua-xe" | "svc-lam-phu-hieu" | "svc-thue-xe-cho-tai-xe" | "about-hero" | "about-who" | "contact-hero" | "products-hero" | "partners-hero" | "news-hero";
 
 export type PhotoInfo = { widths: number[]; width: number; height: number; blur: string };
 
@@ -227,5 +227,35 @@ export const PHOTOS: Record<PhotoName, PhotoInfo> = {
     "width": 1920,
     "height": 823,
     "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAADwAwCdASoYAAoAPu1iqU2ppaOiMAgBMB2JQBOgBEP0V0TreNEfpOAAAP6RbO3U48FmNW/RX0Lri9Hu7SVXNn5IkBrca20n/IOe+T+BxaBNrTXhYd9h45XuH3LkZvBe/aATlHCgNkKcaU/Gt/DM2SqohEHtbGqc6Q7gAA=="
+  },
+  "products-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoYAAoAPu1iqU2ppaOiMAgBMB2JQAAKmDTs9t0x6gBLHG9wAAD+lD4HnvVdcWu0Ue64DaN/yjMcFlTXeTdGkiU1na//bRGSInR0dRtbPPrqRBwqOfu9pgK/bA+BjysvabBir9exsz7Zzbw4FnxlMEE1aUY/CBkO1xAHIpudUP6Kx9ffLq1CoKAAAAA="
+  },
+  "partners-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAQBACdASoYAAoAPu1iqU2ppaOiMAgBMB2JZwDDNBjpmLJfJAlnuvWwQADh/Xx1yLDd+wcpdKQkXTANMKxxEqtauylH+6LJZ2H0AHIrAwmH2FH+uHKl9WM6uE2GSjc1EfW3zhesDaOXbQ/TjHYTdLK0DgxIfT4wxgAAAA=="
+  },
+  "news-hero": {
+    "widths": [
+      640,
+      1280,
+      1920
+    ],
+    "width": 1920,
+    "height": 823,
+    "blur": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoYAAoAPu1iqU2ppaOiMAgBMB2JYwCdACL3UfWlDp/wO+6TTQAA+SuxP4zlo7XgPVnLnYgqHTs5wHdzsruuzDPCeR0zf6UfjOaj5oxekga1h70ViSPrLNuIj8RKLtETsB/7SdK9X8CociOvTkXdQfauCIDtFXBmhJoG37SN6OSExEARIbmgAA=="
   }
 };

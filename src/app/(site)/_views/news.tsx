@@ -45,7 +45,7 @@ export async function NewsView({ lang, searchParams }: { lang: Lang; searchParam
 
   return (
     <>
-      <PageHero eyebrow={d.newsTitle} title={d.newsHeroTitle} text={d.newsHeroText} />
+      <PageHero eyebrow={d.newsTitle} title={d.newsHeroTitle} text={d.newsHeroText} photo="news-hero" />
       <section className="py-10 sm:py-14">
         <Container className="space-y-8">
           {d.newsOnlyVi && (

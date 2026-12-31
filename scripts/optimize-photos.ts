@@ -45,6 +45,10 @@ const SLOTS: Record<string, Slot> = {
   "about-who": { ratio: [4, 3], widths: [400, 640, 960, 1200], focus: "attention" },
   // Trang Liên hệ: nền đầu trang (phủ màu tối).
   "contact-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
+  // Nền đầu trang Sản phẩm, Đối tác, Tin tức (phủ màu tối).
+  "products-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
+  "partners-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
+  "news-hero": { ratio: [21, 9], widths: [640, 1280, 1920], focus: "center", quality: 40 },
 };
 
 /**
