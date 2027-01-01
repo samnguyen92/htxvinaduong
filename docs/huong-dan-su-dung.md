@@ -287,7 +287,14 @@ Câu trả lời mẫu đã được duyệt, **ưu tiên cao nhất**. Bot tr�
 
 ### Thống kê
 
-Lượt truy cập website (Google Analytics), lượt tìm thấy trên Google (Search Console) và số khách nhắn tin / đăng ký, chọn 7, 30 hoặc 90 ngày. Gồm: người truy cập, người mới, lượt xem trang, thời gian trung bình, số người đang xem; nguồn truy cập, trang xem nhiều, thiết bị, khu vực; số lần khách bấm gọi, bấm Zalo, mở khung chat; từ khoá khách tìm trên Google. Số liệu Google được làm mới mỗi 10 phút; Search Console thường trễ 2–3 ngày.
+**Người truy cập website (bộ đếm riêng)** nằm đầu trang và chạy ngay, không cần Google:
+- người truy cập, khách mới, lượt xem trang, thời gian trung bình và số trang mỗi lượt vào, số người đang xem (2 phút gần nhất);
+- người truy cập mỗi ngày, trang xem nhiều (kèm thời gian xem), khách đến từ đâu (Google, Facebook, Zalo, Cốc Cốc, Trực tiếp...), thiết bị, trình duyệt (gồm trình duyệt trong Zalo, Facebook), khu vực;
+- **Khách vừa vào website**: 30 lượt vào gần nhất, mỗi dòng ghi giờ vào, khách mới hay quay lại (lần thứ mấy), nguồn, thiết bị, khu vực và các trang đã xem theo thứ tự; chấm xanh là khách đang xem. Bấm nhãn khách để xem mọi lần vào trước đó của khách.
+
+Không tính bot và nhân viên đang đăng nhập quản trị. Không lưu IP; khách được nhận biết bằng mã ngẫu nhiên lưu trên trình duyệt, nên cùng một người dùng máy khác hoặc xoá dữ liệu trình duyệt sẽ tính là khách khác. Dữ liệu giữ 400 ngày. Muốn đánh dấu nguồn của một link (ví dụ bài đăng Facebook, tin Zalo OA), thêm `?utm_source=facebook&utm_campaign=ten-chien-dich` vào cuối link.
+
+Bên dưới là lượt truy cập theo Google Analytics, lượt tìm thấy trên Google (Search Console) và số khách nhắn tin / đăng ký, chọn 7, 30 hoặc 90 ngày. Gồm: người truy cập, người mới, lượt xem trang, thời gian trung bình, số người đang xem; nguồn truy cập, trang xem nhiều, thiết bị, khu vực; số lần khách bấm gọi, bấm Zalo, mở khung chat; từ khoá khách tìm trên Google. Số liệu Google được làm mới mỗi 10 phút; Search Console thường trễ 2–3 ngày.
 
 ### Tin tức
 

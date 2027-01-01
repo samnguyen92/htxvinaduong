@@ -12,6 +12,7 @@ import { pagePath } from "@/lib/site/i18n";
 import { getSiteInfo, type SiteInfo } from "@/lib/site/info";
 import { getMeasurementId } from "@/lib/google/config";
 import { GoogleAnalytics } from "./google-analytics";
+import { SiteTracker } from "./site-tracker";
 import { SiteHeader } from "./site-header";
 import { SiteChatWidget, getWebWidgetKey } from "./chat-widget";
 import { HtmlLang } from "./html-lang";
@@ -32,6 +33,7 @@ export async function SiteShell({ lang, children }: { lang: Lang; children: Reac
     <div className="flex min-h-svh flex-col">
       <HtmlLang lang={lang} />
       {gaId && <GoogleAnalytics id={gaId} />}
+      <SiteTracker />
       <SiteHeader lang={lang} hotlineDisplay={info.hotlineDisplay} telHref={info.telHref} menu={menu} services={servicePairs} />
       <main className="flex-1">{children}</main>
       <SiteFooter lang={lang} info={info} menu={menu} services={services} />

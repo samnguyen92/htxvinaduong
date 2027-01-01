@@ -911,6 +911,43 @@ export const offerClicks = pgTable(
   ],
 );
 
+/**
+ * Lượt xem trang trên website công khai (bộ đếm riêng, không qua Google).
+ * Không lưu IP: chỉ mã khách ngẫu nhiên do trình duyệt tạo (localStorage) và mã phiên.
+ * Nhân viên đang đăng nhập và bot không được tính. Xoá sau 400 ngày (cron maintenance).
+ */
+export const pageViews = pgTable(
+  "page_views",
+  {
+    id: id(),
+    /** Mã khách ngẫu nhiên, giữ trên trình duyệt (localStorage). */
+    visitorId: text("visitor_id").notNull(),
+    /** Mã phiên: hết hạn sau 30 phút không hoạt động. */
+    sessionId: text("session_id").notNull(),
+    /** Lần đầu trình duyệt này vào website. */
+    isNew: boolean("is_new").notNull().default(false),
+    path: text("path").notNull(),
+    /** Tên miền trang dẫn tới (không lưu cả đường dẫn). */
+    referrerHost: text("referrer_host"),
+    /** Nguồn đã phân loại: Google, Facebook, Zalo, Trực tiếp, Nội bộ... */
+    source: text("source").notNull(),
+    utmCampaign: text("utm_campaign"),
+    device: text("device").notNull(),
+    browser: text("browser").notNull(),
+    os: text("os").notNull(),
+    country: text("country"),
+    city: text("city"),
+    /** Lần cuối trang còn mở (trình duyệt báo mỗi 30 giây), để tính thời gian xem và người đang online. */
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("page_views_created_idx").on(t.createdAt),
+    index("page_views_session_idx").on(t.sessionId, t.createdAt),
+    index("page_views_visitor_idx").on(t.visitorId, t.createdAt),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type Bot = typeof bots.$inferSelect;
 export type Channel = typeof channels.$inferSelect;
