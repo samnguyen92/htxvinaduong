@@ -5,7 +5,9 @@ import {
   ArrowUpRight,
   Eye,
   Hourglass,
+  Layers,
   MessagesSquare,
+  Radio,
   MousePointerClick,
   Search,
   Settings,
@@ -17,10 +19,12 @@ import { requireUser } from "@/lib/auth";
 import { CHANNEL_LABELS, type ChannelType } from "@/lib/channels/types";
 import { formatDate, periodFor, type Period } from "@/lib/periods";
 import { CLICK_EVENTS, getWebsiteReport, type Section } from "@/lib/website-stats";
+import { getVisitorReport, ONLINE_WINDOW_MIN } from "@/lib/site-analytics";
 import { cn } from "@/lib/utils";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DailyBars } from "../../dashboard/charts";
+import { placeName, SessionList, shortDuration } from "./session-list";
 
 export const metadata = { title: "Thống kê website" };
 
@@ -124,7 +128,8 @@ export default async function WebsiteStatsPage(props: PageProps<"/website/stats"
   const { range } = await props.searchParams;
   const days = RANGES.find((r) => String(r) === range) ?? 30;
   const period: Period = periodFor(days);
-  const report = await getWebsiteReport(period);
+  const [report, vr] = await Promise.all([getWebsiteReport(period), getVisitorReport(period)]);
+  const v = vr.totals;
   const isAdmin = user.role === "admin";
   const ga = report.ga.status === "ok" ? report.ga.data : null;
   const sc = report.sc.status === "ok" ? report.sc.data : null;
@@ -134,7 +139,7 @@ export default async function WebsiteStatsPage(props: PageProps<"/website/stats"
     <>
       <PageHeader
         title="Thống kê website"
-        description={`Từ ${formatDate(period.start)} đến ${formatDate(period.end)} · Google Analytics, Search Console và tin nhắn của khách`}
+        description={`Từ ${formatDate(period.start)} đến ${formatDate(period.end)} · bộ đếm của website, Google Analytics, Search Console và tin nhắn của khách`}
         actions={
           <div className="inline-flex rounded-lg border bg-background p-0.5" role="group" aria-label="Khoảng thời gian">
             {RANGES.map((r) => (
@@ -154,7 +159,107 @@ export default async function WebsiteStatsPage(props: PageProps<"/website/stats"
         }
       />
 
-      <h2 className="mb-3 font-heading text-lg font-semibold">Lượt truy cập (Google Analytics)</h2>
+      <h2 className="mb-1 font-heading text-lg font-semibold">Người truy cập website</h2>
+      <p className="mb-3 text-sm text-muted-foreground">
+        Bộ đếm riêng của hệ thống, không cần Google. Không tính bot và nhân viên đang đăng nhập.
+      </p>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
+        <Kpi label="Người truy cập" value={nf.format(v.visitors)} icon={Users} foot={<Delta now={v.visitors} prev={vr.prev.visitors} />} />
+        <Kpi label="Khách mới" value={nf.format(v.newVisitors)} icon={UserRoundPlus} foot={<Delta now={v.newVisitors} prev={vr.prev.newVisitors} />} />
+        <Kpi label="Lượt xem trang" value={nf.format(v.views)} icon={Eye} foot={<Delta now={v.views} prev={vr.prev.views} />} />
+        <Kpi
+          label="Thời gian trung bình / lượt vào"
+          value={shortDuration(v.avgSessionSec)}
+          icon={Hourglass}
+          foot={<span className="text-xs text-muted-foreground">{nf.format(v.sessions)} lượt vào</span>}
+        />
+        <Kpi
+          label="Số trang / lượt vào"
+          value={v.pagesPerSession.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}
+          icon={Layers}
+          foot={<span className="text-xs text-muted-foreground">{pct(v.bounceRate)} chỉ xem 1 trang</span>}
+        />
+        <Kpi
+          label="Đang xem website"
+          value={nf.format(vr.online)}
+          icon={Radio}
+          foot={<span className="text-xs text-muted-foreground">trong {ONLINE_WINDOW_MIN} phút qua</span>}
+        />
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Người truy cập mỗi ngày</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <DailyBars data={vr.daily} series={[{ key: "visitors", label: "Người truy cập", color: "#257de0" }]} />
+        </CardContent>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Trang xem nhiều</CardTitle>
+            <CardDescription>Lượt xem · số người · thời gian xem trung bình</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RankList
+              items={vr.pages.map((p) => ({
+                key: p.path,
+                label: (
+                  <a href={p.path} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    {p.path}
+                  </a>
+                ),
+                value: p.views,
+                hint: `${nf.format(p.visitors)} người · ${shortDuration(p.avg_sec)}`,
+              }))}
+            />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Khách đến từ đâu</CardTitle>
+            <CardDescription>Số lượt vào theo nguồn (Trực tiếp: gõ địa chỉ, bấm link trong tin nhắn hoặc ứng dụng)</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RankList items={vr.sources.map((s) => ({ key: s.label, label: s.label, value: s.sessions }))} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Thiết bị và trình duyệt</CardTitle>
+            <CardDescription>Số người truy cập</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6 sm:grid-cols-2">
+            <RankList items={vr.devices.map((d) => ({ key: d.label, label: d.label, value: d.visitors }))} />
+            <RankList items={vr.browsers.map((d) => ({ key: d.label, label: d.label, value: d.visitors }))} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Khu vực</CardTitle>
+            <CardDescription>Ước lượng theo mạng của khách · số người truy cập</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RankList
+              items={vr.cities.map((c) => ({ key: `${c.city}|${c.country}`, label: placeName(c.city, c.country), value: c.visitors }))}
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle>Khách vừa vào website</CardTitle>
+          <CardDescription>30 lượt vào gần nhất · chấm xanh: đang xem · bấm nhãn khách để xem các lần trước của khách đó</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SessionList sessions={vr.recent} />
+        </CardContent>
+      </Card>
+
+      <h2 className="mt-10 mb-3 font-heading text-lg font-semibold">Lượt truy cập (Google Analytics)</h2>
       <NotReady section={report.ga} title="Google Analytics" isAdmin={isAdmin} />
       {ga && (
         <>

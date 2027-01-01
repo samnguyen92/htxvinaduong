@@ -5,6 +5,7 @@ import { processDocument } from "@/lib/ai/knowledge";
 import { readConfig, setStatus, updateConfig } from "@/lib/channels/store";
 import type { ZaloConfig } from "@/lib/channels/types";
 import * as zalo from "@/lib/channels/zalo";
+import { KEEP_DAYS, pruneOldPageViews } from "@/lib/site-analytics";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -13,6 +14,7 @@ export const maxDuration = 300;
  * Việc định kỳ (chạy mỗi ngày):
  * 1. Làm mới token Zalo OA trước khi hết hạn, để refresh token không bị hết hạn khi OA ít tin nhắn.
  * 2. Xử lý lại tài liệu bị kẹt ở trạng thái "đang xử lý" (máy chủ khởi động lại giữa chừng).
+ * 3. Xoá lượt xem trang website cũ hơn KEEP_DAYS ngày.
  */
 export async function GET(request: Request) {
   if (!authorized(request)) return new Response("Unauthorized", { status: 401 });
@@ -55,6 +57,9 @@ export async function GET(request: Request) {
     await processDocument(d.id);
     report.push(`tài liệu "${d.title}": đã xử lý lại`);
   }
+
+  const pruned = await pruneOldPageViews();
+  if (pruned) report.push(`lượt xem website: xoá ${pruned} lượt cũ hơn ${KEEP_DAYS} ngày`);
 
   return Response.json({ ok: true, report });
 }

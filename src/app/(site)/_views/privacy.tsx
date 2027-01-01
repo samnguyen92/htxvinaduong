@@ -29,6 +29,11 @@ export async function PrivacyView({ lang }: { lang: Lang }) {
           <li>The content of the messages you send us.</li>
           <li>The display name and profile picture provided by the messaging platform.</li>
           <li>Your phone number or other contact details if you share them in the conversation or in our forms.</li>
+          <li>
+            Visit statistics for this website: pages viewed, time on page, the referring site, device type and approximate
+            city. We do not store your IP address; your browser keeps a random visitor code (localStorage) so we can count
+            returning visits.
+          </li>
         </ul>
         <h2 className="text-lg font-semibold">How we use it</h2>
         <p>
@@ -59,6 +64,11 @@ export async function PrivacyView({ lang }: { lang: Lang }) {
         <li>Nội dung tin nhắn bạn gửi cho chúng tôi.</li>
         <li>Tên hiển thị và ảnh đại diện mà nền tảng nhắn tin cung cấp.</li>
         <li>Số điện thoại hoặc thông tin liên hệ nếu bạn tự cung cấp trong cuộc trò chuyện.</li>
+        <li>
+          Thống kê truy cập website: trang đã xem, thời gian xem, trang dẫn tới, loại thiết bị và thành phố (ước lượng).
+          Chúng tôi không lưu địa chỉ IP; trình duyệt của bạn giữ một mã khách ngẫu nhiên (localStorage) để đếm lượt quay
+          lại.
+        </li>
       </ul>
       <h2 className="text-lg font-semibold">Mục đích sử dụng</h2>
       <p>
